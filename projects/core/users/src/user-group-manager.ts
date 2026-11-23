@@ -20,7 +20,7 @@
  *
  */
 
-import {Injectable, isDevMode} from '@angular/core';
+import {inject, Injectable, isDevMode} from '@angular/core';
 import {
   DataModelManager,
   DataQueryOptions,
@@ -30,7 +30,7 @@ import {
   boundedRetry,
 } from '@dino/core/data';
 import {RxDocument} from 'rxdb';
-import {forkJoin, from, Observable, of as obsOf} from 'rxjs';
+import {firstValueFrom, forkJoin, from, Observable, of as obsOf} from 'rxjs';
 import {catchError, filter, map, shareReplay, switchMap, take, tap} from 'rxjs/operators';
 
 import {migrationStrategies, UserGroup} from './user-group';
@@ -39,6 +39,7 @@ import {UserData} from './user-data';
 import {UserDataManager} from './user-data-manager';
 import {UserRole} from './user-role';
 import {AdminGroupExclude} from './user-admin-check-permissions';
+import {USERS_ADMIN_ROLES} from './users-admin-roles';
 
 /**
  * The collections the permission context is built from.
@@ -49,6 +50,33 @@ import {AdminGroupExclude} from './user-admin-check-permissions';
  * wait with the collections the context itself filters.
  */
 const CONTEXT_COLLECTIONS = ['user_data', 'user_group', 'user_role'];
+
+/**
+ * Builds the check that keeps the group changes of a user who is not a Dino admin out of the
+ * push. The server refuses them (guard_user_tables), and a refused push stops the sync of the
+ * whole collection. They are still written locally, because the app needs them offline - the
+ * metric editor adds a new metric to the creator's groups - and the server makes the same
+ * change by itself when the metric reaches it (grant_new_metric_to_creator), which the pull
+ * then brings back over the local version.
+ *
+ * The roles are read from the permission context as it is, without waiting for it: the
+ * context waits for the groups to be in sync, and so for this very push. When they are not
+ * known yet the change is pushed: a change wrongly skipped would be lost without a word, one
+ * wrongly pushed is refused and shows up as a sync error.
+ */
+function skipNonAdminGroupPush(
+  contextService: PermissionContextService,
+  adminRoles: string[],
+): () => Promise<boolean> {
+  return async () => {
+    const context = await firstValueFrom(contextService.permissionContext, {defaultValue: null});
+    const permissions = context?.user_permissions;
+    if (permissions == null) {
+      return false;
+    }
+    return !Object.keys(permissions).some(role => adminRoles.includes(role));
+  };
+}
 
 /**
  * Service that manages User Groups
@@ -62,7 +90,13 @@ export class UserGroupManager extends DataModelManager<UserGroup> {
     permissionContextService: PermissionContextService,
   ) {
     super(
-      {name: 'user_group', collection: {schema, migrationStrategies}},
+      {
+        name: 'user_group',
+        collection: {schema, migrationStrategies},
+        pushQueryExtraParams: {
+          skipPush: skipNonAdminGroupPush(permissionContextService, inject(USERS_ADMIN_ROLES)),
+        },
+      },
       _ds,
       permissionContextService,
       [new AdminGroupExclude()],

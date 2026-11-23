@@ -32,3 +32,4 @@ export * from './user-group-manager';
 export * from './user-admin-check-permissions';
 export * from './users.module';
 export * from './admin.guard';
+export * from './users-admin-roles';

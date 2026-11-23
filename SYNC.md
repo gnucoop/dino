@@ -298,6 +298,39 @@ up. Before this, `permission-error` matched no branch at all: the push was retri
 for the life of the page, in silence, with the rest of the collection's queue stuck behind the refused
 document and nothing shown to the user or sent to Sentry.
 
+**The group changes of a user who is not an admin are never pushed.** Only a Dino admin may change
+`user_group` (the `guard_user_tables` trigger refuses everybody else), yet the app writes groups locally
+for any user: the metric editor adds a new metric to its creator's groups, so that the metric and the
+forms that use it are there at once, offline and across a reload. Pushed, that change would be refused
+and, by the rule above, stop the sync of the whole collection. So the push leaves it out — a `skipPush`
+on the collection, which the replication's `push.modifier` turns into `null` — and rxdb counts it as
+pushed. The server makes the same change by itself when the metric arrives
+(`grant_new_metric_to_creator`): that moves the group's `updated_at`, and the pull brings the server
+version back over the local one. Who is an admin is read from the roles in the permission context,
+matched against `usersConfig.adminRoles`, which must list the same names as the `admin_role_name`
+table. The context is read as it is, never waited for, since it waits for the groups to be in sync and
+so for this very push; while the roles are not known yet — right after a login, with changes already
+queued — the change is pushed, refused, and left out at the next renewal. A change wrongly skipped would
+be lost without a word, one wrongly pushed is only an error the user can see.
+
+**The server grant is the same for everybody** (`1795083307755_grant_new_metrics_to_creator` in
+dino-db-config). Every area, case, location, organization or project inserted through a user's
+session, from the editor or from an import, admin or not, goes into every live group of that user,
+unless one of them already has `all` for that metric; the admin secret and sessionless writes are left
+alone. An admin's own app still writes and pushes the groups as before, which the guard lets through:
+in practice it changes nothing, since the admin group has `all`, and where it does the two writes add
+the same id once. The grant runs at the commit, in a deferred constraint trigger, and once per
+transaction: a plain trigger updating `user_group` inside Hasura's insert refreshed the permission view
+that the insert's own permission check was reading, and Postgres refused it (`55006`), failing the
+insert; and one update per row would refresh the views thousands of times for an import. The editor
+adds a metric to the groups only when it creates it: an edit used to add the id again each time.
+
+**Older apps still push the groups of non-admins**, and those pushes must not stop their sync. Until
+none is left, the guard filters a non-admin's change to a group instead of refusing it (rule 7 of
+`guard_user_tables`): it keeps the stored row and takes from the pushed one only the uuids it adds to the
+permission columns, when the caller is a live member of the group; removals, `all` and every other column
+are dropped. The row still gets a new `updated_at`, so the pull brings the server version back.
+
 ## 5. What destroys local data
 
 ```mermaid
@@ -462,6 +495,15 @@ including `anonymous` and `public`, and its insert and update permission for eve
 schema v2, same shape) followed: there only the `user` role reads and writes `report_schema`, and it
 needs all three permissions on the column.
 
+**A group deleted while its user is offline can stay alive locally.** When the user comes back with a
+local group change still queued — a metric created offline — the pull reaches the group first, finds a
+local change and leaves the server version aside for the push to settle; the push skips the change
+(see §4) and records the local version as the server's. The server version is picked up again only when
+the group changes there, and the metric's arrival does exactly that — except for a group deleted in the
+meantime, which `grant_new_metric_to_creator` does not touch. That group then stays alive locally, with
+its permissions, until an admin changes it again or the user logs in without local data. The server
+still does not send the data it granted.
+
 **The token lives in two places.** A running replication carries the token it was created with, while
 the auth checks read `localStorage`. They cannot diverge in normal use, but a second tab can do it: a
 logout there clears the storage while this tab keeps replicating with the token it holds in memory, and
@@ -516,3 +558,65 @@ REFRESH IN …`, `AUTH TOKEN REFRESH FAILED`, `COULD NOT REFRESH THE AUTH TOKEN 
 
 Steps 10 and 11 destroy the local database on purpose — they are the proof that the destructive path
 still works when it should. Leave them last.
+
+## 10. To do
+
+### 10.1 The first pull of a large collection never completes
+
+Seen on soleterre (about 39,000 `form_data`; 63,613 rows for admin, base64 images included): after the
+login every collection finishes its first pull in a few seconds except `form_data`, and *Initializing
+data...* stays on for minutes without ever closing. Analysed 2026-11-17, nothing changed yet.
+
+**Cause.** The pull query has no `limit`: it asks for everything changed since the checkpoint, and on
+the first sync the checkpoint is the epoch. rxdb already hands the batch size to the query builder
+(`queryBuilder(checkpoint, pullBatchSize)`) and already pages — it asks again until a page comes back
+shorter than the batch — but `pullQueryBuilder` ignores the second argument, so `batchSizePull`
+(20000) never reaches the query. The whole collection travels as one response: over 89 MB of JSON.
+Called directly with curl, Hasura closed the connection after 60–83 seconds (`HTTP/2 stream was not
+closed cleanly: INTERNAL_ERROR`), once at 35 MB and once at 89 MB: the response arrives truncated.
+
+**Why it never stops.** The truncated response fails the pull, the checkpoint stays at the epoch, and
+rxdb retries after `retryTime` (5 s) from the start — the same 89 MB again, forever.
+
+**What actually blocked it on soleterre dev.** The same day a bulk `UPDATE` had set
+`organization_ref_id` on every `form_data`; the `updated_at` trigger runs inside one transaction, so
+every row got the same `updated_at`. rxdb keeps pulling while a page holds at least `batchSizePull`
+documents: the first pull returned all 63k rows with the checkpoint on that shared instant, the next
+`_gte` pull returned all 63k again, still above 20000, and so on — the initial sync looped by itself,
+even when the transfer succeeded. Editing one or two `form_data` by hand (2026-11-17) moved the newest
+`updated_at` past the shared one: the second pull then carries only those rows and stops. A new login
+with no local data has synced to the end since. The 89 MB single response is still there and still
+fragile on a weak link, so the points below stand; until they are done, a bulk update must spread
+`updated_at` (trigger disabled, distinct values between the previous maximum and `now()`), or be
+followed by a manual edit of at least one row visible to every role.
+
+**The `4408 Connection initialisation timed out` in the console is a symptom.** Hasura closes a
+websocket whose `connection_init` does not arrive within a few seconds of opening; with the main
+thread busy parsing and writing tens of megabytes, the client cannot send it in time. It should go
+away with small pages.
+
+**Adding the `limit` is not enough on its own.** Four things go with it:
+
+1. **Tie-break on `id`.** The query filters `updated_at: {_gte: checkpoint}` and orders by
+   `updated_at` only. With a bounded page, more documents than the limit sharing one `updated_at`
+   return the same page forever — and soleterre has had whole collections stamped with one instant by
+   a mass push. The pagination has to be on the pair:
+   `_or: [{updated_at: {_gt: cp}}, {_and: [{updated_at: {_eq: cp}}, {id: {_gt: cp.id}}]}]` with
+   `order_by: [{updated_at: asc}, {id: asc}]`, combined inside the `_and` of the permission checks.
+   Combined wrongly it **loses documents** instead of duplicating them: it needs its own tests.
+2. **The checkpoint loses its fractions.** `new Date(doc.updated_at).toUTCString()` truncates to the
+   second. With `_gte` that only re-downloads a few documents; with the keyset an `_eq` on a truncated
+   value never matches, and more documents than the limit within one second loop again. The server's
+   string has to be passed through as it is, microseconds included.
+3. **The backfill.** §8 says a backfill page full of granted documents older than the checkpoint
+   cannot happen under `batchSizePull`, but today there is no limit at all; with a real one the same
+   page would be asked again. Simplest way out: no limit while a backfill is pending — a backfill
+   covers only the documents of that grant.
+4. **Page size.** With base64 images 20000 rows can still weigh tens of megabytes; a default around
+   1000 rows is more sensible.
+
+**Database side:** an index on `form_data (updated_at, id)` (dino-db-config), or every page costs
+Postgres a sort of the whole table.
+
+The pull only writes into the local database and deletes nothing, so none of this puts local data at
+risk. When it is done, TEST-SYNC.md needs a case for it.
