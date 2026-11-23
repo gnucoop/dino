@@ -600,7 +600,9 @@ export class MetricEditor<T extends Metric = Metric> implements OnInit, OnDestro
           return combineLatest([metricDoc, this._userGroupManager.getActiveUserGroups()]);
         }),
         switchMap(([res, userGroups]) => {
-          const updatedUserGroups = this._updateUserGroups(res, userGroups);
+          // Only a new metric is granted: one being edited is already among the user's permissions.
+          const updatedUserGroups =
+            this.data.metricAction === 'Edit' ? [] : this._updateUserGroups(res, userGroups);
           let groupUpdates = updatedUserGroups.length ? zip(updatedUserGroups) : obsOf(false);
           return combineLatest([
             obsOf(res),
@@ -614,6 +616,7 @@ export class MetricEditor<T extends Metric = Metric> implements OnInit, OnDestro
         if (
           contextUserMetrics != null &&
           res != null &&
+          this.data.metricAction !== 'Edit' &&
           !contextUserMetrics[res.collection.name].includes('all')
         ) {
           contextUserMetrics[res.collection.name].push(res.id);

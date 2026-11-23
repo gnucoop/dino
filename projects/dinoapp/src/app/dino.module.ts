@@ -42,7 +42,12 @@ import {
 import {DinoTranslationsModule} from '@dino/core/translations';
 import {CoreModule as DinoMaterialThemingModule} from '@dino/material/core';
 import {StripePaymentModule as DinoStripePaymentModule} from '@dino/material/stripe-payment';
-import {UserDataManager, UserGroupManager, UsersModule as DinoUsersModule} from '@dino/core/users';
+import {
+  UserDataManager,
+  UserGroupManager,
+  USERS_ADMIN_ROLES,
+  UsersModule as DinoUsersModule,
+} from '@dino/core/users';
 import {UserInteractionsModule as DinoUserInteractionsModule} from '@dino/material/user-interactions';
 import {getRxStorageDexie} from 'rxdb/plugins/storage-dexie';
 import {getRxStorageMemory} from 'rxdb/plugins/storage-memory';
@@ -288,6 +293,10 @@ export function provideMatDateLocale(ts: TranslocoService) {
           },
         ]
       : []),
+    {
+      provide: USERS_ADMIN_ROLES,
+      useValue: environment.usersConfig.adminRoles ?? ['admin'],
+    },
     {
       provide: PANDINO_SERVICE_CONFIG,
       useFactory: providePandinoConfig,

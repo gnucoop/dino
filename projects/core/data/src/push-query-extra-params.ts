@@ -38,4 +38,11 @@ export interface PushQueryExtraParams {
   docModifier?: <T extends Model = Model>(
     doc: T,
   ) => RxReplicationWriteToMasterRow<RxDocumentData<T>>;
+
+  /**
+   * Decides whether a local change must stay local. A document it skips is never sent, and
+   * the replication counts it as pushed: it stays as it is until the server version of the
+   * document changes and the pull brings it back.
+   */
+  skipPush?: <T extends Model = Model>(doc: T) => Promise<boolean>;
 }

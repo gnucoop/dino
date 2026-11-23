@@ -342,6 +342,28 @@ badge di sync si accende sulla collection dei report.
 
 ---
 
+## 16. Una metrica creata da chi non è amministratore ⚠️
+
+**Prima di iniziare** — Il server deve avere la migration che aggiunge le metriche nuove ai gruppi di
+chi le crea (`grant_new_metrics_to_creator`). Servono un utente **non amministratore** i cui gruppi
+non hanno "all" per i casi, un utente con "all" per i casi, e un amministratore. Per controllare i
+gruppi, chiedere a uno sviluppatore la query sui gruppi (conta gli id e i doppioni).
+
+**Cosa fare** — Con l'utente non amministratore, pagina **Metriche** → Casi: creare un caso. Poi
+**staccare la rete**, crearne un secondo, e riattaccarla. Poi modificare il nome di uno dei due e
+sincronizzare. Ripetere la creazione con l'utente con "all" e con l'amministratore.
+
+**Cosa deve succedere** — Per l'utente non amministratore i due casi si vedono subito, anche offline, e
+restano visibili dopo il ritorno online e dopo aver ricaricato la pagina; nei suoi gruppi compaiono
+tutti e due, una volta sola, e la modifica del nome non li aggiunge di nuovo. Per l'utente con "all" e
+per l'amministratore i gruppi non cambiano. Il badge di sync resta spento.
+
+**È un bug se** — la creazione dà un errore di salvataggio; il badge si accende sulla collection dei
+gruppi; un caso creato sparisce dopo la sincronizzazione; oppure un gruppo si ritrova lo stesso caso
+due volte.
+
+---
+
 ## Se compare "i dati sono corrotti"
 
 Non è una prova da provocare, è una situazione da riconoscere. Se il server rifiuta dei documenti — di

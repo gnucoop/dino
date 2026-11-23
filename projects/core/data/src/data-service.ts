@@ -2362,6 +2362,12 @@ export class DataService implements IDataService {
       },
       push: {
         queryBuilder: pushQueryBuilder(collection, params.pushQueryExtraParams),
+        // A document mapped to null is left out of the push request: rxdb does not send it
+        // and does not retry it.
+        modifier: async (doc: RxDocumentData<any>) => {
+          const skipPush = params.pushQueryExtraParams?.skipPush;
+          return skipPush != null && (await skipPush(doc)) ? null : doc;
+        },
         responseModifier: function (plainResponse: RxDocumentData<any>[]) {
           return pushResponseModifier(plainResponse);
         },
