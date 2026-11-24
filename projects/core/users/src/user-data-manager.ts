@@ -105,7 +105,11 @@ export class UserDataManager extends DataModelManager<UserData> {
           if (userId == null) {
             return obsOf(null);
           }
-          return this.query({selector: {user_auth_ref_id: {$eq: userId}}}).pipe(
+          // An explicit selector replaces the default is_deleted filter. Accounts deleted before
+          // the delete_user trigger (October 2024) can keep a deleted row next to the live one.
+          return this.query({
+            selector: {user_auth_ref_id: {$eq: userId}, is_deleted: {$ne: true}},
+          }).pipe(
             map(docs => {
               if (!docs.length || docs[0] == null) {
                 return null;

@@ -104,7 +104,9 @@ describe('User Data Manager', () => {
   it('should retrieve the user model by its UUID', async () => {
     const getSpy = spyOn(userDataManager, 'query').and.returnValue(obsOf([dummyUserData]));
     await firstValueFrom(userDataManager.getActiveUserData());
-    const expectedQuerySelector = {selector: {user_auth_ref_id: {$eq: dummyUser.id}}};
+    const expectedQuerySelector = {
+      selector: {user_auth_ref_id: {$eq: dummyUser.id}, is_deleted: {$ne: true}},
+    };
     expect(getSpy).toHaveBeenCalledTimes(1);
     expect(getSpy).toHaveBeenCalledWith(expectedQuerySelector);
   });
