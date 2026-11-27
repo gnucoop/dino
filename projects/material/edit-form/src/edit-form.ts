@@ -625,6 +625,7 @@ export class EditForm<T extends Model = Model> implements AfterViewInit, OnInit,
     );
 
     this._formSchemaId = this._formData.pipe(
+      filter(o => o != null),
       map(formDataObj => formDataObj.schemaId),
       filter(id => id != null),
       shareReplay(1),

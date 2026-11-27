@@ -1002,11 +1002,11 @@ export class SearchFiltersBar extends SearchFiltersComponent implements OnInit, 
                   typeof metricValue === 'string'
                 ) {
                   const mtrName = metricValue.toLowerCase();
+                  // A document without the attribute is skipped, as the $regex
+                  // query this replaced did.
                   let metricsMatchingByAttribute = metricOptions.filter(option => {
-                    return option[metricAttributeToSearchBy]
-                      .toString()
-                      .toLowerCase()
-                      .includes(mtrName);
+                    const value = option[metricAttributeToSearchBy];
+                    return value != null && value.toString().toLowerCase().includes(mtrName);
                   });
                   // Cases can be thousands: only the first ones are listed, and
                   // cut before building their hierarchy, which costs more.
