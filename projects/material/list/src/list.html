@@ -110,7 +110,7 @@
     </ng-container>
 
     <!-- Row Item Columns -->
-    @for (header of $any(ctx.headers|async); track header) {
+    @for (header of $any(ctx.headers|async); track header.column.toString()) {
       <ng-container
         [matColumnDef]="header.column.toString()"
       >

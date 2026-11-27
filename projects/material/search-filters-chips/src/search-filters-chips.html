@@ -1,5 +1,5 @@
 <mat-chip-listbox [attr.aria-label]="'Applied filters'|transloco">
-  @for (item of chipsFilters|async; track item) {
+  @for (item of chipsFilters|async; track (item.isBasicFilter ? 'basic:' : '') + item.name) {
     <mat-chip-option>
       <span class="dino-chip-field">
         {{ chipLabel(item)|transloco|uppercase|slice:0:30 }}
