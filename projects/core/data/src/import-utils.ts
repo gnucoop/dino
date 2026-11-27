@@ -28,12 +28,16 @@ import {JsonSchemaTypes} from 'rxdb';
  * @param rowValue the initial value found in xls/csv file
  * @param rowColumn the xls/csv column name
  * @param type required type/types for this value
+ * @param isDate whether the value goes to a date field: a number is then read as an
+ * Excel date serial, which is also what a date in a CSV file is parsed into. When
+ * omitted, the column name decides.
  * @returns
  */
 export function getValueFromRow(
   rowValue: any,
   rowColumn: string,
   requiredType?: JsonSchemaTypes | JsonSchemaTypes[] | readonly JsonSchemaTypes[] | undefined,
+  isDate?: boolean,
 ): any {
   let value = rowValue ?? null;
   if (value === null) return value;
@@ -56,11 +60,12 @@ export function getValueFromRow(
     } catch (_e) {}
   } else if (
     typeof value === 'number' &&
-    (rowColumn.indexOf('_date') > 0 ||
-      rowColumn.indexOf('date_') > -1 ||
-      rowColumn.indexOf('created_at') > -1 ||
-      rowColumn.indexOf('updated_at') > -1 ||
-      rowColumn.indexOf('data_') > -1)
+    (isDate ??
+      (rowColumn.indexOf('_date') > 0 ||
+        rowColumn.indexOf('date_') > -1 ||
+        rowColumn.indexOf('created_at') > -1 ||
+        rowColumn.indexOf('updated_at') > -1 ||
+        rowColumn.indexOf('data_') > -1))
   ) {
     // Try if the number is a valid date
     value = excelDateToJSDate(value);
@@ -86,7 +91,9 @@ export function getValueFromRow(
 export function excelDateToJSDate(serial: number): string | number {
   if (serial >= 1) {
     try {
-      const utc_days = Math.floor(serial - 25569);
+      // Rounded, not floored: xlsx builds the serial of a CSV date at local
+      // midnight, so west of UTC it falls a few hours before the day it names.
+      const utc_days = Math.round(serial - 25569);
       // Convert to milliseconds
       const date = new Date(utc_days * 86400000);
       // Format as 'YYYY-MM-DD'

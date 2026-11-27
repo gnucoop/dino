@@ -227,6 +227,26 @@ export class FormDataImportService {
   }
 
   /**
+   * The names of the date fields of the form schema, keyed like getFieldLabels
+   * (a repeating-slide inner field by its base name).
+   * @param formSchema The form schema
+   * @returns The date field names
+   */
+  getDateFields(formSchema: FormSchema | null): string[] {
+    if (!formSchema) {
+      return [];
+    }
+    return this.flattenNodes(formSchema.schema.nodes || [])
+      .filter(node => !isContainerNode(node))
+      .map(node => node as AjfField)
+      .filter(
+        field =>
+          field.fieldType === AjfFieldType.DateInput && field.name != null && field.name.length > 0,
+      )
+      .map(field => field.name.replace(/__\[0-9\]\+$/, ''));
+  }
+
+  /**
    * Map every repeating-slide inner field (by its base name) to the name of its
    * repeating slide. The slide name is the key that, in the form data, holds the
    * number of repetitions (e.g. `data[slideName] = 3`).

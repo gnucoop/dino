@@ -42,6 +42,7 @@ import {
   buildMetricLookupSelector,
   collectParentRefs,
   DataModelManager,
+  excelDateToJSDate,
   getBooleanFromRow,
   getValueFromRow,
   ImportableMetric,
@@ -225,6 +226,11 @@ export class ImportForm implements OnInit, OnDestroy {
   private _fieldLabels: {[fieldName: string]: string} = {};
 
   /**
+   * The names of the date fields of the form schema.
+   */
+  private _dateFields: string[] = [];
+
+  /**
    * The mapping targets contributed by each metric type, used to tell a form
    * schema field from a metric one.
    */
@@ -336,6 +342,7 @@ export class ImportForm implements OnInit, OnDestroy {
       this._repeatingFields = this._importService.getRepeatingSlideFields(formSchema);
       this._tableFields = this._importService.getTableFields(formSchema);
       this._fieldLabels = this._importService.getFieldLabels(formSchema);
+      this._dateFields = this._importService.getDateFields(formSchema);
       this._metricFields = this._importService.getMetricFields(formSchema);
       this.fields = this._importService.getAvailableFields(formSchema).map(name => ({
         name,
@@ -858,9 +865,16 @@ export class ImportForm implements OnInit, OnDestroy {
       if (!this._isLabelHeader(row)) {
         let newItem: {[key: string]: any} = {};
         newItem['form_schema_ref_id'] = this.formSchemaId;
-        if (row[createdAtKey] && row[createdAtKey].length && row[createdAtKey] !== createdAtKey) {
+        const rowCreatedAt = row[createdAtKey];
+        if (typeof rowCreatedAt === 'number') {
+          // A date in a CSV file, or a date cell in an Excel one, is parsed as a serial
+          const rowDate = excelDateToJSDate(rowCreatedAt);
+          if (typeof rowDate === 'string') {
+            newItem[createdAtKey] = rowDate;
+          }
+        } else if (rowCreatedAt && rowCreatedAt.length && rowCreatedAt !== createdAtKey) {
           try {
-            const rowDate = format(new Date(row[createdAtKey]), 'yyyy-MM-dd');
+            const rowDate = format(new Date(rowCreatedAt), 'yyyy-MM-dd');
             newItem[createdAtKey] = rowDate;
           } catch (e) {
             if (isDevMode()) console.log(e);
@@ -884,7 +898,14 @@ export class ImportForm implements OnInit, OnDestroy {
               // A boolean flag: like the form editors, the key is written only when true
               return getBooleanFromRow(row[key]) ? {...obj, dinoinvalid: true} : {...obj};
             }
-            const value = getValueFromRow(row[key], key);
+            // A repeated field is keyed `name__<index>`
+            const fieldName = key.replace(/__\d+$/, '');
+            const value = getValueFromRow(
+              row[key],
+              key,
+              undefined,
+              this._dateFields.includes(fieldName),
+            );
             if (value !== null) {
               return {...obj, [key]: value};
             } else {
