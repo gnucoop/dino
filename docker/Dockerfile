@@ -1,7 +1,7 @@
 # --- STAGE 1: Builder (Build Generica) ---
 # The build only produces static files, the same for every architecture: it runs
 # natively on the machine that builds the image, never under emulation.
-FROM --platform=$BUILDPLATFORM node:20-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 
 WORKDIR /app
 
