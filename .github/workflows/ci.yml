@@ -19,7 +19,7 @@ jobs:
     name: Setup Packages, Lint and Build
     runs-on: ubuntu-latest
     container:
-      image: devgnucoop/dinopipeline:22.16.0
+      image: devgnucoop/dinopipeline:24
     steps:
       - uses: actions/checkout@v4
 
@@ -32,9 +32,9 @@ jobs:
           path: |
             ./node_modules
             /usr/local/share/.cache/yarn
-          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node24-yarn-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-yarn-
+            ${{ runner.os }}-node24-yarn-
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --non-interactive --network-timeout 600000
@@ -50,7 +50,7 @@ jobs:
     needs: [lint-and-build]
     runs-on: ubuntu-latest
     container:
-      image: devgnucoop/dinopipeline:22.16.0
+      image: devgnucoop/dinopipeline:24
     env:
       NODE_OPTIONS: --max_old_space_size=8192
     steps:
@@ -65,9 +65,9 @@ jobs:
           path: |
             ./node_modules
             /usr/local/share/.cache/yarn
-          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node24-yarn-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-yarn-
+            ${{ runner.os }}-node24-yarn-
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --non-interactive --network-timeout 600000
@@ -83,7 +83,7 @@ jobs:
     needs: [lint-and-build, unit-tests]
     runs-on: ubuntu-latest
     container:
-      image: devgnucoop/dinopipeline:22.16.0
+      image: devgnucoop/dinopipeline:24
     env:
       NODE_OPTIONS: --max_old_space_size=8192
     steps:
@@ -98,9 +98,9 @@ jobs:
           path: |
             ./node_modules
             /usr/local/share/.cache/yarn
-          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node24-yarn-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-yarn-
+            ${{ runner.os }}-node24-yarn-
 
       - name: Cache Cypress binary
         uses: actions/cache@v4
@@ -127,7 +127,7 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     container:
-      image: devgnucoop/dinopipeline:22.16.0
+      image: devgnucoop/dinopipeline:24
     steps:
       - uses: actions/checkout@v4
 
@@ -140,9 +140,9 @@ jobs:
           path: |
             ./node_modules
             /usr/local/share/.cache/yarn
-          key: ${{ runner.os }}-yarn-${{ hashFiles('yarn.lock') }}
+          key: ${{ runner.os }}-node24-yarn-${{ hashFiles('yarn.lock') }}
           restore-keys: |
-            ${{ runner.os }}-yarn-
+            ${{ runner.os }}-node24-yarn-
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile --non-interactive --network-timeout 600000
