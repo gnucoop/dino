@@ -6,12 +6,11 @@
       "strict": true,
       "target": "es2015",
       "module": "esnext",
-      "moduleResolution": "node",
+      "moduleResolution": "bundler",
       "lib": ["es5", "es2017", "es2020", "dom"],
       "baseUrl": ".",
       "types": [],
       "paths": {
-        "*": ["../../node_modules/*"],
         "@dino/core/*": ["../../projects/core/*"]
       }
   },
