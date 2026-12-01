@@ -1,6 +1,6 @@
 export const baseManifest = {
-  'version': '18.1.5',
-  'sw_version': '154',
+  'version': '22.0.0',
+  'sw_version': '155',
   'name': 'Dino',
   'short_name': 'Dino',
   'theme_color': '#1976d2',

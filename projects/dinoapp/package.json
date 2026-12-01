@@ -1,6 +1,6 @@
 {
   "name": "dinoapp",
-  "version": "18.1.5",
+  "version": "22.0.0",
   "engines": {
     "node": "^22.22.3 || ^24.15.0"
   },
