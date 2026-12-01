@@ -575,4 +575,12 @@ export const UGA: Translation = {
   'This form is not available on this device': 'This form is not available on this device',
   'This report is not available on this device': 'This report is not available on this device',
   'The file is larger than 20 MB': 'The file is larger than 20 MB',
+  'Charts': 'Charts',
+  'Export report': 'Export report',
+  'Export report as PDF': 'Export report as PDF',
+  'Export report as Excel': 'Export report as Excel',
+  'No filters: the report uses all records.': 'No filters: the report uses all records.',
+  'No records match the active filters.': 'No records match the active filters.',
+  'No exportable widget found in this report': 'No exportable widget found in this report',
+  'Loading the records and building the report...': 'Loading the records and building the report...',
 };

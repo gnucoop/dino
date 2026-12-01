@@ -936,4 +936,12 @@ export const FRA: Translation = {
     "Ce formulaire n'est pas disponible sur cet appareil",
   'This report is not available on this device': "Ce rapport n'est pas disponible sur cet appareil",
   'The file is larger than 20 MB': 'Le fichier dépasse 20 Mo',
+  'Charts': 'Graphiques',
+  'Export report': 'Exporter le rapport',
+  'Export report as PDF': 'Exporter le rapport en PDF',
+  'Export report as Excel': 'Exporter le rapport en Excel',
+  'No filters: the report uses all records.': 'Aucun filtre : le rapport utilise tous les enregistrements.',
+  'No records match the active filters.': 'Aucun enregistrement ne correspond aux filtres actifs.',
+  'No exportable widget found in this report': 'Aucun widget exportable dans ce rapport',
+  'Loading the records and building the report...': 'Chargement des enregistrements et création du rapport...',
 };

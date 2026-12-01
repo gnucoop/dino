@@ -926,4 +926,12 @@ export const PRT: Translation = {
   'This report is not available on this device':
     'Este relatório não está disponível neste dispositivo',
   'The file is larger than 20 MB': 'O ficheiro tem mais de 20 MB',
+  'Charts': 'Gráficos',
+  'Export report': 'Exportar relatório',
+  'Export report as PDF': 'Exportar relatório em PDF',
+  'Export report as Excel': 'Exportar relatório em Excel',
+  'No filters: the report uses all records.': 'Sem filtros: o relatório usa todos os registos.',
+  'No records match the active filters.': 'Nenhum registo corresponde aos filtros ativos.',
+  'No exportable widget found in this report': 'Nenhum widget exportável neste relatório',
+  'Loading the records and building the report...': 'A carregar os registos e a criar o relatório...',
 };

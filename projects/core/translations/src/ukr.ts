@@ -962,4 +962,12 @@ export const UKR: Translation = {
   'This form is not available on this device': 'Ця форма недоступна на цьому пристрої',
   'This report is not available on this device': 'Цей звіт недоступний на цьому пристрої',
   'The file is larger than 20 MB': 'Файл більший за 20 МБ',
+  'Charts': 'Графіки',
+  'Export report': 'Експорт звіту',
+  'Export report as PDF': 'Експорт звіту в PDF',
+  'Export report as Excel': 'Експорт звіту в Excel',
+  'No filters: the report uses all records.': 'Без фільтрів: звіт використовує всі записи.',
+  'No records match the active filters.': 'Жоден запис не відповідає активним фільтрам.',
+  'No exportable widget found in this report': 'У цьому звіті немає віджетів для експорту',
+  'Loading the records and building the report...': 'Завантаження записів і створення звіту...',
 };

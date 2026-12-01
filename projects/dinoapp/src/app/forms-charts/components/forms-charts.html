@@ -1,0 +1,56 @@
+<div class="dino-charts-toolbar">
+  <dino-breadcrumbs></dino-breadcrumbs>
+  <div class="dino-charts-count">
+    <mat-icon color="primary">bar_chart</mat-icon>
+    <span><b>{{dataSource.dataResultsCount|async}}</b> {{'Items found'|transloco}}</span>
+  </div>
+</div>
+<dino-search-filters-bar
+  [presetManager]="true"
+  [keywordSearch]="false"
+  [exportable]="false"
+  [aggregationFilters]="false"
+  [secondaryMetricFieldsDisplayed]="secondaryMetricFieldsDisplayed"
+>
+  <button
+    toolbarActions
+    class="dino-charts-export-button"
+    mat-stroked-button
+    [matMenuTriggerFor]="exportMenu"
+    [disabled]="loading || instance == null"
+    [attr.aria-label]="'Export report'|transloco"
+  >
+    <mat-icon>cloud_download</mat-icon>
+    <span>{{'Export'|transloco}}</span>
+  </button>
+  <mat-menu #exportMenu="matMenu">
+    <button mat-menu-item (click)="exportPdf()">
+      <mat-icon>picture_as_pdf</mat-icon>
+      <span>{{'Export report as PDF'|transloco}}</span>
+    </button>
+    <button mat-menu-item (click)="exportXlsx()">
+      <mat-icon>grid_on</mat-icon>
+      <span>{{'Export report as Excel'|transloco}}</span>
+    </button>
+  </mat-menu>
+</dino-search-filters-bar>
+
+@if (filtersCount === 0) {
+<p class="dino-charts-note">{{'No filters: the report uses all records.'|transloco}}</p>
+}
+
+<div class="dino-charts-report">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p class="dino-charts-loading" role="status">
+      {{'Loading the records and building the report...'|transloco}}
+    </p>
+  }
+  @if (instance != null) {
+    @if (recordCount === 0) {
+      <p class="dino-charts-empty">{{'No records match the active filters.'|transloco}}</p>
+    } @else {
+      <ajf-report [instance]="instance"></ajf-report>
+    }
+  }
+</div>

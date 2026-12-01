@@ -939,4 +939,12 @@ export const ITA: Translation = {
   'This report is not available on this device':
     'Questo report non è disponibile su questo dispositivo',
   'The file is larger than 20 MB': 'Il file supera i 20 MB',
+  'Charts': 'Grafici',
+  'Export report': 'Esporta report',
+  'Export report as PDF': 'Esporta report in PDF',
+  'Export report as Excel': 'Esporta report in Excel',
+  'No filters: the report uses all records.': 'Nessun filtro: il report usa tutti i record.',
+  'No records match the active filters.': 'Nessun record corrisponde ai filtri attivi.',
+  'No exportable widget found in this report': 'Nessun widget esportabile in questo report',
+  'Loading the records and building the report...': 'Caricamento dei record e creazione del report...',
 };
