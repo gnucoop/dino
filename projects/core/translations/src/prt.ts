@@ -934,4 +934,7 @@ export const PRT: Translation = {
   'No records match the active filters.': 'Nenhum registo corresponde aos filtros ativos.',
   'No exportable widget found in this report': 'Nenhum widget exportável neste relatório',
   'Loading the records and building the report...': 'A carregar os registos e a criar o relatório...',
+  'Export the whole report': 'Exportar todo o relatório',
+  'Portrait': 'Vertical',
+  'Landscape': 'Horizontal',
 };

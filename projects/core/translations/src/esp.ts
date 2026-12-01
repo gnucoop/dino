@@ -936,4 +936,7 @@ export const ESP: Translation = {
   'No records match the active filters.': 'Ningún registro coincide con los filtros activos.',
   'No exportable widget found in this report': 'No hay widgets exportables en este informe',
   'Loading the records and building the report...': 'Cargando los registros y creando el informe...',
+  'Export the whole report': 'Exportar todo el informe',
+  'Portrait': 'Vertical',
+  'Landscape': 'Horizontal',
 };

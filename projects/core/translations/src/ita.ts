@@ -947,4 +947,7 @@ export const ITA: Translation = {
   'No records match the active filters.': 'Nessun record corrisponde ai filtri attivi.',
   'No exportable widget found in this report': 'Nessun widget esportabile in questo report',
   'Loading the records and building the report...': 'Caricamento dei record e creazione del report...',
+  'Export the whole report': 'Esporta l’intero report',
+  'Portrait': 'Verticale',
+  'Landscape': 'Orizzontale',
 };

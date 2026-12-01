@@ -930,4 +930,7 @@ export const ENG: Translation = {
   'No records match the active filters.': 'No records match the active filters.',
   'No exportable widget found in this report': 'No exportable widget found in this report',
   'Loading the records and building the report...': 'Loading the records and building the report...',
+  'Export the whole report': 'Export the whole report',
+  'Portrait': 'Portrait',
+  'Landscape': 'Landscape',
 };

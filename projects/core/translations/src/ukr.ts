@@ -970,4 +970,7 @@ export const UKR: Translation = {
   'No records match the active filters.': 'Жоден запис не відповідає активним фільтрам.',
   'No exportable widget found in this report': 'У цьому звіті немає віджетів для експорту',
   'Loading the records and building the report...': 'Завантаження записів і створення звіту...',
+  'Export the whole report': 'Експортувати весь звіт',
+  'Portrait': 'Книжкова',
+  'Landscape': 'Альбомна',
 };

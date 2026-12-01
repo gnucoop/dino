@@ -1057,4 +1057,7 @@ export const AR: Translation = {
   'No records match the active filters.': 'لا توجد سجلات تطابق عوامل التصفية النشطة.',
   'No exportable widget found in this report': 'لا توجد عناصر قابلة للتصدير في هذا التقرير',
   'Loading the records and building the report...': 'جارٍ تحميل السجلات وإنشاء التقرير...',
+  'Export the whole report': 'تصدير التقرير بالكامل',
+  'Portrait': 'عمودي',
+  'Landscape': 'أفقي',
 };

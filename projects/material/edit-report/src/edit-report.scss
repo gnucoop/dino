@@ -82,20 +82,9 @@ dino-edit-report {
   }
   .dino-edit-report-print {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: flex-end;
     padding: 8px 0;
-    gap: 8px;
     margin-bottom: 10px;
-    span {
-      flex-grow: 1;
-    }
-    button {
-      min-width: 50px;
-      padding: 0 5px;
-      height: 30px !important;
-    }
   }
   .dino-edit-report-info {
     text-align: center;
@@ -158,5 +147,68 @@ dino-edit-report {
 .isLightTheme {
   ajf-text {
     color: rgba(var(--mat-sidenav-content-text-color));
+  }
+}
+
+// The panel of a mat-menu is rendered in the overlay container, outside dino-edit-report.
+.mat-mdc-menu-panel.dino-edit-report-export-menu {
+  max-width: none;
+
+  .mat-mdc-menu-content {
+    padding: 12px 16px;
+  }
+
+  .dino-export-menu-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .dino-export-menu-row {
+    display: grid;
+    grid-template-columns: 44px 1fr auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+
+    // Excel has a single button: keep it in the last column.
+    > button:only-of-type {
+      grid-column: 4;
+    }
+  }
+
+  .mat-divider {
+    margin: 6px 0;
+  }
+
+  .dino-export-format {
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    padding: 3px 0;
+    border-radius: 4px;
+  }
+  .dino-export-format-pdf {
+    color: #c62828;
+    background: rgb(198 40 40 / 12%);
+  }
+  .dino-export-format-docx {
+    color: #1565c0;
+    background: rgb(21 101 192 / 12%);
+  }
+  .dino-export-format-xlsx {
+    color: #2e7d32;
+    background: rgb(46 125 50 / 12%);
+  }
+
+  .dino-export-format-label {
+    margin-right: 16px;
+  }
+
+  .mat-mdc-outlined-button .mat-icon {
+    margin-right: 4px;
   }
 }

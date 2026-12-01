@@ -944,4 +944,7 @@ export const FRA: Translation = {
   'No records match the active filters.': 'Aucun enregistrement ne correspond aux filtres actifs.',
   'No exportable widget found in this report': 'Aucun widget exportable dans ce rapport',
   'Loading the records and building the report...': 'Chargement des enregistrements et création du rapport...',
+  'Export the whole report': 'Exporter tout le rapport',
+  'Portrait': 'Portrait',
+  'Landscape': 'Paysage',
 };
