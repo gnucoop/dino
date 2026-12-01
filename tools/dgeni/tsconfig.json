@@ -5,6 +5,7 @@
     "lib": ["es2020", "dom"],
     "moduleResolution": "node",
     "esModuleInterop": true,
+    "strict": false,
     "strictNullChecks": true,
     "noImplicitReturns": true,
     "strictFunctionTypes": true,

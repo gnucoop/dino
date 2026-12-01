@@ -5,6 +5,7 @@
     "esModuleInterop": true,
     "target": "es2020",
     "sourceMap": true,
+    "strict": false,
     "types": ["node"]
   },
   "bazelOptions": {
