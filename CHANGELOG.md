@@ -1,3 +1,35 @@
+<a name="18.1.5-sw.154"></a>
+# 18.1.5-sw.154 "moderate-bison" (2026-12-01)
+### Bug Fixes
+* build on angular 19 (newer @types/node, public stepper animationDone) ([12bc31b](https://github.com/gnucoop/dino/commit/12bc31b31d4c1935ce76101f187b0b112a04e222))
+* check group names, cap group and metric names at 100 characters, enforce the 20 MB import limit ([344c0af](https://github.com/gnucoop/dino/commit/344c0af47ebaaba40f9c1314e5d7d7274a24e273))
+* **core/notifications:** don't fail when the context has no user_data ([d285009](https://github.com/gnucoop/dino/commit/d28500905fba7444783ed1762a6407207854e5d2))
+* **core/users, material/metric-editor:** leave the group changes of non-admins to the server grant, and grant only new metrics ([608a7f3](https://github.com/gnucoop/dino/commit/608a7f35d0d0112f51d8492fcd8387a4abc8e0ef))
+* **core/users:** skip deleted rows when resolving the active user data ([8213a1d](https://github.com/gnucoop/dino/commit/8213a1d1620603bf5e21a7e47a1584ba2aa6f39e))
+* **core:** read UTF-8 CSV imports without a BOM as UTF-8 ([58c9d47](https://github.com/gnucoop/dino/commit/58c9d476b4bb793c2bce3f40b9d0a89bd486ba22))
+* **dinoapp/reports:** open the view from a report instance's edit URL ([10a2cb7](https://github.com/gnucoop/dino/commit/10a2cb7a20391e8afbc0f76ff9e5dd0c8e75144d))
+* **dinoapp:** drop the update alert left behind by an update applied without the arrow ([c28228c](https://github.com/gnucoop/dino/commit/c28228c30adabfaf824d63db0ae237d7dc6bb973))
+* **forms-map:** import leaflet so that markercluster's additions are visible ([8057c16](https://github.com/gnucoop/dino/commit/8057c16cf43585ba3dad301f6632b24e63872d5b))
+* import a date column as a date by the field type, not the column name ([75dafde](https://github.com/gnucoop/dino/commit/75dafde72b8b1bf8cb5609d9b29fda28061265c9))
+* keep one list column per field name, set the custom languages before the first render ([c0cae2b](https://github.com/gnucoop/dino/commit/c0cae2bb4b9c24bb7f97025fc16e1640c33b533c))
+* **material/collect:** declare the new collect classes standalone: false for angular 19+ ([ff5ba9c](https://github.com/gnucoop/dino/commit/ff5ba9c4e92b427582268fa7889c81f93c945b63))
+* **material/collect:** open cards and rows with Enter and Space ([6dfbd68](https://github.com/gnucoop/dino/commit/6dfbd688840447729cfdc393c4db2f689e0bac16))
+* **material/collect:** show the schemas that arrive after the page has opened ([6e60478](https://github.com/gnucoop/dino/commit/6e60478270b94aca408e15089e195c30a8794e55))
+* **material/edit-form-schema:** disable save when the user may not create or edit the schema ([152799b](https://github.com/gnucoop/dino/commit/152799bad7581abcbd397a01f27c2e8dd52c065b))
+* **material/edit-report-schema:** disable save until an XLSForm is imported ([3a6e751](https://github.com/gnucoop/dino/commit/3a6e751c37ad6d6c0ba4f8ccdac81ee47db5633f))
+* **material/main-nav:** say that data keeps being saved while the session is expired ([c1cef64](https://github.com/gnucoop/dino/commit/c1cef64ae0d15d86ef0a323ee8481216c60f170c))
+* **material/metric-editor:** keep a metric's descendants out of its parent options ([7fe2e08](https://github.com/gnucoop/dino/commit/7fe2e080e567fc8382c3e537400cc3a350358b81))
+* **material:** compare schema names trimmed and case-insensitively ([572a2e8](https://github.com/gnucoop/dino/commit/572a2e8c5b0cd2746acb402bdf7368893be35d44))
+* **material:** name the unnamed controls and dialogs, fix dark filters contrast, fit the columns dialog on small phones ([9fda0e0](https://github.com/gnucoop/dino/commit/9fda0e065e39026fa8ce7cd95a32cbdef45f1d50))
+* **material:** skip null form data and metric options without the searched attribute ([4b8252a](https://github.com/gnucoop/dino/commit/4b8252a260a1f91ddd16d297d12a451ccbcec33f))
+* **material:** toolbar actions follow the selected row, select a new form status, search numeric codes ([5ca3fd8](https://github.com/gnucoop/dino/commit/5ca3fd81ff872457fc1ff230d673482f0bbef7ce))
+* **material:** track the filter chips and the list columns by name ([a80aed8](https://github.com/gnucoop/dino/commit/a80aed806204583d6f71d5cdb3fe8e87df91d067))
+* render updates that zone.js used to cover, and run the specs zoneless ([ab26b6d](https://github.com/gnucoop/dino/commit/ab26b6d98fd705f6fcf1fb05c51023afe352018d))
+* run on angular 20 (rxdb import, ui-tour 15, stepper current step, plain audio urls) ([b0317a2](https://github.com/gnucoop/dino/commit/b0317a27970b6d02ea905395c0cf92a4711c0995))
+* say when a form or report is not on this device, keep focus on the selection toolbar ([0505d3d](https://github.com/gnucoop/dino/commit/0505d3d5ce6b5f699d3300ffdcee255a94bb5e18))
+
+<!-- CHANGELOG SPLIT MARKER -->
+
 <a name="18.1.4-sw.153"></a>
 # 18.1.4-sw.153 "visiting-guanaco" (2026-11-17)
 ### Bug Fixes

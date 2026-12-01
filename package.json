@@ -43,7 +43,7 @@
     "cypress:run": "cypress run",
     "repomix-skill": "repomix --skill-generate --compress --remove-empty-lines"
   },
-  "version": "18.1.4",
+  "version": "18.1.5",
   "private": true,
   "dependencies": {
     "@ajf/calendars": "^22.0.1",
