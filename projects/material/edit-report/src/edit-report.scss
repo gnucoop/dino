@@ -4,21 +4,24 @@ dino-edit-report {
   canvas {
     min-height: 300px;
   }
+  // Plain defaults only: no !important and no header background, so the styles a report
+  // sets on its own cells (inline) win, e.g. the tinted columns of the auto-report table.
   ajf-table {
     table {
-      width: -webkit-fill-available;
-      border-spacing: 1px;
-      border-collapse: separate;
+      width: 100%;
+      border-collapse: collapse;
       margin-bottom: 15px;
     }
+    th,
     td {
-      padding: 25px;
+      padding: 10px 12px;
     }
-    tr {
-      th {
-        background-color: mat-css-vars.mat-css-color-primary(500) !important;
-        border-bottom: none !important;
-      }
+    th {
+      font-weight: 600;
+      border-bottom: 1px solid var(--ajf-border-strong, rgb(128 128 128 / 45%));
+    }
+    td {
+      border-bottom: 1px solid var(--ajf-border, rgb(128 128 128 / 30%));
     }
   }
 
@@ -149,35 +152,11 @@ dino-edit-report {
   }
 
   ajf-table {
-    tr:nth-child(even) {
-      td {
-        background-color: var(--mat-sidenav-container-background-color) !important;
-        color: white !important;
-      }
-    }
-    tr:nth-child(odd) {
-      td {
-        background-color: #616161 !important;
-        color: white !important;
-      }
-    }
+    color: rgba(var(--mat-sidenav-content-text-color));
   }
 }
 .isLightTheme {
   ajf-text {
     color: rgba(var(--mat-sidenav-content-text-color));
-  }
-
-  ajf-table {
-    tr:nth-child(even) {
-      td {
-        background-color: white !important;
-      }
-    }
-    tr:nth-child(odd) {
-      td {
-        background-color: rgb(221, 221, 221) !important;
-      }
-    }
   }
 }
