@@ -926,4 +926,10 @@ export const PRT: Translation = {
   'This report is not available on this device':
     'Este relatório não está disponível neste dispositivo',
   'The file is larger than 20 MB': 'O ficheiro tem mais de 20 MB',
+  'Attachments': 'Anexos',
+  'There are no attachments in this form': 'Não há anexos neste formulário',
+  'Field': 'Campo',
+  'Size': 'Tamanho',
+  'Upload date': 'Data de carregamento',
+  'Not uploaded yet': 'Ainda não carregado',
 };

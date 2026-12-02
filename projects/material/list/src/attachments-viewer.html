@@ -1,0 +1,83 @@
+<div class="dino-attachments-viewer-container">
+  <h4>{{'Attachments'|transloco}}</h4>
+
+  <div class="dino-attachments-list">
+    @if (data.attachments.length) {
+      <div class="dino-attachment dino-attachment-header">
+        <span></span>
+        <span>{{'Field'|transloco}}</span>
+        <span class="dino-attachment-size">{{'Size'|transloco}}</span>
+        <span class="dino-attachment-date">{{'Upload date'|transloco}}</span>
+        <span></span>
+      </div>
+    }
+    @for (attachment of pageAttachments(); track $index) {
+      <div class="dino-attachment">
+        <mat-icon class="dino-attachment-icon">{{attachment.file|dinoListCellGetFileIcon}}</mat-icon>
+        <div class="dino-attachment-text">
+          <div class="dino-attachment-label">
+            {{attachment.label|transloco}}
+            @if (attachment.slideIndex != null) {
+              ({{attachment.slideIndex}})
+            }
+          </div>
+          @if (attachment.file.name) {
+            <div class="dino-attachment-name">{{attachment.file.name}}</div>
+          }
+          @if (attachment.file|dinoFileView; as fileView) {
+            @if (fileView.isAudio && fileView.href) {
+              <audio class="dino-attachment-audio" controls [src]="fileView.href"></audio>
+            }
+          }
+        </div>
+        <span class="dino-attachment-size">{{formatFileSize(attachment.file.size) ?? '—'}}</span>
+        <span class="dino-attachment-date">
+          @if (attachment.file.uploadedAt) {
+            {{formatUploadDate(attachment.file.uploadedAt, lang()) ?? '—'}}
+          } @else if (isPendingUpload(attachment.file)) {
+            {{'Not uploaded yet'|transloco}}
+          } @else {
+            —
+          }
+        </span>
+        <span class="dino-attachment-action">
+          @if (attachment.file|dinoFileView; as fileView) {
+            @if (fileView.isImage) {
+              <button
+                mat-icon-button
+                [attr.aria-label]="'View'|transloco"
+                (click)="previewImage(attachment.file)"
+              >
+                <mat-icon>visibility</mat-icon>
+              </button>
+            } @else if (!fileView.isAudio && fileView.href) {
+              <a
+                mat-icon-button
+                [href]="fileView.href"
+                [attr.target]="fileView.targetBlank ? '_blank' : null"
+                [attr.download]="fileView.download ? attachment.file.name || '' : null"
+                [attr.aria-label]="'Download'|transloco"
+              >
+                <mat-icon>download</mat-icon>
+              </a>
+            }
+          }
+        </span>
+      </div>
+    } @empty {
+      <div class="dino-attachment-empty">{{'There are no attachments in this form'|transloco}}</div>
+    }
+  </div>
+
+  @if (data.attachments.length > pageSize) {
+    <mat-paginator
+      [length]="data.attachments.length"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex()"
+      [hidePageSize]="true"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  }
+
+  <button mat-raised-button color="primary" (click)="close()">{{'Close'|transloco}}</button>
+</div>

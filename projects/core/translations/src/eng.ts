@@ -922,4 +922,10 @@ export const ENG: Translation = {
   'This form is not available on this device': 'This form is not available on this device',
   'This report is not available on this device': 'This report is not available on this device',
   'The file is larger than 20 MB': 'The file is larger than 20 MB',
+  'Attachments': 'Attachments',
+  'There are no attachments in this form': 'There are no attachments in this form',
+  'Field': 'Field',
+  'Size': 'Size',
+  'Upload date': 'Upload date',
+  'Not uploaded yet': 'Not uploaded yet',
 };

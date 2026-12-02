@@ -962,4 +962,9 @@ export const UKR: Translation = {
   'This form is not available on this device': 'Ця форма недоступна на цьому пристрої',
   'This report is not available on this device': 'Цей звіт недоступний на цьому пристрої',
   'The file is larger than 20 MB': 'Файл більший за 20 МБ',
+  'Attachments': 'Вкладення',
+  'There are no attachments in this form': 'У цій формі немає вкладень',
+  'Field': 'Поле',
+  'Upload date': 'Дата завантаження',
+  'Not uploaded yet': 'Ще не завантажено',
 };

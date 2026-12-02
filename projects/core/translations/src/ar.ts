@@ -1049,4 +1049,9 @@ export const AR: Translation = {
   'This form is not available on this device': 'هذا النموذج غير متوفر على هذا الجهاز',
   'This report is not available on this device': 'هذا التقرير غير متوفر على هذا الجهاز',
   'The file is larger than 20 MB': 'حجم الملف أكبر من 20 ميغابايت',
+  'Attachments': 'المرفقات',
+  'There are no attachments in this form': 'لا توجد مرفقات في هذا النموذج',
+  'Field': 'الحقل',
+  'Upload date': 'تاريخ الرفع',
+  'Not uploaded yet': 'لم يتم الرفع بعد',
 };

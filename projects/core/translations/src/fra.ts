@@ -936,4 +936,10 @@ export const FRA: Translation = {
     "Ce formulaire n'est pas disponible sur cet appareil",
   'This report is not available on this device': "Ce rapport n'est pas disponible sur cet appareil",
   'The file is larger than 20 MB': 'Le fichier dépasse 20 Mo',
+  'Attachments': 'Pièces jointes',
+  'There are no attachments in this form': "Il n'y a pas de pièces jointes dans ce formulaire",
+  'Field': 'Champ',
+  'Size': 'Taille',
+  'Upload date': 'Date de chargement',
+  'Not uploaded yet': 'Pas encore chargé',
 };

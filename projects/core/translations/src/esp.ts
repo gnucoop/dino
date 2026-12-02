@@ -928,4 +928,10 @@ export const ESP: Translation = {
   'This report is not available on this device':
     'Este informe no está disponible en este dispositivo',
   'The file is larger than 20 MB': 'El archivo supera los 20 MB',
+  'Attachments': 'Adjuntos',
+  'There are no attachments in this form': 'No hay archivos adjuntos en este formulario',
+  'Field': 'Campo',
+  'Size': 'Tamaño',
+  'Upload date': 'Fecha de carga',
+  'Not uploaded yet': 'Aún no cargado',
 };
