@@ -1026,4 +1026,5 @@ export const FRA: Translation = {
   'Recent reports': 'Rapports récents',
   'Your most recently used forms come first.':
     'Les formulaires que vous avez utilisés le plus récemment apparaissent en premier.',
+  'From {{date}}': 'Depuis le {{date}}',
 };

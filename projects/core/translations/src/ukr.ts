@@ -1050,4 +1050,5 @@ export const UKR: Translation = {
   'Recent reports': 'Останні звіти',
   'Your most recently used forms come first.':
     'Форми, якими ви користувалися останніми, показано першими.',
+  'From {{date}}': 'З {{date}}',
 };

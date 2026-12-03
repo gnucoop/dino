@@ -1008,4 +1008,5 @@ export const ENG: Translation = {
   'Open reports': 'Open reports',
   'Recent reports': 'Recent reports',
   'Your most recently used forms come first.': 'Your most recently used forms come first.',
+  'From {{date}}': 'From {{date}}',
 };

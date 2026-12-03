@@ -17,12 +17,10 @@
             >
               <mat-icon aria-hidden="true">stacked_bar_chart</mat-icon>
               <span class="dino-home-report-title">{{card.title|transloco}}</span>
-              <span class="dino-home-report-detail">
-                @if (card.schemaLabel && card.schemaLabel !== card.title) {
-                  {{card.schemaLabel|transloco}} ·
-                }
-                {{card.when}}
-              </span>
+              <ng-container
+                [ngTemplateOutlet]="details"
+                [ngTemplateOutletContext]="{$implicit: card}"
+              ></ng-container>
             </a>
             <button
               mat-icon-button
@@ -53,7 +51,10 @@
               [routerLink]="['/reports', card.schemaId, 'view', card.id]"
             >
               <span class="dino-home-row-title">{{card.title|transloco}}</span>
-              <span class="dino-home-row-detail">{{card.when}}</span>
+              <ng-container
+                [ngTemplateOutlet]="details"
+                [ngTemplateOutletContext]="{$implicit: card}"
+              ></ng-container>
             </a>
             <button mat-stroked-button type="button" (click)="pin(card.id)">
               <mat-icon>push_pin</mat-icon>
@@ -65,3 +66,42 @@
     }
   }
 </section>
+
+<!-- The form the report is built on, the period it covers, its status and metrics. -->
+<ng-template #details let-card>
+  @if ((card.schemaLabel && card.schemaLabel !== card.title) || card.period) {
+    <span class="dino-home-report-detail">
+      @if (card.schemaLabel && card.schemaLabel !== card.title) {
+        {{card.schemaLabel|transloco}}
+      }
+      @if (card.schemaLabel && card.schemaLabel !== card.title && card.period) {
+        ·
+      }
+      @if (card.period; as period) {
+        @if (period.end) {
+          {{period.start}} – {{period.end}}
+        } @else {
+          {{'From {{date}}'|transloco: {date: period.start} }}
+        }
+      }
+    </span>
+  }
+  @if (card.chips.length > 0 || card.status) {
+    <span class="dino-home-row-chips">
+      @if (card.status; as status) {
+        <span
+          class="dino-home-chip dino-home-chip-status"
+          [style.--dino-home-chip-color]="status.color"
+        >
+          {{status.label|transloco}}
+        </span>
+      }
+      @for (chip of card.chips; track chip.metric) {
+        <span class="dino-home-chip" [attr.data-metric]="chip.metric">
+          <mat-icon aria-hidden="true">{{chip.icon}}</mat-icon>
+          {{chip.name}}
+        </span>
+      }
+    </span>
+  }
+</ng-template>

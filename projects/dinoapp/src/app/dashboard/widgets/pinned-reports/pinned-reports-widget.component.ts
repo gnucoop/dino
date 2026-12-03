@@ -1,12 +1,14 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {pinReport, unpinReport} from '@dino/core/data';
 import {ReportData, ReportDataManager, ReportSchema, ReportSchemaManager} from '@dino/core/reports';
-import {formatRelativeTime} from '@dino/material/main-nav';
+import {appLangToLocale} from '@dino/material/main-nav';
 import {combineLatest, Observable, of as obsOf} from 'rxjs';
 import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
-import {orderPinned, suggestReports} from './pinned-reports-view';
+import {RecordChip} from '../../services/metric-chips';
+import {MetricChipsService, StatusChip} from '../../services/metric-chips.service';
+import {formatPeriod, orderPinned, suggestReports} from './pinned-reports-view';
 
 /**
  * How many recent reports the empty block suggests pinning.
@@ -18,7 +20,12 @@ export interface ReportCard {
   schemaId: string;
   title: string;
   schemaLabel: string;
-  when: string;
+  /** The period the report covers, or null when it has none. */
+  period: {start: string; end: string | null} | null;
+  /** The metrics the report is about: project, location, ... */
+  chips: RecordChip[];
+  /** The report's workflow status, when it has one. */
+  status: StatusChip | null;
 }
 
 interface PinnedModel {
@@ -46,6 +53,7 @@ export class PinnedReportsWidgetComponent {
 
   constructor(
     private _ctx: DashboardContextService,
+    private _chips: MetricChipsService,
     rdm: ReportDataManager,
     rsm: ReportSchemaManager,
   ) {
@@ -75,7 +83,9 @@ export class PinnedReportsWidgetComponent {
           })
           .pipe(map(found => suggestReports(ids, found, SUGGESTED_REPORTS)));
         return combineLatest([pinned, recent]).pipe(
-          map(([p, suggested]) => ({pinned: p, suggested})),
+          switchMap(([p, suggested]) =>
+            this._chips.load([...p, ...suggested]).pipe(map(() => ({pinned: p, suggested}))),
+          ),
         );
       }),
       catchError(() => obsOf({pinned: [], suggested: []})),
@@ -86,13 +96,14 @@ export class PinnedReportsWidgetComponent {
         const card = (r: ReportData): ReportCard => {
           const schema = schemaById.get(r.report_schema_ref_id);
           const schemaLabel = schema?.label ?? schema?.name ?? '';
-          const at = Date.parse(r.updated_at ?? r.created_at ?? '');
           return {
             id: r.id,
             schemaId: r.report_schema_ref_id,
             title: r.name || schemaLabel,
             schemaLabel,
-            when: isNaN(at) ? '' : formatRelativeTime(at, lang),
+            period: formatPeriod(r.date_start, r.date_end, appLangToLocale(lang)),
+            chips: this._chips.chips(r),
+            status: this._chips.status(r),
           };
         };
         return {pinned: pinned.map(card), suggested: suggested.map(card)};

@@ -1028,4 +1028,5 @@ export const ITA: Translation = {
   'Recent reports': 'Report recenti',
   'Your most recently used forms come first.':
     'I moduli che hai usato più di recente compaiono per primi.',
+  'From {{date}}': 'Dal {{date}}',
 };
