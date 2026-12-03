@@ -990,4 +990,28 @@ export const ESP: Translation = {
   'Sent': 'Enviado',
   'See all': 'Ver todo',
   'Unread': 'No leído',
+  'Pinned reports': 'Informes fijados',
+  'All reports': 'Todos los informes',
+  'Unpin': 'Desfijar',
+  'Pin': 'Fijar',
+  'Pin the reports you check often and they will appear here.':
+    'Fija los informes que consultas a menudo y aparecerán aquí.',
+  "You're all set": 'Todo listo',
+  'You filled a form, sent it to the server and looked at a report.':
+    'Has rellenado un formulario, lo has enviado al servidor y has consultado un informe.',
+  'Get started with Dino': 'Empieza con Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'Tres pasos cortos. Todo funciona sin conexión salvo la sincronización.',
+  '{{done}} of 3 done': '{{done}} de 3 hechos',
+  'Fill your first form': 'Rellena tu primer formulario',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'Elige un formulario abajo y guarda un registro. Se guarda en este dispositivo al instante.',
+  'Sync your data': 'Sincroniza tus datos',
+  'Send your record to the server so your team can see it.':
+    'Envía tu registro al servidor para que tu equipo pueda verlo.',
+  'Look at a report': 'Consulta un informe',
+  'See your data in a chart, then pin the report to this page.':
+    'Mira tus datos en un gráfico y fija el informe en esta página.',
+  'Start': 'Empezar',
+  'Open reports': 'Abrir informes',
 };

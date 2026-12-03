@@ -982,4 +982,28 @@ export const ENG: Translation = {
   'Sent': 'Sent',
   'See all': 'See all',
   'Unread': 'Unread',
+  'Pinned reports': 'Pinned reports',
+  'All reports': 'All reports',
+  'Unpin': 'Unpin',
+  'Pin': 'Pin',
+  'Pin the reports you check often and they will appear here.':
+    'Pin the reports you check often and they will appear here.',
+  "You're all set": "You're all set",
+  'You filled a form, sent it to the server and looked at a report.':
+    'You filled a form, sent it to the server and looked at a report.',
+  'Get started with Dino': 'Get started with Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'Three short steps. Everything works offline except syncing.',
+  '{{done}} of 3 done': '{{done}} of 3 done',
+  'Fill your first form': 'Fill your first form',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'Pick a form below and save a record. It is kept on this device right away.',
+  'Sync your data': 'Sync your data',
+  'Send your record to the server so your team can see it.':
+    'Send your record to the server so your team can see it.',
+  'Look at a report': 'Look at a report',
+  'See your data in a chart, then pin the report to this page.':
+    'See your data in a chart, then pin the report to this page.',
+  'Start': 'Start',
+  'Open reports': 'Open reports',
 };

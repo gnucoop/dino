@@ -986,4 +986,28 @@ export const PRT: Translation = {
   'Sent': 'Enviado',
   'See all': 'Ver tudo',
   'Unread': 'Não lido',
+  'Pinned reports': 'Relatórios fixados',
+  'All reports': 'Todos os relatórios',
+  'Unpin': 'Desafixar',
+  'Pin': 'Fixar',
+  'Pin the reports you check often and they will appear here.':
+    'Fixe os relatórios que consulta com frequência e eles aparecerão aqui.',
+  "You're all set": 'Está tudo pronto',
+  'You filled a form, sent it to the server and looked at a report.':
+    'Preencheu um formulário, enviou-o para o servidor e consultou um relatório.',
+  'Get started with Dino': 'Começar com o Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'Três passos curtos. Tudo funciona offline, exceto a sincronização.',
+  '{{done}} of 3 done': '{{done}} de 3 concluídos',
+  'Fill your first form': 'Preencha o seu primeiro formulário',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'Escolha um formulário abaixo e guarde um registo. Fica logo guardado neste dispositivo.',
+  'Sync your data': 'Sincronize os seus dados',
+  'Send your record to the server so your team can see it.':
+    'Envie o seu registo para o servidor para que a sua equipa o possa ver.',
+  'Look at a report': 'Consulte um relatório',
+  'See your data in a chart, then pin the report to this page.':
+    'Veja os seus dados num gráfico e fixe o relatório nesta página.',
+  'Start': 'Começar',
+  'Open reports': 'Abrir relatórios',
 };

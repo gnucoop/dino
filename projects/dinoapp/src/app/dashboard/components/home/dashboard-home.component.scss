@@ -527,3 +527,164 @@ dinoapp-collect-widget {
     font-size: 0.8125rem;
   }
 }
+
+// ---- Pinned reports ----
+
+.dino-home-plain-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+}
+
+.dino-home-report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.dino-home-report-card {
+  position: relative;
+  border: 1px solid var(--dino-home-border);
+  border-radius: 12px;
+  background: var(--dino-home-surface);
+
+  &:hover {
+    background: var(--dino-home-subtle-bg);
+  }
+
+  .dino-home-report-open {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 100%;
+    padding: 16px 48px 16px 16px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--dino-home-accent-fg);
+      outline-offset: -2px;
+    }
+
+    mat-icon {
+      color: var(--dino-home-accent-fg);
+    }
+  }
+  .dino-home-report-title {
+    font-weight: 600;
+  }
+  .dino-home-report-detail {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+  .dino-home-report-unpin {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    color: var(--dino-home-accent-fg);
+  }
+}
+
+[dir='rtl'] .dino-home-report-card .dino-home-report-open {
+  padding: 16px 16px 16px 48px;
+}
+
+// ---- Get started ----
+
+.dino-home-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+
+  .dino-home-progress-bar {
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--dino-home-subtle-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--dino-home-accent-fg);
+      transition: width 0.3s ease;
+    }
+  }
+  .dino-home-progress-label {
+    flex: 0 0 auto;
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+.dino-home-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.dino-home-step {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dino-home-border);
+  border-radius: 12px;
+
+  &.dino-home-step-current {
+    border-color: var(--dino-home-accent-fg);
+    background: var(--dino-home-accent-bg);
+  }
+
+  .dino-home-step-number {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--dino-home-subtle-bg);
+    font-weight: 600;
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+  }
+  &.dino-home-step-done .dino-home-step-number {
+    background: var(--dino-home-ok-bg);
+    color: var(--dino-home-ok-fg);
+  }
+
+  .dino-home-step-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    h3 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    p {
+      margin: 0;
+      color: var(--dino-home-muted-fg);
+      font-size: 0.875rem;
+    }
+  }
+}

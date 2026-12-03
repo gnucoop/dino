@@ -1001,4 +1001,28 @@ export const ITA: Translation = {
   'Sent': 'Inviato',
   'See all': 'Vedi tutto',
   'Unread': 'Non letto',
+  'Pinned reports': 'Report fissati',
+  'All reports': 'Tutti i report',
+  'Unpin': 'Rimuovi dai fissati',
+  'Pin': 'Fissa',
+  'Pin the reports you check often and they will appear here.':
+    'Fissa i report che consulti spesso e li troverai qui.',
+  "You're all set": 'È tutto pronto',
+  'You filled a form, sent it to the server and looked at a report.':
+    "Hai compilato un modulo, l'hai inviato al server e hai consultato un report.",
+  'Get started with Dino': 'Inizia con Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'Tre brevi passi. Tutto funziona offline, tranne la sincronizzazione.',
+  '{{done}} of 3 done': '{{done}} di 3 completati',
+  'Fill your first form': 'Compila il tuo primo modulo',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'Scegli un modulo qui sotto e salva un record. Viene conservato subito su questo dispositivo.',
+  'Sync your data': 'Sincronizza i tuoi dati',
+  'Send your record to the server so your team can see it.':
+    'Invia il tuo record al server perché il tuo team possa vederlo.',
+  'Look at a report': 'Guarda un report',
+  'See your data in a chart, then pin the report to this page.':
+    'Guarda i tuoi dati in un grafico, poi fissa il report su questa pagina.',
+  'Start': 'Inizia',
+  'Open reports': 'Apri i report',
 };

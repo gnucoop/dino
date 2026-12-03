@@ -1023,4 +1023,28 @@ export const UKR: Translation = {
   'Sent': 'Надіслано',
   'See all': 'Усі',
   'Unread': 'Непрочитане',
+  'Pinned reports': 'Закріплені звіти',
+  'All reports': 'Усі звіти',
+  'Unpin': 'Відкріпити',
+  'Pin': 'Закріпити',
+  'Pin the reports you check often and they will appear here.':
+    "Закріпіть звіти, які часто переглядаєте, і вони з'являться тут.",
+  "You're all set": 'Усе готово',
+  'You filled a form, sent it to the server and looked at a report.':
+    'Ви заповнили форму, надіслали її на сервер і переглянули звіт.',
+  'Get started with Dino': 'Початок роботи з Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'Три короткі кроки. Усе працює офлайн, крім синхронізації.',
+  '{{done}} of 3 done': 'Виконано {{done}} з 3',
+  'Fill your first form': 'Заповніть свою першу форму',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'Виберіть форму нижче й збережіть запис. Він одразу зберігається на цьому пристрої.',
+  'Sync your data': 'Синхронізуйте свої дані',
+  'Send your record to the server so your team can see it.':
+    'Надішліть запис на сервер, щоб ваша команда могла його побачити.',
+  'Look at a report': 'Перегляньте звіт',
+  'See your data in a chart, then pin the report to this page.':
+    'Перегляньте дані на діаграмі, а потім закріпіть звіт на цій сторінці.',
+  'Start': 'Почати',
+  'Open reports': 'Відкрити звіти',
 };

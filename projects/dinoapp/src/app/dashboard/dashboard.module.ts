@@ -11,7 +11,9 @@ import {MatIconModule} from '@angular/material/icon';
 import {DashboardHomeComponent} from './components/home/dashboard-home.component';
 import {CollectWidgetComponent} from './widgets/collect/collect-widget.component';
 import {ContinueWidgetComponent} from './widgets/continue/continue-widget.component';
+import {GettingStartedWidgetComponent} from './widgets/getting-started/getting-started-widget.component';
 import {NotificationsWidgetComponent} from './widgets/notifications/notifications-widget.component';
+import {PinnedReportsWidgetComponent} from './widgets/pinned-reports/pinned-reports-widget.component';
 import {StatusCardComponent} from './widgets/status-card/status-card.component';
 
 import {DashboardRoutingModule} from './dashboard-routing.module';
@@ -26,7 +28,9 @@ import {environment} from 'src/environments/environment';
     DashboardHomeComponent,
     DashboardMenuComponent,
     DashboardReportComponent,
+    GettingStartedWidgetComponent,
     NotificationsWidgetComponent,
+    PinnedReportsWidgetComponent,
     StatusCardComponent,
   ],
   imports: [

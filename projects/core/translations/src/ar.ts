@@ -1109,4 +1109,28 @@ export const AR: Translation = {
   'Sent': 'أُرسل',
   'See all': 'عرض الكل',
   'Unread': 'غير مقروء',
+  'Pinned reports': 'التقارير المثبتة',
+  'All reports': 'كل التقارير',
+  'Unpin': 'إلغاء التثبيت',
+  'Pin': 'تثبيت',
+  'Pin the reports you check often and they will appear here.':
+    'ثبّت التقارير التي تراجعها كثيرًا وستظهر هنا.',
+  "You're all set": 'كل شيء جاهز',
+  'You filled a form, sent it to the server and looked at a report.':
+    'لقد ملأت نموذجًا وأرسلته إلى الخادم واطلعت على تقرير.',
+  'Get started with Dino': 'ابدأ مع Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'ثلاث خطوات قصيرة. كل شيء يعمل دون اتصال ما عدا المزامنة.',
+  '{{done}} of 3 done': '{{done}} من 3 مكتملة',
+  'Fill your first form': 'املأ نموذجك الأول',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'اختر نموذجًا أدناه واحفظ سجلًا. يُحفظ على هذا الجهاز فورًا.',
+  'Sync your data': 'زامن بياناتك',
+  'Send your record to the server so your team can see it.':
+    'أرسل سجلك إلى الخادم ليتمكن فريقك من رؤيته.',
+  'Look at a report': 'اطّلع على تقرير',
+  'See your data in a chart, then pin the report to this page.':
+    'شاهد بياناتك في رسم بياني، ثم ثبّت التقرير في هذه الصفحة.',
+  'Start': 'ابدأ',
+  'Open reports': 'افتح التقارير',
 };

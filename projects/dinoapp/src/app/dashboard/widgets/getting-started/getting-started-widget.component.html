@@ -1,0 +1,101 @@
+@let m = model|async;
+@if (m === undefined) {
+  <section class="dino-home-card dino-home-skeleton" aria-busy="true"></section>
+} @else if (m) {
+  <section class="dino-home-card dino-home-checklist" aria-labelledby="dino-home-checklist-title">
+    @if (m.checklist.current === null) {
+      <div class="dino-home-section-head">
+        <h2 id="dino-home-checklist-title" class="dino-home-card-title">
+          {{"You're all set"|transloco}}
+        </h2>
+        <button mat-stroked-button type="button" (click)="dismiss()">{{'Close'|transloco}}</button>
+      </div>
+      <p class="dino-home-empty-text">
+        {{'You filled a form, sent it to the server and looked at a report.'|transloco}}
+      </p>
+    } @else {
+      <div class="dino-home-section-head">
+        <div>
+          <h2 id="dino-home-checklist-title" class="dino-home-card-title">
+            {{'Get started with Dino'|transloco}}
+          </h2>
+          <p class="dino-home-empty-text">
+            {{'Three short steps. Everything works offline except syncing.'|transloco}}
+          </p>
+        </div>
+        <button type="button" class="dino-home-link" (click)="dismiss()">
+          {{'Hide'|transloco}}
+        </button>
+      </div>
+      <div class="dino-home-progress">
+        <div
+          class="dino-home-progress-bar"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="3"
+          [attr.aria-valuenow]="m.checklist.done"
+        >
+          <span [style.width.%]="(m.checklist.done / 3) * 100"></span>
+        </div>
+        <span class="dino-home-progress-label">
+          {{'{{done}} of 3 done'|transloco: {done: m.checklist.done} }}
+        </span>
+      </div>
+      <ol class="dino-home-steps">
+        @for (step of [0, 1, 2]; track step) {
+          <li
+            class="dino-home-step"
+            [class.dino-home-step-current]="m.checklist.current === step"
+            [class.dino-home-step-done]="m.checklist.steps[step]"
+          >
+            <span class="dino-home-step-number" aria-hidden="true">
+              @if (m.checklist.steps[step]) {
+                <mat-icon>check</mat-icon>
+              } @else {
+                {{step + 1}}
+              }
+            </span>
+            <div class="dino-home-step-body">
+              @switch (step) {
+                @case (0) {
+                  <h3>{{'Fill your first form'|transloco}}</h3>
+                  <p>
+                    {{'Pick a form below and save a record. It is kept on this device right away.'|transloco}}
+                  </p>
+                  @if (m.checklist.current === 0) {
+                    <button mat-flat-button type="button" (click)="start()">
+                      {{'Start'|transloco}}
+                    </button>
+                  }
+                }
+                @case (1) {
+                  <h3>{{'Sync your data'|transloco}}</h3>
+                  <p>{{'Send your record to the server so your team can see it.'|transloco}}</p>
+                  @if (m.checklist.current === 1) {
+                    <button
+                      mat-flat-button
+                      type="button"
+                      [disabled]="!m.status.online || m.status.syncing"
+                      (click)="sync()"
+                    >
+                      {{'Sync now'|transloco}}
+                    </button>
+                  }
+                }
+                @case (2) {
+                  <h3>{{'Look at a report'|transloco}}</h3>
+                  <p>{{'See your data in a chart, then pin the report to this page.'|transloco}}</p>
+                  @if (m.checklist.current === 2) {
+                    <button mat-flat-button type="button" (click)="openReports()">
+                      {{'Open reports'|transloco}}
+                    </button>
+                  }
+                }
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+}

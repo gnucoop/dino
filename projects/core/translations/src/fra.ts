@@ -999,4 +999,28 @@ export const FRA: Translation = {
   'Sent': 'Envoyé',
   'See all': 'Tout voir',
   'Unread': 'Non lu',
+  'Pinned reports': 'Rapports épinglés',
+  'All reports': 'Tous les rapports',
+  'Unpin': 'Détacher',
+  'Pin': 'Épingler',
+  'Pin the reports you check often and they will appear here.':
+    'Épinglez les rapports que vous consultez souvent et ils apparaîtront ici.',
+  "You're all set": 'Tout est prêt',
+  'You filled a form, sent it to the server and looked at a report.':
+    "Vous avez rempli un formulaire, l'avez envoyé au serveur et avez consulté un rapport.",
+  'Get started with Dino': 'Bien démarrer avec Dino',
+  'Three short steps. Everything works offline except syncing.':
+    'Trois étapes rapides. Tout fonctionne hors ligne, sauf la synchronisation.',
+  '{{done}} of 3 done': '{{done}} sur 3 terminées',
+  'Fill your first form': 'Remplissez votre premier formulaire',
+  'Pick a form below and save a record. It is kept on this device right away.':
+    'Choisissez un formulaire ci-dessous et enregistrez une fiche. Elle est conservée sur cet appareil immédiatement.',
+  'Sync your data': 'Synchronisez vos données',
+  'Send your record to the server so your team can see it.':
+    'Envoyez votre fiche au serveur pour que votre équipe puisse la voir.',
+  'Look at a report': 'Consultez un rapport',
+  'See your data in a chart, then pin the report to this page.':
+    'Visualisez vos données dans un graphique, puis épinglez le rapport sur cette page.',
+  'Start': 'Commencer',
+  'Open reports': 'Ouvrir les rapports',
 };
