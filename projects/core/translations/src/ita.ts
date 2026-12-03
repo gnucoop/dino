@@ -1025,4 +1025,5 @@ export const ITA: Translation = {
     'Guarda i tuoi dati in un grafico, poi fissa il report su questa pagina.',
   'Start': 'Inizia',
   'Open reports': 'Apri i report',
+  'Recent reports': 'Report recenti',
 };

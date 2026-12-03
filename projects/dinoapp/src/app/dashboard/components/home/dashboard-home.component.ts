@@ -6,6 +6,7 @@ import {DashboardWidgetId} from 'src/environments/environment-interface';
 import {environment} from 'src/environments/environment';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
+import {DashboardSlot, layoutWidgets} from './home-layout';
 
 /**
  * The blocks shown when the environment does not choose them, in this order.
@@ -47,9 +48,11 @@ const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>([
   standalone: false,
 })
 export class DashboardHomeComponent {
-  readonly widgets: DashboardWidgetId[] = (
-    environment.layoutConfig.dashboardWidgets ?? DEFAULT_DASHBOARD_WIDGETS
-  ).filter(id => AVAILABLE_WIDGETS.has(id));
+  readonly layout: DashboardSlot[] = layoutWidgets(
+    (environment.layoutConfig.dashboardWidgets ?? DEFAULT_DASHBOARD_WIDGETS).filter(id =>
+      AVAILABLE_WIDGETS.has(id),
+    ),
+  );
 
   /**
    * "Leila · Wednesday 2 December": the first name, when known, and today's date.

@@ -6,7 +6,7 @@ import {combineLatest, Observable, of as obsOf} from 'rxjs';
 import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
-import {orderPinned} from './pinned-reports-view';
+import {orderPinned, suggestReports} from './pinned-reports-view';
 
 /**
  * How many recent reports the empty block suggests pinning.
@@ -24,7 +24,7 @@ export interface ReportCard {
 interface PinnedModel {
   /** The pinned reports, in pin order; pins whose report is gone are left out. */
   pinned: ReportCard[];
-  /** Recent reports to pin, shown only when nothing is pinned. */
+  /** Recent reports not pinned yet, offered for pinning. */
   suggested: ReportCard[];
 }
 
@@ -59,18 +59,24 @@ export class PinnedReportsWidgetComponent {
     );
     const reports: Observable<{pinned: ReportData[]; suggested: ReportData[]}> = pins.pipe(
       switchMap(ids => {
-        if (ids.length > 0) {
-          return rdm
-            .query({selector: {id: {$in: ids}, is_deleted: {$ne: true}}})
-            .pipe(map(found => ({pinned: orderPinned(ids, found), suggested: []})));
-        }
-        return rdm
+        const pinned: Observable<ReportData[]> =
+          ids.length > 0
+            ? rdm
+                .query({selector: {id: {$in: ids}, is_deleted: {$ne: true}}})
+                .pipe(map(found => orderPinned(ids, found)))
+            : obsOf([]);
+        // Asks for as many more as there are pins, so that the pinned ones,
+        // left out of the suggestions, never leave the list short.
+        const recent: Observable<ReportData[]> = rdm
           .query({
             selector: {is_deleted: {$ne: true}},
             sort: [{updated_at: 'desc'}],
-            limit: SUGGESTED_REPORTS,
+            limit: SUGGESTED_REPORTS + ids.length,
           })
-          .pipe(map(found => ({pinned: [], suggested: found})));
+          .pipe(map(found => suggestReports(ids, found, SUGGESTED_REPORTS)));
+        return combineLatest([pinned, recent]).pipe(
+          map(([p, suggested]) => ({pinned: p, suggested})),
+        );
       }),
       catchError(() => obsOf({pinned: [], suggested: []})),
     );

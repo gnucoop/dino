@@ -1006,4 +1006,5 @@ export const ENG: Translation = {
     'See your data in a chart, then pin the report to this page.',
   'Start': 'Start',
   'Open reports': 'Open reports',
+  'Recent reports': 'Recent reports',
 };

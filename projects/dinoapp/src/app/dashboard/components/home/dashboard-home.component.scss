@@ -65,6 +65,20 @@ dinoapp-dashboard-home {
     grid-column: span 2;
   }
 
+  // A block with nothing to say (the checklist once closed, the forms for a
+  // user who can create none) must not leave an empty grid row behind.
+  > :empty,
+  > .dino-home-side > :empty {
+    display: none;
+  }
+
+  > .dino-home-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dino-home-gap);
+    min-width: 0;
+  }
+
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
     > .dino-home-span-2 {
@@ -726,4 +740,11 @@ dinoapp-collect-widget {
       font-size: 0.875rem;
     }
   }
+}
+
+.dino-home-subtitle {
+  margin: 24px 0 0;
+  color: var(--dino-home-muted-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
 }

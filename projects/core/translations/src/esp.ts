@@ -1014,4 +1014,5 @@ export const ESP: Translation = {
     'Mira tus datos en un gráfico y fija el informe en esta página.',
   'Start': 'Empezar',
   'Open reports': 'Abrir informes',
+  'Recent reports': 'Informes recientes',
 };

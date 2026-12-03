@@ -1010,4 +1010,5 @@ export const PRT: Translation = {
     'Veja os seus dados num gráfico e fixe o relatório nesta página.',
   'Start': 'Começar',
   'Open reports': 'Abrir relatórios',
+  'Recent reports': 'Relatórios recentes',
 };

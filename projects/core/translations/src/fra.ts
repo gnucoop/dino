@@ -1023,4 +1023,5 @@ export const FRA: Translation = {
     'Visualisez vos données dans un graphique, puis épinglez le rapport sur cette page.',
   'Start': 'Commencer',
   'Open reports': 'Ouvrir les rapports',
+  'Recent reports': 'Rapports récents',
 };

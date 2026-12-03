@@ -1,8 +1,8 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {PermissionContextService} from '@dino/core/data';
 import {FormDataManager, FormSchema, FormSchemaManager} from '@dino/core/forms';
-import {forkJoin, Observable, of as obsOf} from 'rxjs';
-import {catchError, map, startWith, switchMap, take} from 'rxjs/operators';
+import {combineLatest, forkJoin, Observable, of as obsOf} from 'rxjs';
+import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
 import {orderCollectForms, tileTone} from './collect-view';
@@ -44,13 +44,17 @@ export class CollectWidgetComponent {
     fdm: FormDataManager,
     ctx: DashboardContextService,
   ) {
+    // Followed, not read once: right after a page load the permissions are not
+    // there yet and the first answer is an empty list.
     const schemas: Observable<FormSchema[]> = pcs.getWhichFormCanBeCreated().pipe(
-      take(1),
+      distinctUntilChanged((a, b) => a.join() === b.join()),
       switchMap(ids => {
         if (!ids.length) {
           return obsOf([]);
         }
-        return ids.includes('all') ? fsm.list() : fsm.query({selector: {id: {$in: ids}}});
+        return (ids.includes('all') ? fsm.list() : fsm.query({selector: {id: {$in: ids}}})).pipe(
+          take(1),
+        );
       }),
     );
     // The forms of the user's latest records, to put the ones in use first.
@@ -68,7 +72,7 @@ export class CollectWidgetComponent {
       catchError(() => obsOf([])),
     );
 
-    this.model = forkJoin([schemas, recentIds]).pipe(
+    this.model = combineLatest([schemas, recentIds]).pipe(
       switchMap(([all, recent]) => {
         if (all.length === 0) {
           return obsOf(null);

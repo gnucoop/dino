@@ -1,4 +1,4 @@
-import {orderPinned} from './pinned-reports-view';
+import {orderPinned, suggestReports} from './pinned-reports-view';
 
 describe('orderPinned', () => {
   it('follows the pin order and drops the reports no longer found', () => {
@@ -8,5 +8,17 @@ describe('orderPinned', () => {
 
   it('returns nothing when nothing is pinned', () => {
     expect(orderPinned([], [{id: 'a'}])).toEqual([]);
+  });
+});
+
+describe('suggestReports', () => {
+  const recent = [{id: 'a'}, {id: 'b'}, {id: 'c'}, {id: 'd'}];
+
+  it('leaves out the pinned reports and keeps the list full', () => {
+    expect(suggestReports(['a', 'c'], recent, 2).map(r => r.id)).toEqual(['b', 'd']);
+  });
+
+  it('offers the latest reports when nothing is pinned', () => {
+    expect(suggestReports([], recent, 3).map(r => r.id)).toEqual(['a', 'b', 'c']);
   });
 });
