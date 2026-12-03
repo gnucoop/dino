@@ -40,8 +40,6 @@ dinoapp-dashboard-home {
 }
 
 .dino-home {
-  max-width: 1200px;
-  margin: 0 auto;
   padding: 0 16px 32px;
 }
 
@@ -458,6 +456,47 @@ dinoapp-collect-widget {
   .dino-home-row-detail {
     color: var(--dino-home-muted-fg);
     font-size: 0.8125rem;
+  }
+}
+
+.dino-home-row-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.dino-home-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--dino-home-subtle-bg);
+  color: var(--dino-home-fg);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  mat-icon {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    color: var(--dino-home-muted-fg);
+  }
+
+  // The status keeps the colour the form's workflow gives it, as a dot, so its
+  // label stays readable in both themes whatever that colour is.
+  &.dino-home-chip-status::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dino-home-chip-color, var(--dino-home-muted-fg));
   }
 }
 

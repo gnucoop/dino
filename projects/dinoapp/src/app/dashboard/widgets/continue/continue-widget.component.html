@@ -26,6 +26,24 @@
                 }
                 {{row.when}}
               </span>
+              @if (row.chips.length > 0 || row.status) {
+                <span class="dino-home-row-chips">
+                  @if (row.status; as status) {
+                    <span
+                      class="dino-home-chip dino-home-chip-status"
+                      [style.--dino-home-chip-color]="status.color"
+                    >
+                      {{status.label|transloco}}
+                    </span>
+                  }
+                  @for (chip of row.chips; track chip.metric) {
+                    <span class="dino-home-chip" [attr.data-metric]="chip.metric">
+                      <mat-icon aria-hidden="true">{{chip.icon}}</mat-icon>
+                      {{chip.name}}
+                    </span>
+                  }
+                </span>
+              }
             </span>
             <span class="dino-home-badge" [attr.data-state]="row.state">
               @switch (row.state) {
