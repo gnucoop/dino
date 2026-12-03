@@ -2,7 +2,7 @@
   <dino-breadcrumbs></dino-breadcrumbs>
   <div class="dino-charts-count">
     <mat-icon color="primary">bar_chart</mat-icon>
-    <span><b>{{dataSource.dataResultsCount|async}}</b> {{'Items found'|transloco}}</span>
+    <span><b>{{instance != null ? recordCount : null}}</b> {{'Items found'|transloco}}</span>
   </div>
 </div>
 <dino-search-filters-bar

@@ -27,6 +27,7 @@ import {SearchFiltersBar} from '@dino/material/search-filters-bar';
 import {combineLatest, Observable, Subject} from 'rxjs';
 import {
   debounceTime,
+  distinctUntilChanged,
   filter,
   map,
   shareReplay,
@@ -84,15 +85,19 @@ export class FormsChartsComponent implements AfterViewInit, OnDestroy {
     environment.metricsConfig.secondaryMetricFieldsDisplayed ?? null;
 
   /**
-   * The shared list data source. Reused to populate the filter fields, to count the results
-   * and to decode the active filter into a query (via `queryDM`); its paged results are unused.
+   * The shared list data source. Reused to populate the filter fields and to decode the
+   * active filter into a query (via `queryDM`); its paged results are unused. Its count is
+   * not shown: it follows every change to the collection, while the report is a snapshot.
    */
   readonly dataSource: ListDataSource<FormData, FormSchema>;
 
   /** The report evaluated on the filtered records; null until the first query ends. */
   instance: AjfReportInstance | null = null;
 
-  /** The number of records the current report is evaluated on. */
+  /**
+   * The number of records the current report is evaluated on, shown as the result count so
+   * that the count, the report and the PDF header always agree.
+   */
   recordCount = 0;
 
   /** The number of active filters; null until the first query runs. */
@@ -179,12 +184,18 @@ export class FormsChartsComponent implements AfterViewInit, OnDestroy {
           ? null
           : automaticReport({schema: schema.schema as Partial<AjfForm>, id: schema.id});
 
-      // IMPORTANT: subscribe BEFORE triggering the filter initialization below.
-      // FiltersService.queryString does not replay, and fires once when the filters are
-      // first initialized: a late subscriber would miss it (see FormsMapComponent).
+      // Subscribe before the filter initialization below. FiltersService.queryString replays
+      // its last value only while someone is subscribed (shareReplay with refCount), and that
+      // value may predate the filters restored below. Subscribed first, the seed and the
+      // restored filter arrive in the same tick, and the debounce keeps only the latter.
       combineLatest([
-        // Seed an empty filter so the report of all the records shows straight away.
-        this._filtersService.queryString.pipe(startWith(this._emptyQueryString())),
+        // Seed an empty filter so the report of all the records shows straight away. The
+        // same filter emitted again (the seed followed by the real empty filter, a filter
+        // applied twice) would rebuild an identical report: drop the repeats.
+        this._filtersService.queryString.pipe(
+          startWith(this._emptyQueryString()),
+          distinctUntilChanged(),
+        ),
         this._formDataManager.permissionContext,
       ])
         .pipe(
