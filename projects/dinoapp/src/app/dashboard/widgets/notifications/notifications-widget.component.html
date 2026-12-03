@@ -1,0 +1,36 @@
+@let list = rows|async;
+<section class="dino-home-card dino-home-notifications" aria-labelledby="dino-home-notif-title">
+  <div class="dino-home-section-head">
+    <h2 id="dino-home-notif-title" class="dino-home-card-title">{{'Notifications'|transloco}}</h2>
+    <a class="dino-home-link" routerLink="/notifications">{{'See all'|transloco}}</a>
+  </div>
+  @if (list == null) {
+    <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
+  } @else if (list.length === 0) {
+    <p class="dino-home-empty-text">{{'No notifications'|transloco}}</p>
+  } @else {
+    <ul class="dino-home-notification-list">
+      @for (row of list; track row.notification.id) {
+        <li>
+          <button
+            type="button"
+            class="dino-home-notification"
+            [class.dino-home-notification-unread]="!row.notification.read"
+            (click)="open(row.notification)"
+          >
+            <span class="dino-home-notification-dot" aria-hidden="true"></span>
+            <span class="dino-home-notification-body">
+              <span class="dino-home-notification-text">{{row.notification.text}}</span>
+              <span class="dino-home-notification-meta">
+                @if (!row.notification.read) {
+                  {{'Unread'|transloco}} ·
+                }
+                {{row.when}}
+              </span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -255,3 +255,275 @@ dinoapp-dashboard-home {
     }
   }
 }
+
+// ---- Section heads, empty states, inline skeletons ----
+
+.dino-home-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+
+  .dino-home-section-hint {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.875rem;
+  }
+}
+
+.dino-home-skeleton-inline {
+  min-height: 96px;
+  margin-top: 16px;
+  border-radius: 10px;
+}
+
+.dino-home-empty {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--dino-home-border);
+  margin-top: 16px;
+
+  mat-icon {
+    color: var(--dino-home-muted-fg);
+  }
+  .dino-home-empty-title {
+    margin: 8px 0 4px;
+    font-weight: 600;
+  }
+}
+
+.dino-home-empty-text {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--dino-home-muted-fg);
+}
+
+// ---- Start collecting ----
+
+dinoapp-collect-widget {
+  // Six colour families for the tile icons, told apart by hue only in the icon
+  // chip: the label carries the meaning, the colour only helps to find a form again.
+  --dino-home-tone-0-bg: #e4ecfb;
+  --dino-home-tone-0-fg: #2f5bb7;
+  --dino-home-tone-1-bg: #fbe4ea;
+  --dino-home-tone-1-fg: #b23a5b;
+  --dino-home-tone-2-bg: #fcebdb;
+  --dino-home-tone-2-fg: #a35314;
+  --dino-home-tone-3-bg: #e1f3ea;
+  --dino-home-tone-3-fg: #23774c;
+  --dino-home-tone-4-bg: #ece6fa;
+  --dino-home-tone-4-fg: #6141b3;
+  --dino-home-tone-5-bg: #ddf1f3;
+  --dino-home-tone-5-fg: #1d6f7a;
+}
+
+.isDarkTheme dinoapp-collect-widget {
+  --dino-home-tone-0-bg: rgba(110, 155, 245, 0.2);
+  --dino-home-tone-0-fg: #a9c3fa;
+  --dino-home-tone-1-bg: rgba(240, 120, 150, 0.2);
+  --dino-home-tone-1-fg: #f5abbe;
+  --dino-home-tone-2-bg: rgba(245, 160, 90, 0.2);
+  --dino-home-tone-2-fg: #f8c290;
+  --dino-home-tone-3-bg: rgba(90, 200, 140, 0.18);
+  --dino-home-tone-3-fg: #93dcb3;
+  --dino-home-tone-4-bg: rgba(160, 130, 240, 0.2);
+  --dino-home-tone-4-fg: #c6b5f6;
+  --dino-home-tone-5-bg: rgba(80, 190, 205, 0.2);
+  --dino-home-tone-5-fg: #8fd6df;
+}
+
+.dino-home-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.dino-home-tile {
+  --dino-home-tile-bg: var(--dino-home-tone-0-bg);
+  --dino-home-tile-fg: var(--dino-home-tone-0-fg);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 150px;
+  padding: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--dino-home-border);
+  border-radius: 14px;
+  background: var(--dino-home-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  @for $i from 0 through 5 {
+    &[data-tone='#{$i}'] {
+      --dino-home-tile-bg: var(--dino-home-tone-#{$i}-bg);
+      --dino-home-tile-fg: var(--dino-home-tone-#{$i}-fg);
+    }
+  }
+
+  &:hover {
+    border-color: var(--dino-home-tile-fg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+
+  .dino-home-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: var(--dino-home-tile-bg);
+    color: var(--dino-home-tile-fg);
+  }
+
+  .dino-home-tile-add {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--dino-home-subtle-bg);
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+  }
+
+  .dino-home-tile-label {
+    font-weight: 600;
+  }
+
+  .dino-home-tile-detail {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+.dino-home-see-all {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+// ---- Continue where you left off ----
+
+.dino-home-rows {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--dino-home-border);
+}
+
+.dino-home-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--dino-home-border);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--dino-home-subtle-bg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: -2px;
+  }
+
+  .dino-home-row-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .dino-home-row-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dino-home-row-detail {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+.dino-home-badge {
+  flex: 0 0 auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--dino-home-ok-bg);
+  color: var(--dino-home-ok-fg);
+
+  &[data-state='draft'] {
+    background: var(--dino-home-subtle-bg);
+    color: var(--dino-home-fg);
+  }
+  &[data-state='unsent'] {
+    background: var(--dino-home-pending-bg);
+    color: var(--dino-home-pending-fg);
+  }
+}
+
+// ---- Notifications ----
+
+.dino-home-notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dino-home-notification {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+
+  .dino-home-notification-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  &.dino-home-notification-unread .dino-home-notification-dot {
+    background: var(--dino-home-accent-fg);
+  }
+
+  .dino-home-notification-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dino-home-notification-meta {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}

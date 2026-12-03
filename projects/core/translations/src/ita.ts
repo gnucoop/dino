@@ -985,4 +985,20 @@ export const ITA: Translation = {
   'Finish them': 'Completale',
   'None': 'Nessuna',
   'No drafts to finish': 'Nessuna bozza da completare',
+  'Start collecting': 'Inizia a raccogliere',
+  'One tap opens a new record. Works offline.':
+    'Un tocco apre un nuovo record. Funziona anche offline.',
+  'No records yet': 'Ancora nessun record',
+  '1 record': '1 record',
+  '{{count}} records': '{{count}} record',
+  'See all forms': 'Vedi tutti i form',
+  'Continue where you left off': 'Riprendi da dove avevi lasciato',
+  'Nothing here yet': 'Ancora niente qui',
+  'Records you start or edit appear here, so you can pick up where you left off, even after closing the app.':
+    "I record che inizi o modifichi compaiono qui, così puoi riprendere da dove avevi lasciato, anche dopo aver chiuso l'app.",
+  'Draft': 'Bozza',
+  'Not sent': 'Non inviato',
+  'Sent': 'Inviato',
+  'See all': 'Vedi tutto',
+  'Unread': 'Non letto',
 };

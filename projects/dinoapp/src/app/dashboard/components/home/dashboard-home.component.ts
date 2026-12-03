@@ -24,7 +24,12 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetId[] = [
  * environment but not here is skipped, so a newer configuration cannot break
  * an older build.
  */
-const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>(['status']);
+const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>([
+  'status',
+  'collect',
+  'continue',
+  'notifications',
+]);
 
 /**
  * The home dashboard: the page every user lands on, made of independent blocks

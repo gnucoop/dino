@@ -9,6 +9,9 @@ import {DashboardReportComponent} from './components/dashboard/dashboard-report.
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {DashboardHomeComponent} from './components/home/dashboard-home.component';
+import {CollectWidgetComponent} from './widgets/collect/collect-widget.component';
+import {ContinueWidgetComponent} from './widgets/continue/continue-widget.component';
+import {NotificationsWidgetComponent} from './widgets/notifications/notifications-widget.component';
 import {StatusCardComponent} from './widgets/status-card/status-card.component';
 
 import {DashboardRoutingModule} from './dashboard-routing.module';
@@ -18,9 +21,12 @@ import {environment} from 'src/environments/environment';
 
 @NgModule({
   declarations: [
+    CollectWidgetComponent,
+    ContinueWidgetComponent,
     DashboardHomeComponent,
     DashboardMenuComponent,
     DashboardReportComponent,
+    NotificationsWidgetComponent,
     StatusCardComponent,
   ],
   imports: [

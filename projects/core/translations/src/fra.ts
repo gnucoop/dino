@@ -983,4 +983,20 @@ export const FRA: Translation = {
   'Finish them': 'Les terminer',
   'None': 'Aucun',
   'No drafts to finish': 'Aucun brouillon à terminer',
+  'Start collecting': 'Commencer la collecte',
+  'One tap opens a new record. Works offline.':
+    'Un appui ouvre un nouvel enregistrement. Fonctionne hors ligne.',
+  'No records yet': "Aucun enregistrement pour l'instant",
+  '1 record': '1 enregistrement',
+  '{{count}} records': '{{count}} enregistrements',
+  'See all forms': 'Voir tous les formulaires',
+  'Continue where you left off': 'Reprendre là où vous en étiez',
+  'Nothing here yet': "Rien ici pour l'instant",
+  'Records you start or edit appear here, so you can pick up where you left off, even after closing the app.':
+    "Les enregistrements que vous commencez ou modifiez apparaissent ici, pour reprendre là où vous en étiez, même après avoir fermé l'application.",
+  'Draft': 'Brouillon',
+  'Not sent': 'Non envoyé',
+  'Sent': 'Envoyé',
+  'See all': 'Tout voir',
+  'Unread': 'Non lu',
 };

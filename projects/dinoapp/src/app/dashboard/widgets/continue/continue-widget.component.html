@@ -1,0 +1,48 @@
+@let list = rows|async;
+<section class="dino-home-card dino-home-continue" aria-labelledby="dino-home-continue-title">
+  <h2 id="dino-home-continue-title" class="dino-home-card-title">
+    {{'Continue where you left off'|transloco}}
+  </h2>
+  @if (list == null) {
+    <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
+  } @else if (list.length === 0) {
+    <div class="dino-home-empty">
+      <mat-icon aria-hidden="true">schedule</mat-icon>
+      <p class="dino-home-empty-title">{{'Nothing here yet'|transloco}}</p>
+      <p class="dino-home-empty-text">
+        {{'Records you start or edit appear here, so you can pick up where you left off, even after closing the app.'|transloco}}
+      </p>
+    </div>
+  } @else {
+    <ul class="dino-home-rows">
+      @for (row of list; track row.id) {
+        <li>
+          <a class="dino-home-row" [routerLink]="['/forms', row.schemaId, 'edit', row.id]">
+            <span class="dino-home-row-main">
+              <span class="dino-home-row-title">{{row.label ?? (row.formLabel|transloco)}}</span>
+              <span class="dino-home-row-detail">
+                @if (row.label) {
+                  {{row.formLabel|transloco}} ·
+                }
+                {{row.when}}
+              </span>
+            </span>
+            <span class="dino-home-badge" [attr.data-state]="row.state">
+              @switch (row.state) {
+                @case ('draft') {
+                  {{'Draft'|transloco}}
+                }
+                @case ('unsent') {
+                  {{'Not sent'|transloco}}
+                }
+                @default {
+                  {{'Sent'|transloco}}
+                }
+              }
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

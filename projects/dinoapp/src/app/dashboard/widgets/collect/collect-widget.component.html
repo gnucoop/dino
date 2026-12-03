@@ -1,0 +1,54 @@
+@let m = model|async;
+@if (m === undefined) {
+  <section class="dino-home-card dino-home-skeleton" aria-busy="true"></section>
+} @else if (m) {
+  <section class="dino-home-collect" aria-labelledby="dino-home-collect-title">
+    <div class="dino-home-section-head">
+      <h2 id="dino-home-collect-title" class="dino-home-card-title">
+        {{'Start collecting'|transloco}}
+      </h2>
+      <span class="dino-home-section-hint">
+        {{'One tap opens a new record. Works offline.'|transloco}}
+      </span>
+    </div>
+    <div class="dino-home-tiles">
+      @for (tile of m.tiles; track tile.id) {
+        <a
+          class="dino-home-tile"
+          [routerLink]="['/forms', tile.id, 'create']"
+          [attr.data-tone]="tile.tone"
+        >
+          <span class="dino-home-tile-icon" aria-hidden="true">
+            @if (tile.svgIcon) {
+              <mat-icon [svgIcon]="tile.svgIcon"></mat-icon>
+            } @else {
+              <mat-icon>{{tile.icon}}</mat-icon>
+            }
+          </span>
+          <span class="dino-home-tile-add" aria-hidden="true"><mat-icon>add</mat-icon></span>
+          <span class="dino-home-tile-label">{{tile.label|transloco}}</span>
+          @if (tile.records != null) {
+            <span class="dino-home-tile-detail">
+              @switch (tile.records) {
+                @case (0) {
+                  {{'No records yet'|transloco}}
+                }
+                @case (1) {
+                  {{'1 record'|transloco}}
+                }
+                @default {
+                  {{'{{count}} records'|transloco: {count: tile.records} }}
+                }
+              }
+            </span>
+          }
+        </a>
+      }
+    </div>
+    @if (m.more) {
+      <a class="dino-home-link dino-home-see-all" routerLink="/forms">
+        {{'See all forms'|transloco}}
+      </a>
+    }
+  </section>
+}

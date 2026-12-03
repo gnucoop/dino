@@ -974,4 +974,20 @@ export const ESP: Translation = {
   'Finish them': 'Complétalos',
   'None': 'Ninguno',
   'No drafts to finish': 'No hay borradores por completar',
+  'Start collecting': 'Empieza a recoger datos',
+  'One tap opens a new record. Works offline.':
+    'Un toque abre un registro nuevo. Funciona sin conexión.',
+  'No records yet': 'Aún no hay registros',
+  '1 record': '1 registro',
+  '{{count}} records': '{{count}} registros',
+  'See all forms': 'Ver todos los formularios',
+  'Continue where you left off': 'Continúa donde lo dejaste',
+  'Nothing here yet': 'Aún no hay nada aquí',
+  'Records you start or edit appear here, so you can pick up where you left off, even after closing the app.':
+    'Los registros que empiezas o editas aparecen aquí, para que puedas seguir donde lo dejaste, incluso después de cerrar la app.',
+  'Draft': 'Borrador',
+  'Not sent': 'No enviado',
+  'Sent': 'Enviado',
+  'See all': 'Ver todo',
+  'Unread': 'No leído',
 };
