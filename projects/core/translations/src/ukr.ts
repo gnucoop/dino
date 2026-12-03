@@ -1048,4 +1048,6 @@ export const UKR: Translation = {
   'Start': 'Почати',
   'Open reports': 'Відкрити звіти',
   'Recent reports': 'Останні звіти',
+  'Your most recently used forms come first.':
+    'Форми, якими ви користувалися останніми, показано першими.',
 };

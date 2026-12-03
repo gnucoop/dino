@@ -1024,4 +1024,6 @@ export const FRA: Translation = {
   'Start': 'Commencer',
   'Open reports': 'Ouvrir les rapports',
   'Recent reports': 'Rapports récents',
+  'Your most recently used forms come first.':
+    'Les formulaires que vous avez utilisés le plus récemment apparaissent en premier.',
 };

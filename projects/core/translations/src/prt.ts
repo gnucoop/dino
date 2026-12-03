@@ -1011,4 +1011,6 @@ export const PRT: Translation = {
   'Start': 'Começar',
   'Open reports': 'Abrir relatórios',
   'Recent reports': 'Relatórios recentes',
+  'Your most recently used forms come first.':
+    'Os formulários que usou mais recentemente aparecem primeiro.',
 };

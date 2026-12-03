@@ -1134,4 +1134,5 @@ export const AR: Translation = {
   'Start': 'ابدأ',
   'Open reports': 'افتح التقارير',
   'Recent reports': 'التقارير الأخيرة',
+  'Your most recently used forms come first.': 'تظهر النماذج التي استخدمتها مؤخرًا أولًا.',
 };

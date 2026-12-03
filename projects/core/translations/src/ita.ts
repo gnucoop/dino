@@ -1026,4 +1026,6 @@ export const ITA: Translation = {
   'Start': 'Inizia',
   'Open reports': 'Apri i report',
   'Recent reports': 'Report recenti',
+  'Your most recently used forms come first.':
+    'I moduli che hai usato più di recente compaiono per primi.',
 };

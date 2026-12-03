@@ -1015,4 +1015,6 @@ export const ESP: Translation = {
   'Start': 'Empezar',
   'Open reports': 'Abrir informes',
   'Recent reports': 'Informes recientes',
+  'Your most recently used forms come first.':
+    'Los formularios que has usado más recientemente aparecen primero.',
 };
