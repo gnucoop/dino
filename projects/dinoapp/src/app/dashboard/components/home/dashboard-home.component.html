@@ -23,6 +23,8 @@
         <dinoapp-collect-widget class="dino-home-span-full"></dinoapp-collect-widget>
       } @else if (slot === 'continue') {
         <dinoapp-continue-widget class="dino-home-span-2"></dinoapp-continue-widget>
+      } @else if (slot === 'admin') {
+        <dinoapp-admin-widget class="dino-home-span-full"></dinoapp-admin-widget>
       } @else if (typeof slot === 'object') {
         <div class="dino-home-side">
           @for (widget of slot.side; track widget) {

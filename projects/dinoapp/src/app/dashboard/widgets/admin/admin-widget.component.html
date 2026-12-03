@@ -1,0 +1,73 @@
+@let m = model|async;
+@if (m === undefined) {
+  <section class="dino-home-card dino-home-skeleton" aria-busy="true"></section>
+} @else if (m) {
+  <section class="dino-home-card dino-home-admin" aria-labelledby="dino-home-admin-title">
+    <div class="dino-home-section-head">
+      <div>
+        <h2 id="dino-home-admin-title" class="dino-home-card-title">
+          {{'Administration'|transloco}}
+        </h2>
+        <p class="dino-home-empty-text">
+          {{'Counted on the data this device holds. Records not synced yet by other devices are not included.'|transloco}}
+        </p>
+      </div>
+    </div>
+
+    <div class="dino-home-kpis">
+      <div class="dino-home-kpi">
+        <span class="dino-home-kpi-label">{{'Records this week'|transloco}}</span>
+        <span class="dino-home-kpi-value">{{m.thisWeek ?? '—'}}</span>
+      </div>
+      <div class="dino-home-kpi">
+        <span class="dino-home-kpi-label">{{'Records this month'|transloco}}</span>
+        <span class="dino-home-kpi-value">{{m.thisMonth ?? '—'}}</span>
+      </div>
+      <div class="dino-home-kpi" [class.dino-home-kpi-attention]="m.emptyForms > 0">
+        <span class="dino-home-kpi-label">{{'Forms with no records'|transloco}}</span>
+        <span class="dino-home-kpi-value">
+          {{m.emptyForms}}<span class="dino-home-kpi-of"> / {{m.forms}}</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="dino-home-admin-body">
+      <div class="dino-home-admin-bars">
+        <h3 class="dino-home-subtitle">{{'Records per form'|transloco}}</h3>
+        @if (m.bars.length === 0) {
+          <p class="dino-home-empty-text">{{'No records on this device yet.'|transloco}}</p>
+        } @else {
+          <ul class="dino-home-bars">
+            @for (bar of m.bars; track bar.id) {
+              <li class="dino-home-bar">
+                <span class="dino-home-bar-label">{{bar.label|transloco}}</span>
+                <span class="dino-home-bar-track" aria-hidden="true">
+                  <span [style.width.%]="bar.share"></span>
+                </span>
+                <span class="dino-home-bar-value">{{bar.records}}</span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <nav class="dino-home-admin-links" [attr.aria-label]="'Administration'|transloco">
+        <h3 class="dino-home-subtitle">{{'Go to'|transloco}}</h3>
+        <ul>
+          @for (link of shortcuts; track link.url) {
+            <li>
+              <a class="dino-home-admin-link" [routerLink]="link.url">
+                @if (link.svgIcon) {
+                  <mat-icon aria-hidden="true" [svgIcon]="link.svgIcon"></mat-icon>
+                } @else {
+                  <mat-icon aria-hidden="true">{{link.icon}}</mat-icon>
+                }
+                {{link.label|transloco}}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+}

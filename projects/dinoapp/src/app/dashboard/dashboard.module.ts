@@ -9,6 +9,7 @@ import {DashboardReportComponent} from './components/dashboard/dashboard-report.
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {DashboardHomeComponent} from './components/home/dashboard-home.component';
+import {AdminWidgetComponent} from './widgets/admin/admin-widget.component';
 import {CollectWidgetComponent} from './widgets/collect/collect-widget.component';
 import {ContinueWidgetComponent} from './widgets/continue/continue-widget.component';
 import {GettingStartedWidgetComponent} from './widgets/getting-started/getting-started-widget.component';
@@ -23,6 +24,7 @@ import {environment} from 'src/environments/environment';
 
 @NgModule({
   declarations: [
+    AdminWidgetComponent,
     CollectWidgetComponent,
     ContinueWidgetComponent,
     DashboardHomeComponent,

@@ -211,7 +211,8 @@ export type DashboardWidgetId =
   | 'collect'
   | 'continue'
   | 'notifications'
-  | 'pinned-reports';
+  | 'pinned-reports'
+  | 'admin';
 
 /**
  * Represents Environment Layout settings

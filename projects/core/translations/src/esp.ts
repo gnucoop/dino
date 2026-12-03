@@ -1018,4 +1018,12 @@ export const ESP: Translation = {
   'Your most recently used forms come first.':
     'Los formularios que has usado más recientemente aparecen primero.',
   'From {{date}}': 'Desde el {{date}}',
+  'Counted on the data this device holds. Records not synced yet by other devices are not included.':
+    'Calculado con los datos de este dispositivo. No incluye los registros que otros dispositivos aún no han sincronizado.',
+  'Records this week': 'Registros esta semana',
+  'Records this month': 'Registros este mes',
+  'Forms with no records': 'Formularios sin registros',
+  'Records per form': 'Registros por formulario',
+  'No records on this device yet.': 'Aún no hay registros en este dispositivo.',
+  'Go to': 'Ir a',
 };

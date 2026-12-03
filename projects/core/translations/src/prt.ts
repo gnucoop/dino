@@ -1014,4 +1014,12 @@ export const PRT: Translation = {
   'Your most recently used forms come first.':
     'Os formulários que usou mais recentemente aparecem primeiro.',
   'From {{date}}': 'Desde {{date}}',
+  'Counted on the data this device holds. Records not synced yet by other devices are not included.':
+    'Calculado com os dados deste dispositivo. Não inclui registos ainda não sincronizados por outros dispositivos.',
+  'Records this week': 'Registos esta semana',
+  'Records this month': 'Registos este mês',
+  'Forms with no records': 'Formulários sem registos',
+  'Records per form': 'Registos por formulário',
+  'No records on this device yet.': 'Ainda não há registos neste dispositivo.',
+  'Go to': 'Ir para',
 };

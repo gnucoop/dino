@@ -1136,4 +1136,12 @@ export const AR: Translation = {
   'Recent reports': 'التقارير الأخيرة',
   'Your most recently used forms come first.': 'تظهر النماذج التي استخدمتها مؤخرًا أولًا.',
   'From {{date}}': 'من {{date}}',
+  'Counted on the data this device holds. Records not synced yet by other devices are not included.':
+    'محسوبة على البيانات الموجودة في هذا الجهاز. لا تُحتسب السجلات التي لم تُزامنها الأجهزة الأخرى بعد.',
+  'Records this week': 'سجلات هذا الأسبوع',
+  'Records this month': 'سجلات هذا الشهر',
+  'Forms with no records': 'نماذج بلا سجلات',
+  'Records per form': 'السجلات لكل نموذج',
+  'No records on this device yet.': 'لا توجد سجلات على هذا الجهاز بعد.',
+  'Go to': 'انتقل إلى',
 };

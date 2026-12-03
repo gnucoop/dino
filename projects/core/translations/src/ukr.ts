@@ -1051,4 +1051,12 @@ export const UKR: Translation = {
   'Your most recently used forms come first.':
     'Форми, якими ви користувалися останніми, показано першими.',
   'From {{date}}': 'З {{date}}',
+  'Counted on the data this device holds. Records not synced yet by other devices are not included.':
+    'Пораховано за даними на цьому пристрої. Записи, які інші пристрої ще не синхронізували, не враховано.',
+  'Records this week': 'Записи цього тижня',
+  'Records this month': 'Записи цього місяця',
+  'Forms with no records': 'Форми без записів',
+  'Records per form': 'Записи за формами',
+  'No records on this device yet.': 'На цьому пристрої ще немає записів.',
+  'Go to': 'Перейти до',
 };

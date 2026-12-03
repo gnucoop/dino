@@ -1029,4 +1029,12 @@ export const ITA: Translation = {
   'Your most recently used forms come first.':
     'I moduli che hai usato più di recente compaiono per primi.',
   'From {{date}}': 'Dal {{date}}',
+  'Counted on the data this device holds. Records not synced yet by other devices are not included.':
+    'Calcolato sui dati presenti su questo dispositivo. Non include i record non ancora sincronizzati da altri dispositivi.',
+  'Records this week': 'Record questa settimana',
+  'Records this month': 'Record questo mese',
+  'Forms with no records': 'Moduli senza record',
+  'Records per form': 'Record per modulo',
+  'No records on this device yet.': 'Ancora nessun record su questo dispositivo.',
+  'Go to': 'Vai a',
 };
