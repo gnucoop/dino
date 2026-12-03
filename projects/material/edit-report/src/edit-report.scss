@@ -80,11 +80,23 @@ dino-edit-report {
       padding-bottom: 30vh;
     }
   }
+  // The report name (H1) on the left, the Export menu on the right.
   .dino-edit-report-print {
     display: flex;
-    justify-content: flex-end;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
     padding: 8px 0;
     margin-bottom: 10px;
+    h1 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+    }
+    .dino-edit-report-export-button {
+      margin-left: auto;
+    }
   }
   .dino-edit-report-info {
     text-align: center;
@@ -92,6 +104,18 @@ dino-edit-report {
     h2 {
       flex: 1 0 auto;
     }
+    h1 {
+      text-align: left;
+      margin: 8px 0 12px;
+    }
+  }
+  // The report name: the page-level heading of the report (30/38, bold).
+  .dino-edit-report-print h1,
+  .dino-edit-report-info h1 {
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
   .dino-no-items-message {
     display: flex;
