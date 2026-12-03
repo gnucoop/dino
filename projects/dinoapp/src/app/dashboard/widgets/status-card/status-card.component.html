@@ -1,0 +1,66 @@
+@if (model|async; as m) {
+  <section
+    class="dino-home-card dino-home-status"
+    [attr.data-tone]="m.view.tone"
+    aria-labelledby="dino-home-status-title"
+  >
+    <div class="dino-home-status-icon" aria-hidden="true">
+      <mat-icon>{{m.view.icon}}</mat-icon>
+    </div>
+    <div class="dino-home-status-text">
+      <div class="dino-home-overline">{{'Your data on this device'|transloco}}</div>
+      <h2 id="dino-home-status-title" class="dino-home-status-headline">
+        {{m.view.headline|transloco}}
+      </h2>
+      <p class="dino-home-status-subtitle">{{m.view.subtitle|transloco}}</p>
+    </div>
+    <div class="dino-home-status-facts">
+      <div class="dino-home-fact">
+        <span class="dino-home-fact-label">{{'Connection'|transloco}}</span>
+        <span class="dino-home-fact-value">
+          <mat-icon aria-hidden="true">{{m.status.online ? 'wifi' : 'wifi_off'}}</mat-icon>
+          {{(m.status.online ? 'Online' : 'Offline')|transloco}}
+        </span>
+        <span class="dino-home-fact-detail">
+          @if (m.lastSync) {
+            {{'Synced {{time}}'|transloco: {time: m.lastSync} }}
+          } @else {
+            {{'Never synchronized'|transloco}}
+          }
+        </span>
+      </div>
+      <div class="dino-home-fact">
+        <span class="dino-home-fact-label">{{'To send'|transloco}}</span>
+        <span class="dino-home-fact-value">{{m.unsent.label|transloco}}</span>
+        <span class="dino-home-fact-detail">{{m.unsent.detail|transloco}}</span>
+      </div>
+      <div class="dino-home-fact">
+        <span class="dino-home-fact-label">{{'Drafts'|transloco}}</span>
+        @if (drafts|async; as n) {
+          <span class="dino-home-fact-value">
+            {{(n === 1 ? '1 draft' : '{{count}} drafts')|transloco: {count: n} }}
+          </span>
+          <button type="button" class="dino-home-link" (click)="finishDrafts()">
+            {{'Finish them'|transloco}}
+          </button>
+        } @else {
+          <span class="dino-home-fact-value">{{'None'|transloco}}</span>
+          <span class="dino-home-fact-detail">{{'No drafts to finish'|transloco}}</span>
+        }
+      </div>
+    </div>
+    @if (!m.status.backendless) {
+      <button
+        mat-stroked-button
+        type="button"
+        class="dino-home-status-action"
+        [disabled]="!m.view.actionEnabled"
+        (click)="sync()"
+      >
+        {{m.view.action|transloco}}
+      </button>
+    }
+  </section>
+} @else {
+  <section class="dino-home-card dino-home-skeleton" aria-busy="true"></section>
+}

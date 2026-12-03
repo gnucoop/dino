@@ -1014,6 +1014,36 @@ export class DataService implements IDataService {
   }
 
   /**
+   * Counts the documents selected by a mango-style query.
+   *
+   * RxDB answers a count from the index alone when it can; a selector the indexes
+   * cannot fully serve (a field inside `data`, say) is refused unless the database
+   * was created with `allowSlowCount`, which this one is not. Those fall back to
+   * reading the documents, which costs what `find` costs and nothing more.
+   * Throws an error if the collection never becomes available.
+   * @param params The find request parameters; sort, limit and skip are ignored.
+   */
+  count<T extends Model = Model>(params: DataFindRequest<T>): Observable<number> {
+    const {collectionName, query} = params;
+    const selector = query?.selector ?? {};
+    return this._collection<T>(collectionName).pipe(
+      switchMap(collection =>
+        from(
+          collection
+            .count({selector})
+            .exec()
+            .catch(() =>
+              collection
+                .find({selector})
+                .exec()
+                .then(docs => docs.length),
+            ),
+        ),
+      ),
+    );
+  }
+
+  /**
    * Create a collection in the local database from a JSON schema
    * and sets up the GraphQL sync.
    * @param params The create collection request parameters.

@@ -291,6 +291,36 @@ export abstract class BaseDataModelManager<T extends Model = Model, R extends T 
   }
 
   /**
+   * Counts the objects of the model collection matching a selector, leaving out
+   * the ones marked as deleted.
+   *
+   * Unlike `query`, the deleted ones are excluded even when a selector is given:
+   * a count that includes them is never what a caller means.
+   * @param selector The mango query selector; all the objects when omitted.
+   * @returns The number of matching objects, once.
+   */
+  count(selector?: MangoQuerySelector<T>): Observable<number> {
+    const notDeleted = {is_deleted: {$ne: true}} as MangoQuerySelector<T>;
+    const params = {
+      collectionName: this._modelName,
+      query: {
+        selector: (selector != null
+          ? {$and: [selector, notDeleted]}
+          : notDeleted) as MangoQuerySelector<T>,
+      },
+    };
+    const ds = this._dataService;
+    return this._getPermissionContext().pipe(
+      switchMap(_context =>
+        ds.count != null
+          ? ds.count<T>(params)
+          : ds.find<T, R>(params).pipe(map(docs => docs.length)),
+      ),
+      take(1),
+    );
+  }
+
+  /**
    * Removes a single object by id from the model collection
    * @param data
    * @returns an observable of the deleted object

@@ -203,6 +203,17 @@ export interface MetricsConfig {
 }
 
 /**
+ * The blocks the 'home' dashboard can show.
+ */
+export type DashboardWidgetId =
+  | 'status'
+  | 'getting-started'
+  | 'collect'
+  | 'continue'
+  | 'notifications'
+  | 'pinned-reports';
+
+/**
  * Represents Environment Layout settings
  */
 export interface LayoutConfig {
@@ -210,6 +221,11 @@ export interface LayoutConfig {
    * The type of the dashboard component loaded by the app
    */
   dashboardType: DashboardType;
+  /**
+   * The blocks of the 'home' dashboard, in the order they are shown.
+   * All of them, in the default order, when omitted. Ignored by the other dashboard types.
+   */
+  dashboardWidgets?: DashboardWidgetId[];
   /**
    * If true, Add/Remove from/to Favorites actions are displayed
    */

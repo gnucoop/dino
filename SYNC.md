@@ -25,6 +25,9 @@ detects by itself deletes anything, and no automatic path reaches a logout.
 - **`AuthGuard`** decides whether a navigation proceeds. It never blocks a session that exists.
 - **`MainNav`** (`material/main-nav`) is what the user sees: the sync icon, its badge and its tooltip,
   the logout icon, and the `SessionDialog` both icons open before anything happens to the session.
+- **`SyncStatusService`** (`material/main-nav`) is the one reading of the sync state that the screens
+  share: the "unsynced" flag behind the icon, and the status card of the home dashboard (§2.6). It only
+  reads `DataService`; a sync asked for from elsewhere goes through the icon's own action.
 
 ## 2. Normal operation
 
@@ -199,6 +202,25 @@ each replication and created it again instead, so every collection ran its start
 the checkpoint and a fresh look at what is unpushed. Renewals were occasional there. Here they are
 periodic, and that is what made `setHeaders()` necessary: the pre-emptive refresh would otherwise
 rebuild every replication every eleven minutes.
+
+### 2.6 What the home dashboard says
+
+With `dashboardType: 'home'` the first card of the dashboard, *Your data on this device*, tells the user
+whether what they collected has reached the server. It reads the same state as the sync icon, from
+`SyncStatusService`, so the two can never disagree:
+
+- **"Unsent" is a flag, not a count.** It goes up on any local change and down when a replication cycle
+  completes, exactly like the `sync_problem` look of the icon. Rxdb exposes no pending-push count,
+  so the card says *Some changes*, never a number. Until the first cycle after a start it says *Not
+  checked yet*: a restart forgets the flag, and the card does not guess.
+- **"Your data is safe" only after a completed cycle** with no change since and no problem in
+  `problemSyncing`. Every other state says the data is *on this device*, which is always true.
+- **A problem wins** over a stale "safe": an `authentication` entry asks to sign in again and says
+  nothing was lost; a collection the server gave up on, or one still failing, says the data is still
+  on the device.
+- **Its button is the sync icon.** *Sync now* (or *Sign in again*) calls `requestSync()`, which the main
+  nav answers with `runSync()`: the refresh before asking, the session dialog, the refused-data message.
+  The card has no logout and no delete, in any state.
 
 ## 3. When the token cannot be renewed
 
@@ -555,6 +577,12 @@ REFRESH IN …`, `AUTH TOKEN REFRESH FAILED`, `COULD NOT REFRESH THE AUTH TOKEN 
     owner record gone, and no notice on the login page.
     Offline, or with a sync running, the icon still opens the dialog: *delete* is off with a line saying
     why, *keep the data* works.
+
+12. **The dashboard card agrees with the icon.** With `dashboardType: 'home'`, repeat steps 4 to 6 on the
+    dashboard: offline with a new record it says *Your data is on this device* and the button is off;
+    with `/v1/token` blocked it says *Sign in again to send your data* and its button opens the same
+    dialog as the icon; after a completed cycle it says *Your data is safe*. It must never say "safe"
+    while the icon shows unsynced data, and never offer a logout.
 
 Steps 10 and 11 destroy the local database on purpose — they are the proof that the destructive path
 still works when it should. Leave them last.

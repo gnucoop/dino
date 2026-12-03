@@ -1,0 +1,25 @@
+<div class="dino-home">
+  <header class="dino-home-header">
+    <dino-breadcrumbs></dino-breadcrumbs>
+    @if (greeting|async; as g) {
+      <p class="dino-home-greeting">
+        @if (g.name) {
+          {{'Welcome to Dino, {{name}}'|transloco: {name: g.name} }}
+        } @else {
+          {{'Welcome to Dino'|transloco}}
+        }
+        <span aria-hidden="true"> · </span>{{g.date}}
+      </p>
+    }
+  </header>
+
+  <div class="dino-home-grid">
+    @for (widget of widgets; track widget) {
+      @switch (widget) {
+        @case ('status') {
+          <dinoapp-status-card class="dino-home-span-full"></dinoapp-status-card>
+        }
+      }
+    }
+  </div>
+</div>

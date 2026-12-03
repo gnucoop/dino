@@ -1049,4 +1049,49 @@ export const AR: Translation = {
   'This form is not available on this device': 'هذا النموذج غير متوفر على هذا الجهاز',
   'This report is not available on this device': 'هذا التقرير غير متوفر على هذا الجهاز',
   'The file is larger than 20 MB': 'حجم الملف أكبر من 20 ميغابايت',
+  'Welcome to Dino': 'مرحبًا بك في Dino',
+  'Welcome to Dino, {{name}}': 'مرحبًا بك في Dino، {{name}}',
+  'Your data on this device': 'بياناتك على هذا الجهاز',
+  'Your data is on this device': 'بياناتك موجودة على هذا الجهاز',
+  'This installation keeps all its data on this device.':
+    'يحتفظ هذا التثبيت بكل بياناته على هذا الجهاز.',
+  'Sync now': 'زامن الآن',
+  'Sign in again to send your data': 'سجّل الدخول مجددًا لإرسال بياناتك',
+  'Your session has expired. Nothing has been lost: your data stays on this device.':
+    'انتهت صلاحية جلستك. لم يُفقد شيء: تبقى بياناتك على هذا الجهاز.',
+  'Sign in again': 'سجّل الدخول مجددًا',
+  'Some data was not accepted by the server': 'لم يقبل الخادم بعض البيانات',
+  'It is still on this device. Tap Sync now to see what to do.':
+    'ما زالت على هذا الجهاز. اضغط على زامن الآن لمعرفة ما يجب فعله.',
+  'Some data could not be sent': 'تعذّر إرسال بعض البيانات',
+  'It is safe on this device. Dino will try again.':
+    'إنها آمنة على هذا الجهاز. سيحاول Dino مرة أخرى.',
+  'Sending your data': 'جارٍ إرسال بياناتك',
+  'Keep Dino open until the sync finishes.': 'أبقِ Dino مفتوحًا حتى تنتهي المزامنة.',
+  'Your data is safe': 'بياناتك في أمان',
+  'Everything you collected on this device has reached the server.':
+    'وصل كل ما جمعته على هذا الجهاز إلى الخادم.',
+  'You are offline. Your data is kept here and is sent when you reconnect.':
+    'أنت غير متصل. تُحفظ بياناتك هنا وتُرسل عند إعادة الاتصال.',
+  'Some changes have not been sent yet. Sync to send them.':
+    'لم تُرسل بعض التغييرات بعد. زامن لإرسالها.',
+  'Checking your data': 'جارٍ التحقق من بياناتك',
+  'Dino will confirm when everything has reached the server.':
+    'سيؤكد Dino عندما يصل كل شيء إلى الخادم.',
+  'Nothing': 'لا شيء',
+  'All changes sent': 'أُرسلت كل التغييرات',
+  'Some changes': 'بعض التغييرات',
+  'Waiting to be sent': 'بانتظار الإرسال',
+  'Not checked yet': 'لم يُتحقق بعد',
+  'Sync to check': 'زامن للتحقق',
+  'Connection': 'الاتصال',
+  'Online': 'متصل',
+  'Synced {{time}}': 'تمت المزامنة {{time}}',
+  'To send': 'للإرسال',
+  'Drafts': 'المسودات',
+  '1 draft': 'مسودة واحدة',
+  '{{count}} drafts': '{{count}} مسودات',
+  'Finish them': 'أكملها',
+  'None': 'لا يوجد',
+  'No drafts to finish': 'لا توجد مسودات لإكمالها',
 };

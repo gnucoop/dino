@@ -295,6 +295,21 @@ describe('Data Model Manager - CRUD methods', () => {
     }
   });
 
+  it('should count the objects matching a selector, leaving out the deleted ones', async () => {
+    const objects = [
+      {name: 'A', age: 20, created_at: currentDate},
+      {name: 'B', age: 30, created_at: currentDate},
+      {name: 'C', age: 40, created_at: currentDate, is_deleted: true},
+      {name: 'D', age: 18, created_at: currentDate},
+    ];
+    await firstValueFrom(dummyManager!.bulkCreate(objects).pipe(take(1)));
+    // 'age' has no index, so RxDB refuses a fast count and the fallback answers.
+    expect(await firstValueFrom(dummyManager!.count({age: {$gte: 20}}))).toBe(2);
+    // 'name' has one.
+    expect(await firstValueFrom(dummyManager!.count({name: {$in: ['A', 'C']}}))).toBe(1);
+    expect(await firstValueFrom(dummyManager!.count())).toBe(3);
+  });
+
   it('should remove an existing object from the database', async () => {
     const object = {name: 'testDummy', author: 'user@dino.gnu', created_at: currentDate};
     const deleteSpy = vi.spyOn(ageAuthPermission, 'canDelete');

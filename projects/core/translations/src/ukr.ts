@@ -962,4 +962,50 @@ export const UKR: Translation = {
   'This form is not available on this device': 'Ця форма недоступна на цьому пристрої',
   'This report is not available on this device': 'Цей звіт недоступний на цьому пристрої',
   'The file is larger than 20 MB': 'Файл більший за 20 МБ',
+  'Welcome to Dino': 'Ласкаво просимо до Dino',
+  'Welcome to Dino, {{name}}': 'Ласкаво просимо до Dino, {{name}}',
+  'Your data on this device': 'Ваші дані на цьому пристрої',
+  'Your data is on this device': 'Ваші дані на цьому пристрої',
+  'This installation keeps all its data on this device.':
+    'Ця інсталяція зберігає всі дані на цьому пристрої.',
+  'Sync now': 'Синхронізувати зараз',
+  'Sign in again to send your data': 'Увійдіть знову, щоб надіслати свої дані',
+  'Your session has expired. Nothing has been lost: your data stays on this device.':
+    'Ваш сеанс завершився. Нічого не втрачено: ваші дані залишаються на цьому пристрої.',
+  'Sign in again': 'Увійти знову',
+  'Some data was not accepted by the server': 'Сервер не прийняв деякі дані',
+  'It is still on this device. Tap Sync now to see what to do.':
+    'Вони досі на цьому пристрої. Натисніть «Синхронізувати зараз», щоб дізнатися, що робити.',
+  'Some data could not be sent': 'Не вдалося надіслати деякі дані',
+  'It is safe on this device. Dino will try again.':
+    'Вони в безпеці на цьому пристрої. Dino спробує ще раз.',
+  'Sending your data': 'Надсилання ваших даних',
+  'Keep Dino open until the sync finishes.':
+    'Не закривайте Dino, доки не завершиться синхронізація.',
+  'Your data is safe': 'Ваші дані в безпеці',
+  'Everything you collected on this device has reached the server.':
+    'Усе, що ви зібрали на цьому пристрої, надійшло на сервер.',
+  'You are offline. Your data is kept here and is sent when you reconnect.':
+    "Ви офлайн. Ваші дані зберігаються тут і будуть надіслані, коли з'явиться зв'язок.",
+  'Some changes have not been sent yet. Sync to send them.':
+    'Деякі зміни ще не надіслано. Синхронізуйте, щоб надіслати їх.',
+  'Checking your data': 'Перевірка ваших даних',
+  'Dino will confirm when everything has reached the server.':
+    'Dino підтвердить, коли все надійде на сервер.',
+  'Nothing': 'Нічого',
+  'All changes sent': 'Усі зміни надіслано',
+  'Some changes': 'Деякі зміни',
+  'Waiting to be sent': 'Очікують надсилання',
+  'Not checked yet': 'Ще не перевірено',
+  'Sync to check': 'Синхронізуйте, щоб перевірити',
+  'Connection': 'Зʼєднання',
+  'Online': 'Онлайн',
+  'Synced {{time}}': 'Синхронізовано {{time}}',
+  'To send': 'До надсилання',
+  'Drafts': 'Чернетки',
+  '1 draft': '1 чернетка',
+  '{{count}} drafts': 'Чернеток: {{count}}',
+  'Finish them': 'Завершити їх',
+  'None': 'Немає',
+  'No drafts to finish': 'Немає чернеток для завершення',
 };

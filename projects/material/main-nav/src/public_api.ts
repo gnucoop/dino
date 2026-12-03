@@ -25,3 +25,5 @@ export * from './notification-groups';
 export * from './main-nav.module';
 export * from './section-interface';
 export * from './session-dialog';
+export * from './relative-time';
+export * from './sync-status.service';

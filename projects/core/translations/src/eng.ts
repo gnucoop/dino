@@ -922,4 +922,49 @@ export const ENG: Translation = {
   'This form is not available on this device': 'This form is not available on this device',
   'This report is not available on this device': 'This report is not available on this device',
   'The file is larger than 20 MB': 'The file is larger than 20 MB',
+  'Welcome to Dino': 'Welcome to Dino',
+  'Welcome to Dino, {{name}}': 'Welcome to Dino, {{name}}',
+  'Your data on this device': 'Your data on this device',
+  'Your data is on this device': 'Your data is on this device',
+  'This installation keeps all its data on this device.':
+    'This installation keeps all its data on this device.',
+  'Sync now': 'Sync now',
+  'Sign in again to send your data': 'Sign in again to send your data',
+  'Your session has expired. Nothing has been lost: your data stays on this device.':
+    'Your session has expired. Nothing has been lost: your data stays on this device.',
+  'Sign in again': 'Sign in again',
+  'Some data was not accepted by the server': 'Some data was not accepted by the server',
+  'It is still on this device. Tap Sync now to see what to do.':
+    'It is still on this device. Tap Sync now to see what to do.',
+  'Some data could not be sent': 'Some data could not be sent',
+  'It is safe on this device. Dino will try again.':
+    'It is safe on this device. Dino will try again.',
+  'Sending your data': 'Sending your data',
+  'Keep Dino open until the sync finishes.': 'Keep Dino open until the sync finishes.',
+  'Your data is safe': 'Your data is safe',
+  'Everything you collected on this device has reached the server.':
+    'Everything you collected on this device has reached the server.',
+  'You are offline. Your data is kept here and is sent when you reconnect.':
+    'You are offline. Your data is kept here and is sent when you reconnect.',
+  'Some changes have not been sent yet. Sync to send them.':
+    'Some changes have not been sent yet. Sync to send them.',
+  'Checking your data': 'Checking your data',
+  'Dino will confirm when everything has reached the server.':
+    'Dino will confirm when everything has reached the server.',
+  'Nothing': 'Nothing',
+  'All changes sent': 'All changes sent',
+  'Some changes': 'Some changes',
+  'Waiting to be sent': 'Waiting to be sent',
+  'Not checked yet': 'Not checked yet',
+  'Sync to check': 'Sync to check',
+  'Connection': 'Connection',
+  'Online': 'Online',
+  'Synced {{time}}': 'Synced {{time}}',
+  'To send': 'To send',
+  'Drafts': 'Drafts',
+  '1 draft': '1 draft',
+  '{{count}} drafts': '{{count}} drafts',
+  'Finish them': 'Finish them',
+  'None': 'None',
+  'No drafts to finish': 'No drafts to finish',
 };

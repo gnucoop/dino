@@ -6,7 +6,10 @@ import {EditReportModule as DinoEditReportModule} from '@dino/material/edit-repo
 import {CollectModule as DinoCollectModule} from '@dino/material/collect';
 import {DashboardMenuComponent} from './components/dashboard/dashboard-menu.component';
 import {DashboardReportComponent} from './components/dashboard/dashboard-report.component';
+import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
+import {DashboardHomeComponent} from './components/home/dashboard-home.component';
+import {StatusCardComponent} from './widgets/status-card/status-card.component';
 
 import {DashboardRoutingModule} from './dashboard-routing.module';
 import {TranslocoModule} from '@jsverse/transloco';
@@ -14,7 +17,12 @@ import {TourMatMenuModule} from 'ngx-ui-tour-md-menu';
 import {environment} from 'src/environments/environment';
 
 @NgModule({
-  declarations: [DashboardMenuComponent, DashboardReportComponent],
+  declarations: [
+    DashboardHomeComponent,
+    DashboardMenuComponent,
+    DashboardReportComponent,
+    StatusCardComponent,
+  ],
   imports: [
     BreakpointObserverModule,
     CommonModule,
@@ -22,6 +30,7 @@ import {environment} from 'src/environments/environment';
     DinoBreadcrumbsModule,
     DinoCollectModule,
     DinoEditReportModule,
+    MatButtonModule,
     MatIconModule,
     TranslocoModule,
     environment.layoutConfig.uiTourConfig ? TourMatMenuModule : [],

@@ -939,4 +939,50 @@ export const ITA: Translation = {
   'This report is not available on this device':
     'Questo report non è disponibile su questo dispositivo',
   'The file is larger than 20 MB': 'Il file supera i 20 MB',
+  'Welcome to Dino': 'Benvenuto in Dino',
+  'Welcome to Dino, {{name}}': 'Benvenuto in Dino, {{name}}',
+  'Your data on this device': 'I tuoi dati su questo dispositivo',
+  'Your data is on this device': 'I tuoi dati sono su questo dispositivo',
+  'This installation keeps all its data on this device.':
+    'Questa installazione conserva tutti i dati su questo dispositivo.',
+  'Sync now': 'Sincronizza ora',
+  'Sign in again to send your data': 'Accedi di nuovo per inviare i tuoi dati',
+  'Your session has expired. Nothing has been lost: your data stays on this device.':
+    'La sessione è scaduta. Non è andato perso nulla: i tuoi dati restano su questo dispositivo.',
+  'Sign in again': 'Accedi di nuovo',
+  'Some data was not accepted by the server': 'Alcuni dati non sono stati accettati dal server',
+  'It is still on this device. Tap Sync now to see what to do.':
+    'Sono ancora su questo dispositivo. Tocca Sincronizza ora per sapere cosa fare.',
+  'Some data could not be sent': 'Non è stato possibile inviare alcuni dati',
+  'It is safe on this device. Dino will try again.':
+    'Sono al sicuro su questo dispositivo. Dino riproverà.',
+  'Sending your data': 'Invio dei tuoi dati in corso',
+  'Keep Dino open until the sync finishes.':
+    'Tieni Dino aperto finché la sincronizzazione non è terminata.',
+  'Your data is safe': 'I tuoi dati sono al sicuro',
+  'Everything you collected on this device has reached the server.':
+    'Tutto ciò che hai raccolto su questo dispositivo è arrivato al server.',
+  'You are offline. Your data is kept here and is sent when you reconnect.':
+    'Sei offline. I tuoi dati restano qui e vengono inviati quando torni online.',
+  'Some changes have not been sent yet. Sync to send them.':
+    'Alcune modifiche non sono ancora state inviate. Sincronizza per inviarle.',
+  'Checking your data': 'Verifica dei tuoi dati',
+  'Dino will confirm when everything has reached the server.':
+    'Dino confermerà quando tutto sarà arrivato al server.',
+  'Nothing': 'Niente',
+  'All changes sent': 'Tutte le modifiche inviate',
+  'Some changes': 'Alcune modifiche',
+  'Waiting to be sent': 'In attesa di invio',
+  'Not checked yet': 'Non ancora verificato',
+  'Sync to check': 'Sincronizza per verificare',
+  'Connection': 'Connessione',
+  'Online': 'Online',
+  'Synced {{time}}': 'Sincronizzato {{time}}',
+  'To send': 'Da inviare',
+  'Drafts': 'Bozze',
+  '1 draft': '1 bozza',
+  '{{count}} drafts': '{{count}} bozze',
+  'Finish them': 'Completale',
+  'None': 'Nessuna',
+  'No drafts to finish': 'Nessuna bozza da completare',
 };
