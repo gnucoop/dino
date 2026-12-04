@@ -33,6 +33,29 @@ import {SeverityLevel} from '@sentry/angular';
 const ngsw = require('../../ngsw-config.json');
 
 /**
+ * Masks a part of an email address, keeping only its first and last character. The number of
+ * asterisks is fixed, so that the length of the part is not disclosed either.
+ */
+function maskEmailPart(part: string): string {
+  return part.length <= 2 ? `${part.charAt(0)}*****` : `${part.charAt(0)}*****${part.slice(-1)}`;
+}
+
+/**
+ * Masks an email address for Sentry, so that the user can be recognised at a glance without
+ * sending personal data: `andrea.rossi@gnucoop.com` becomes `a*****i@g*****m`.
+ */
+export function maskEmail(email: string | null | undefined): string | undefined {
+  if (!email) {
+    return undefined;
+  }
+  const at = email.lastIndexOf('@');
+  if (at < 0) {
+    return maskEmailPart(email);
+  }
+  return `${maskEmailPart(email.slice(0, at))}@${maskEmailPart(email.slice(at + 1))}`;
+}
+
+/**
  * Service that manages errors, providing custom methods to log and handle them
  * depending on the error type.
  */
@@ -72,8 +95,7 @@ export class ErrorHandlerService implements ErrorHandler {
         .subscribe(userData => {
           Sentry.setUser({
             id: userData?.id,
-            email: userData?.email,
-            username: userData?.full_name,
+            email: maskEmail(userData?.email),
           });
         });
 
