@@ -49,6 +49,8 @@ export const UGA: Translation = {
   'Anyone can fill them in through the public link, without logging in.': 'Anyone can fill them in through the public link, without logging in.',
   'Ungrouped': 'Ungrouped',
   'Not assigned to any group yet.': 'Not assigned to any group yet.',
+  'All in alphabetical order, without groups': 'All in alphabetical order, without groups',
+  'All groups': 'All groups',
   'Anyone with this link can fill in the form, without logging in.': 'Anyone with this link can fill in the form, without logging in.',
   'Copy link': 'Copy link',
   'To disable it, make the form private in the settings.': 'To disable it, make the form private in the settings.',

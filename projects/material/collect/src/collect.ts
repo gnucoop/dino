@@ -132,6 +132,12 @@ export interface CollectViewModel {
 export const ALL_GROUPS_CHIP = '__all';
 
 /**
+ * The value of the "A–Z" chip of the tag bar, which lists every item once, in alphabetical
+ * order, with no group sections.
+ */
+export const FLAT_LIST_CHIP = '__flat';
+
+/**
  * Under this width the list is the default view and the rows move their actions into a
  * bottom sheet.
  */
@@ -172,6 +178,8 @@ export class Collect implements OnDestroy {
   private _viewChoice = new BehaviorSubject<CollectView | null>(null);
 
   readonly allGroupsChip = ALL_GROUPS_CHIP;
+
+  readonly flatListChip = FLAT_LIST_CHIP;
 
   /**
    * True if the Add button must be displayed
@@ -410,10 +418,24 @@ export class Collect implements OnDestroy {
         const grouped = type !== 'custom';
         // A selection can outlive its group, when the last schema of the group leaves it.
         const groups = grouped ? buildGroups(all) : [];
-        selected = selected.filter(id => groups.some(group => group.id === id));
-        const visible = grouped ? filterByGroups(searched, selected) : searched;
+        const flat = grouped && selected.includes(FLAT_LIST_CHIP);
+        selected = flat
+          ? [FLAT_LIST_CHIP]
+          : selected.filter(id => groups.some(group => group.id === id));
+        const visible = grouped && !flat ? filterByGroups(searched, selected) : searched;
         const entry = (item: CollectItem): CollectEntry => ({item, tags: tagsOf(item, groups)});
-        const sections: CollectViewSection[] = grouped
+        const sections: CollectViewSection[] = flat
+          ? visible.length > 0
+            ? [
+                {
+                  group: null,
+                  entries: [...visible]
+                    .sort((a, b) => (a.label ?? a.name).localeCompare(b.label ?? b.name))
+                    .map(entry),
+                },
+              ]
+            : []
+          : grouped
           ? buildSections(groups, visible, selected).map(section => ({
               group: section.group,
               entries: section.items.map(entry),
@@ -432,7 +454,7 @@ export class Collect implements OnDestroy {
           chips: grouped ? buildChips(all) : [],
           sections,
           selected,
-          hasFilter: selected.length > 0 || query.trim().length > 0,
+          hasFilter: (selected.length > 0 && !flat) || query.trim().length > 0,
           view,
           narrow,
         };
@@ -442,8 +464,9 @@ export class Collect implements OnDestroy {
   }
 
   /**
-   * Applies the selection of the tag bar. Picking the "All" chip clears the selection, and
-   * picking a group while "All" was on replaces it.
+   * Applies the selection of the tag bar. Picking the "All" chip clears the selection, picking
+   * the "A–Z" chip replaces it with the flat list, and picking a group while "All" or "A–Z"
+   * was on replaces it.
    * @param values The values of the selected chips.
    */
   selectGroups(values: string[]): void {
@@ -452,7 +475,13 @@ export class Collect implements OnDestroy {
       this.selectedGroups.next([]);
       return;
     }
-    this.selectedGroups.next(values.filter(value => value !== ALL_GROUPS_CHIP));
+    if (values.includes(FLAT_LIST_CHIP) && !previous.includes(FLAT_LIST_CHIP)) {
+      this.selectedGroups.next([FLAT_LIST_CHIP]);
+      return;
+    }
+    this.selectedGroups.next(
+      values.filter(value => value !== ALL_GROUPS_CHIP && value !== FLAT_LIST_CHIP),
+    );
   }
 
   /**

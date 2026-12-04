@@ -46,6 +46,8 @@ export const AR: Translation = {
     'يمكن لأي شخص تعبئتها عبر الرابط العام دون تسجيل الدخول.',
   'Ungrouped': 'بدون مجموعة',
   'Not assigned to any group yet.': 'لم يتم تعيينها لأي مجموعة بعد.',
+  'All in alphabetical order, without groups': 'الكل بالترتيب الأبجدي، بدون مجموعات',
+  'All groups': 'كل المجموعات',
   'Anyone with this link can fill in the form, without logging in.':
     'يمكن لأي شخص لديه هذا الرابط تعبئة النموذج دون تسجيل الدخول.',
   'Copy link': 'نسخ الرابط',

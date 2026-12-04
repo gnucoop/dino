@@ -47,6 +47,8 @@ export const UKR: Translation = {
     'Будь-хто може заповнити їх за публічним посиланням, без входу.',
   'Ungrouped': 'Без групи',
   'Not assigned to any group yet.': 'Ще не призначені до жодної групи.',
+  'All in alphabetical order, without groups': 'Усі за абеткою, без груп',
+  'All groups': 'Усі групи',
   'Anyone with this link can fill in the form, without logging in.':
     'Будь-хто з цим посиланням може заповнити форму, без входу.',
   'Copy link': 'Копіювати посилання',

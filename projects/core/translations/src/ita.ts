@@ -47,6 +47,8 @@ export const ITA: Translation = {
     'Compilabili da chiunque tramite link pubblico, senza login.',
   'Ungrouped': 'Senza gruppo',
   'Not assigned to any group yet.': 'Non ancora assegnati.',
+  'All in alphabetical order, without groups': 'Tutti in ordine alfabetico, senza gruppi',
+  'All groups': 'Tutti i gruppi',
   'Anyone with this link can fill in the form, without logging in.':
     'Chiunque abbia questo link può compilare il form, senza login.',
   'Copy link': 'Copia link',
