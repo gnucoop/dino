@@ -1037,4 +1037,10 @@ export const ITA: Translation = {
   'Records per form': 'Record per modulo',
   'No records on this device yet.': 'Ancora nessun record su questo dispositivo.',
   'Go to': 'Vai a',
+  'Your device clock is {{amount}} ahead of the server.':
+    "L'orologio del tuo dispositivo è avanti di {{amount}} rispetto al server.",
+  'Your device clock is {{amount}} behind the server.':
+    "L'orologio del tuo dispositivo è indietro di {{amount}} rispetto al server.",
+  'Set the correct date and time in the device settings, then sync.':
+    'Imposta data e ora corrette nelle impostazioni del dispositivo, poi sincronizza.',
 };

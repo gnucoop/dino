@@ -1144,4 +1144,10 @@ export const AR: Translation = {
   'Records per form': 'السجلات لكل نموذج',
   'No records on this device yet.': 'لا توجد سجلات على هذا الجهاز بعد.',
   'Go to': 'انتقل إلى',
+  'Your device clock is {{amount}} ahead of the server.':
+    'ساعة جهازك متقدمة بمقدار {{amount}} عن الخادم.',
+  'Your device clock is {{amount}} behind the server.':
+    'ساعة جهازك متأخرة بمقدار {{amount}} عن الخادم.',
+  'Set the correct date and time in the device settings, then sync.':
+    'اضبط التاريخ والوقت الصحيحين في إعدادات الجهاز، ثم زامن.',
 };

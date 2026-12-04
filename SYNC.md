@@ -221,6 +221,14 @@ whether what they collected has reached the server. It reads the same state as t
 - **Its button is the sync icon.** *Sync now* (or *Sign in again*) calls `requestSync()`, which the main
   nav answers with `runSync()`: the refresh before asking, the session dialog, the refused-data message.
   The card has no logout and no delete, in any state.
+- **A device clock that is off is pointed out, nothing more.** `ClockCheckService` reads the `Date`
+  header of the backend's `/healthz`, next to the GraphQL endpoint, when the device comes online and
+  every 15 minutes after. Past 2 minutes of difference the card asks the user to set the date and time
+  and sync. The check changes no clock, stops no sync and leads to no logout. A token judged expired
+  too early is handled as in §2.5 and §3 whatever the clock says; the warning only names the likely
+  cause. Browsers hide `Date` from a page on another origin unless the backend lists it in
+  `Access-Control-Expose-Headers`; Hasura's own CORS list does not, so the header is added in nginx.
+  Without it the offset stays unknown and the card says nothing. Offline, the last measure stays.
 
 ## 3. When the token cannot be renewed
 

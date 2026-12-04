@@ -1059,4 +1059,10 @@ export const UKR: Translation = {
   'Records per form': 'Записи за формами',
   'No records on this device yet.': 'На цьому пристрої ще немає записів.',
   'Go to': 'Перейти до',
+  'Your device clock is {{amount}} ahead of the server.':
+    'Годинник вашого пристрою поспішає на {{amount}} відносно сервера.',
+  'Your device clock is {{amount}} behind the server.':
+    'Годинник вашого пристрою відстає на {{amount}} від сервера.',
+  'Set the correct date and time in the device settings, then sync.':
+    'Установіть правильні дату й час у налаштуваннях пристрою, а потім синхронізуйте.',
 };

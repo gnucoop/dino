@@ -1017,4 +1017,10 @@ export const ENG: Translation = {
   'Records per form': 'Records per form',
   'No records on this device yet.': 'No records on this device yet.',
   'Go to': 'Go to',
+  'Your device clock is {{amount}} ahead of the server.':
+    'Your device clock is {{amount}} ahead of the server.',
+  'Your device clock is {{amount}} behind the server.':
+    'Your device clock is {{amount}} behind the server.',
+  'Set the correct date and time in the device settings, then sync.':
+    'Set the correct date and time in the device settings, then sync.',
 };

@@ -390,6 +390,16 @@ all'elenco dei form, se le bozze sono di più form).
 scheda e icona dicono cose diverse sullo stesso stato; la scheda offre in qualunque caso di uscire o di
 cancellare i dati; oppure il suo pulsante funziona offline.
 
+**L'orologio del dispositivo** — Serve che il server renda leggibile l'intestazione `Date`
+(`Access-Control-Expose-Headers: Date` in nginx). Online, spostare l'orologio del computer avanti di
+tre ore, togliere l'impostazione automatica dell'ora, e ricaricare il pannello. Entro pochi secondi
+la scheda mostra una riga arancione: *L'orologio del tuo dispositivo è avanti di 3 ore rispetto al
+server*, con l'invito a correggere data e ora. Rimettere l'ora giusta e ricaricare: la riga sparisce.
+Con meno di due minuti di differenza la riga non compare.
+
+**È un bug se** — la riga sull'orologio blocca il sync, porta all'uscita o cancella qualcosa; compare
+con l'orologio giusto; oppure, con `Date` non esposta dal server, compare comunque o dà errori.
+
 ---
 
 ## Se compare "i dati sono corrotti"

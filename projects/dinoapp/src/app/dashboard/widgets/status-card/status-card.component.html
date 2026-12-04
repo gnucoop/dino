@@ -49,6 +49,21 @@
         }
       </div>
     </div>
+    @if (clock|async; as drift) {
+      <div class="dino-home-status-clock" role="status">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <span>
+          <strong>
+            @if (drift.direction === 'ahead') {
+              {{'Your device clock is {{amount}} ahead of the server.'|transloco: {amount: drift.amount} }}
+            } @else {
+              {{'Your device clock is {{amount}} behind the server.'|transloco: {amount: drift.amount} }}
+            }
+          </strong>
+          {{'Set the correct date and time in the device settings, then sync.'|transloco}}
+        </span>
+      </div>
+    }
     @if (!m.status.backendless) {
       <button
         mat-stroked-button

@@ -1022,4 +1022,10 @@ export const PRT: Translation = {
   'Records per form': 'Registos por formulário',
   'No records on this device yet.': 'Ainda não há registos neste dispositivo.',
   'Go to': 'Ir para',
+  'Your device clock is {{amount}} ahead of the server.':
+    'O relógio do seu dispositivo está {{amount}} adiantado em relação ao servidor.',
+  'Your device clock is {{amount}} behind the server.':
+    'O relógio do seu dispositivo está {{amount}} atrasado em relação ao servidor.',
+  'Set the correct date and time in the device settings, then sync.':
+    'Acerte a data e a hora nas definições do dispositivo e depois sincronize.',
 };

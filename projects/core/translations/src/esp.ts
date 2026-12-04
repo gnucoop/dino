@@ -1026,4 +1026,10 @@ export const ESP: Translation = {
   'Records per form': 'Registros por formulario',
   'No records on this device yet.': 'Aún no hay registros en este dispositivo.',
   'Go to': 'Ir a',
+  'Your device clock is {{amount}} ahead of the server.':
+    'El reloj de tu dispositivo va {{amount}} adelantado respecto al servidor.',
+  'Your device clock is {{amount}} behind the server.':
+    'El reloj de tu dispositivo va {{amount}} atrasado respecto al servidor.',
+  'Set the correct date and time in the device settings, then sync.':
+    'Ajusta la fecha y la hora correctas en la configuración del dispositivo y luego sincroniza.',
 };

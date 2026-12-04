@@ -1035,4 +1035,10 @@ export const FRA: Translation = {
   'Records per form': 'Fiches par formulaire',
   'No records on this device yet.': "Aucune fiche sur cet appareil pour l'instant.",
   'Go to': 'Aller à',
+  'Your device clock is {{amount}} ahead of the server.':
+    "L'horloge de votre appareil avance de {{amount}} par rapport au serveur.",
+  'Your device clock is {{amount}} behind the server.':
+    "L'horloge de votre appareil retarde de {{amount}} par rapport au serveur.",
+  'Set the correct date and time in the device settings, then sync.':
+    "Réglez la date et l'heure correctes dans les paramètres de l'appareil, puis synchronisez.",
 };
