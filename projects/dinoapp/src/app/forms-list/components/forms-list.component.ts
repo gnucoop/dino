@@ -1,4 +1,4 @@
-import {AjfForm, downloadFormDoc} from '@ajf/core/forms';
+import {AjfFieldType, AjfForm, downloadFormDoc} from '@ajf/core/forms';
 import {TranslocoService} from '@ajf/core/transloco';
 import {
   ChangeDetectionStrategy,
@@ -46,6 +46,16 @@ import {
   TableRow,
 } from 'docx';
 import {Case, CaseManager} from '@dino/core/cases';
+
+/**
+ * The field types whose value is a file, which the attachments action lists
+ */
+const attachmentFieldTypes: AjfFieldType[] = [
+  AjfFieldType.File,
+  AjfFieldType.Image,
+  AjfFieldType.Signature,
+  AjfFieldType.Audio,
+];
 
 @Component({
   selector: 'dinoapp-forms-list',
@@ -252,8 +262,9 @@ export class FormsListComponent {
     this.listRowActions = combineLatest([
       this.additionalDataSchema,
       this.showStatusEditButton,
+      this.headers,
     ]).pipe(
-      map(([schema, allowedStatus]) => {
+      map(([schema, allowedStatus, headers]) => {
         if (schema == null || schema.id == null) {
           return [];
         }
@@ -277,7 +288,7 @@ export class FormsListComponent {
               displayedActions = displayedActions.filter(action => action !== 'print badge');
             }
 
-            return displayedActions.map(action => ({
+            const rowActions: ListAction[] = displayedActions.map(action => ({
               actionType: action as ActionType,
               matIcon: this.listRowActionsIcons[action],
               askConfirm: ['delete', 'print'].includes(action) ? true : false,
@@ -290,6 +301,12 @@ export class FormsListComponent {
                   ? (dataRow: FormData | null) => this.printBadge(dataRow)
                   : undefined,
             }));
+            // Whoever sees the list sees its file cells too: listing them asks
+            // for no permission, only for a field that can hold a file.
+            if (headers.some(header => attachmentFieldTypes.includes(header.fieldType!))) {
+              rowActions.push({actionType: 'attachments', matIcon: 'attach_file'});
+            }
+            return rowActions;
           }),
         );
       }),

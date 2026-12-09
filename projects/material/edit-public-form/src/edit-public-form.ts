@@ -333,21 +333,27 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
     // holds one page per repetition, and a start message takes a page of its
     // own. Rather than keep a second copy of that arithmetic in step with the
     // renderer's, resolve it with the very pipe the renderer uses.
+    // The renderer's slides do not replay their last value, so they are subscribed to once
+    // per renderer and combined with the page: resubscribing on every page change would
+    // wait for the next change of the nodes, and keep the label of the first slide.
     const currentSlide = new AjfCurrentSlidePipe();
-    this.currentSlideLabel$ = combineLatest([this._formRenderer$, this.currentSlide$]).pipe(
-      switchMap(([fr, page]) =>
-        (fr ? fr.slides : obsOf([] as AjfSlideInstance[])).pipe(
-          map(slides => {
-            const cur = currentSlide.transform(
-              slides,
-              page,
-              fr?.hasStartMessage ?? false,
-              fr?.hasEndMessage ?? false,
-            );
-            return cur.slide?.node?.label ?? null;
-          }),
-        ),
+    const slides$ = this._formRenderer$.pipe(
+      switchMap(fr =>
+        fr
+          ? fr.slides.pipe(map(slides => ({fr, slides})))
+          : obsOf({fr: null, slides: [] as AjfSlideInstance[]}),
       ),
+    );
+    this.currentSlideLabel$ = combineLatest([slides$, this.currentSlide$]).pipe(
+      map(([{fr, slides}, page]) => {
+        const cur = currentSlide.transform(
+          slides,
+          page,
+          fr?.hasStartMessage ?? false,
+          fr?.hasEndMessage ?? false,
+        );
+        return cur.slide?.node?.label ?? null;
+      }),
       shareReplay(1),
     );
 

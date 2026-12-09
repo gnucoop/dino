@@ -283,7 +283,8 @@ export class FileUploadService {
   }
 
   /**
-   * Replace in the form values the file with the public url in the storage
+   * Replace in the form values the file with the public url in the storage, and
+   * stamp it with the time the storage received it (`uploadedAt`, ISO string)
    * @param formValue All the form value fields
    * @param storageResponse The storage service response for a file upload request
    * @returns The form value with the public url instead of the base64 content file
@@ -305,7 +306,8 @@ export class FileUploadService {
         const isMatch = fieldKey != null ? key === fieldKey : value.name === storageResponse.name;
         if (isMatch) {
           if (url) {
-            return [key, {...value, url, content: ''}];
+            const uploadedAt = storageResponse.createdAt ?? new Date().toISOString();
+            return [key, {...value, url, content: '', uploadedAt}];
           }
           // Upload failed: clear stale URL from this field.
           if (value.url) {

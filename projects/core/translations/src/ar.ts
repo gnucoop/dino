@@ -46,6 +46,8 @@ export const AR: Translation = {
     'يمكن لأي شخص تعبئتها عبر الرابط العام دون تسجيل الدخول.',
   'Ungrouped': 'بدون مجموعة',
   'Not assigned to any group yet.': 'لم يتم تعيينها لأي مجموعة بعد.',
+  'All in alphabetical order, without groups': 'الكل بالترتيب الأبجدي، بدون مجموعات',
+  'All groups': 'كل المجموعات',
   'Anyone with this link can fill in the form, without logging in.':
     'يمكن لأي شخص لديه هذا الرابط تعبئة النموذج دون تسجيل الدخول.',
   'Copy link': 'نسخ الرابط',
@@ -1049,4 +1051,9 @@ export const AR: Translation = {
   'This form is not available on this device': 'هذا النموذج غير متوفر على هذا الجهاز',
   'This report is not available on this device': 'هذا التقرير غير متوفر على هذا الجهاز',
   'The file is larger than 20 MB': 'حجم الملف أكبر من 20 ميغابايت',
+  'Attachments': 'المرفقات',
+  'There are no attachments in this form': 'لا توجد مرفقات في هذا النموذج',
+  'Field': 'الحقل',
+  'Upload date': 'تاريخ الرفع',
+  'Not uploaded yet': 'لم يتم الرفع بعد',
 };

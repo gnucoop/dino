@@ -7,17 +7,17 @@
   resolved "https://registry.yarnpkg.com/@acemir/cssom/-/cssom-0.9.32.tgz#057de69a39e7dd8f8a4a051a8e7491d9697233c7"
   integrity sha512-OijrAUu7rrJhSIoHNg6LMPS5e344nwUHA+1EFYYjrh64D+GmytUsfBQjci45TjT+rd5Spsp8B5xsZDT+TgyXXQ==
 
-"@ajf/calendars@^22.0.1":
-  version "22.0.1"
-  resolved "https://registry.yarnpkg.com/@ajf/calendars/-/calendars-22.0.1.tgz#3477b83f2389e8f83529fdad7e26537870ef48b8"
-  integrity sha512-X3/WBy04VQqBmU61SKb7N+Tp2PBXAiHXwxFx8S7DaJM4D3fRAkUJmLOANyeu+hS78HARYcPa14emzUXp786HHg==
+"@ajf/calendars@^22.0.3":
+  version "22.0.3"
+  resolved "https://registry.yarnpkg.com/@ajf/calendars/-/calendars-22.0.3.tgz#e2887b877554d057cd6634bfa95986220c35397f"
+  integrity sha512-/otPe8XgbXKiMhTaBX2Z4nj9CZuXn3cpvrAhnXGGtpp0omCrRQ8cN2gkLuyph9nfnXMac7/X7I4FrCShwvdlXQ==
   dependencies:
     tslib "^2.3.0"
 
-"@ajf/core@^22.0.1":
-  version "22.0.1"
-  resolved "https://registry.yarnpkg.com/@ajf/core/-/core-22.0.1.tgz#200a0ef2fdea8f17570e925c47e82d215b048478"
-  integrity sha512-HYIBxv/b5Yhfy/gLr8Pr0JV+XH+H/g3E6MQ7zqvRGEzcPafZkIRR9AWumX5ifkn3F4zvdmM0bzcUoSA0uo+OzA==
+"@ajf/core@^22.0.3":
+  version "22.0.3"
+  resolved "https://registry.yarnpkg.com/@ajf/core/-/core-22.0.3.tgz#d5f47ab54ef084665499b421760a37bd47f25abc"
+  integrity sha512-QDpZCp9ATsGIz2YcCLtnq9Xq/yrZAaM3DbOGNmf4GMUgliDwKHhL7HvdS6J/BLQC8MxmTKWbTEvJkcQYz4h5IA==
   dependencies:
     tslib "^2.3.0"
 
@@ -26,10 +26,10 @@
   resolved "https://registry.yarnpkg.com/@ajf/icons/-/icons-1.0.0.tgz#33ef4a7fec92f90a9abfbd901d0d92fa5d451e4d"
   integrity sha512-FMq+j6E6UjtwwjPhIl4a80esPLYH55p1ZFp1PAkZe76gANamXhUf9VHS0rGkekuuFlomVVa/vEyqGD9JGQV39Q==
 
-"@ajf/material@^22.0.1":
-  version "22.0.1"
-  resolved "https://registry.yarnpkg.com/@ajf/material/-/material-22.0.1.tgz#a6fd50df4c827ee4d93d03ffa0637659ed98f40a"
-  integrity sha512-1i5k9esPiEe9UjDk3m9siCS8LdD2ZuJeyyIVgjo/djVXDaWmxDtneXA4tvXACqSMeR/Lne3BmA13WD2Cx2autw==
+"@ajf/material@^22.0.3":
+  version "22.0.3"
+  resolved "https://registry.yarnpkg.com/@ajf/material/-/material-22.0.3.tgz#dbb4a7b274a083434a1da198a765ced755010089"
+  integrity sha512-uEsgE2XxWdYyr70h/ZH9CxDkeCaW2MOE7k8YVdi5kH//7Dob4352ara5hJVdWv8BdIJwdcM/wIJ5FO/vohWZSg==
   dependencies:
     tslib "^2.3.0"
 

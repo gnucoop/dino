@@ -33,6 +33,7 @@ export type ActionType =
   | 'edit'
   | 'view'
   | 'viewlog'
+  | 'attachments'
   | 'select'
   | 'expand'
   | 'status edit'
