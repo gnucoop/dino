@@ -47,6 +47,8 @@ export const ITA: Translation = {
     'Compilabili da chiunque tramite link pubblico, senza login.',
   'Ungrouped': 'Senza gruppo',
   'Not assigned to any group yet.': 'Non ancora assegnati.',
+  'All in alphabetical order, without groups': 'Tutti in ordine alfabetico, senza gruppi',
+  'All groups': 'Tutti i gruppi',
   'Anyone with this link can fill in the form, without logging in.':
     'Chiunque abbia questo link può compilare il form, senza login.',
   'Copy link': 'Copia link',
@@ -1054,4 +1056,10 @@ export const ITA: Translation = {
     "L'orologio del tuo dispositivo è indietro di {{amount}} rispetto al server.",
   'Set the correct date and time in the device settings, then sync.':
     'Imposta data e ora corrette nelle impostazioni del dispositivo, poi sincronizza.',
+  'Attachments': 'Allegati',
+  'There are no attachments in this form': 'Non ci sono allegati in questo form',
+  'Field': 'Campo',
+  'Size': 'Dimensione',
+  'Upload date': 'Data caricamento',
+  'Not uploaded yet': 'Non ancora caricato',
 };

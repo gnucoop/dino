@@ -47,6 +47,8 @@ export const UKR: Translation = {
     'Будь-хто може заповнити їх за публічним посиланням, без входу.',
   'Ungrouped': 'Без групи',
   'Not assigned to any group yet.': 'Ще не призначені до жодної групи.',
+  'All in alphabetical order, without groups': 'Усі за абеткою, без груп',
+  'All groups': 'Усі групи',
   'Anyone with this link can fill in the form, without logging in.':
     'Будь-хто з цим посиланням може заповнити форму, без входу.',
   'Copy link': 'Копіювати посилання',
@@ -1076,4 +1078,9 @@ export const UKR: Translation = {
     'Годинник вашого пристрою відстає на {{amount}} від сервера.',
   'Set the correct date and time in the device settings, then sync.':
     'Установіть правильні дату й час у налаштуваннях пристрою, а потім синхронізуйте.',
+  'Attachments': 'Вкладення',
+  'There are no attachments in this form': 'У цій формі немає вкладень',
+  'Field': 'Поле',
+  'Upload date': 'Дата завантаження',
+  'Not uploaded yet': 'Ще не завантажено',
 };

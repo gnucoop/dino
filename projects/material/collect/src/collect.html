@@ -58,7 +58,15 @@
         (change)="selectGroups($event.value)"
       >
         <mat-chip-option class="dino-collect-chip dino-collect-chip-all" [value]="allGroupsChip">
-          {{ 'All' | transloco }}
+          {{ 'All groups' | transloco }}
+          <span class="dino-collect-chip-count">{{ vm.total }}</span>
+        </mat-chip-option>
+        <mat-chip-option
+          class="dino-collect-chip dino-collect-chip-all"
+          [value]="flatListChip"
+          [matTooltip]="'All in alphabetical order, without groups' | transloco"
+        >
+          A–Z
           <span class="dino-collect-chip-count">{{ vm.total }}</span>
         </mat-chip-option>
         <span class="dino-collect-chips-divider"></span>

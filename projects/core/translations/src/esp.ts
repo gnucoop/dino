@@ -47,6 +47,8 @@ export const ESP: Translation = {
     'Cualquiera puede completarlos mediante el enlace público, sin iniciar sesión.',
   'Ungrouped': 'Sin grupo',
   'Not assigned to any group yet.': 'Aún no asignados a ningún grupo.',
+  'All in alphabetical order, without groups': 'Todos en orden alfabético, sin grupos',
+  'All groups': 'Todos los grupos',
   'Anyone with this link can fill in the form, without logging in.':
     'Cualquiera con este enlace puede completar el formulario, sin iniciar sesión.',
   'Copy link': 'Copiar enlace',
@@ -1043,4 +1045,10 @@ export const ESP: Translation = {
     'El reloj de tu dispositivo va {{amount}} atrasado respecto al servidor.',
   'Set the correct date and time in the device settings, then sync.':
     'Ajusta la fecha y la hora correctas en la configuración del dispositivo y luego sincroniza.',
+  'Attachments': 'Adjuntos',
+  'There are no attachments in this form': 'No hay archivos adjuntos en este formulario',
+  'Field': 'Campo',
+  'Size': 'Tamaño',
+  'Upload date': 'Fecha de carga',
+  'Not uploaded yet': 'Aún no cargado',
 };

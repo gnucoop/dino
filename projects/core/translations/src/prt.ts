@@ -47,6 +47,8 @@ export const PRT: Translation = {
     'Qualquer pessoa pode preenchê-los através do link público, sem iniciar sessão.',
   'Ungrouped': 'Sem grupo',
   'Not assigned to any group yet.': 'Ainda não atribuídos a nenhum grupo.',
+  'All in alphabetical order, without groups': 'Todos em ordem alfabética, sem grupos',
+  'All groups': 'Todos os grupos',
   'Anyone with this link can fill in the form, without logging in.':
     'Qualquer pessoa com este link pode preencher o formulário, sem iniciar sessão.',
   'Copy link': 'Copiar link',
@@ -1039,4 +1041,10 @@ export const PRT: Translation = {
     'O relógio do seu dispositivo está {{amount}} atrasado em relação ao servidor.',
   'Set the correct date and time in the device settings, then sync.':
     'Acerte a data e a hora nas definições do dispositivo e depois sincronize.',
+  'Attachments': 'Anexos',
+  'There are no attachments in this form': 'Não há anexos neste formulário',
+  'Field': 'Campo',
+  'Size': 'Tamanho',
+  'Upload date': 'Data de carregamento',
+  'Not uploaded yet': 'Ainda não carregado',
 };

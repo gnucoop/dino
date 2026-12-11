@@ -49,6 +49,8 @@ export const UGA: Translation = {
   'Anyone can fill them in through the public link, without logging in.': 'Anyone can fill them in through the public link, without logging in.',
   'Ungrouped': 'Ungrouped',
   'Not assigned to any group yet.': 'Not assigned to any group yet.',
+  'All in alphabetical order, without groups': 'All in alphabetical order, without groups',
+  'All groups': 'All groups',
   'Anyone with this link can fill in the form, without logging in.': 'Anyone with this link can fill in the form, without logging in.',
   'Copy link': 'Copy link',
   'To disable it, make the form private in the settings.': 'To disable it, make the form private in the settings.',
@@ -687,4 +689,10 @@ export const UGA: Translation = {
     'Your device clock is {{amount}} behind the server.',
   'Set the correct date and time in the device settings, then sync.':
     'Set the correct date and time in the device settings, then sync.',
+  'Attachments': 'Attachments',
+  'There are no attachments in this form': 'There are no attachments in this form',
+  'Field': 'Field',
+  'Size': 'Size',
+  'Upload date': 'Upload date',
+  'Not uploaded yet': 'Not uploaded yet',
 };
