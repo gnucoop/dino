@@ -967,7 +967,7 @@ export const FRA: Translation = {
   'Some data could not be sent': "Certaines données n'ont pas pu être envoyées",
   'It is safe on this device. Dino will try again.':
     'Elles sont en sécurité sur cet appareil. Dino réessaiera.',
-  'Sending your data': 'Envoi de vos données',
+  'Syncing your data': 'Synchronisation de vos données',
   'Keep Dino open until the sync finishes.':
     "Gardez Dino ouvert jusqu'à la fin de la synchronisation.",
   'Your data is safe': 'Vos données sont en sécurité',

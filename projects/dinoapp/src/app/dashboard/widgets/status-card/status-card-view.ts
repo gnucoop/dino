@@ -75,7 +75,7 @@ export function describeSyncStatus(s: SyncStatus): StatusCardView {
     return {
       tone: 'checking',
       icon: 'sync',
-      headline: 'Sending your data',
+      headline: 'Syncing your data',
       subtitle: 'Keep Dino open until the sync finishes.',
       action: 'Sync now',
       actionEnabled: false,

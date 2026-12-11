@@ -992,7 +992,7 @@ export const UKR: Translation = {
   'Some data could not be sent': 'Не вдалося надіслати деякі дані',
   'It is safe on this device. Dino will try again.':
     'Вони в безпеці на цьому пристрої. Dino спробує ще раз.',
-  'Sending your data': 'Надсилання ваших даних',
+  'Syncing your data': 'Синхронізація ваших даних',
   'Keep Dino open until the sync finishes.':
     'Не закривайте Dino, доки не завершиться синхронізація.',
   'Your data is safe': 'Ваші дані в безпеці',

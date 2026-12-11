@@ -1079,7 +1079,7 @@ export const AR: Translation = {
   'Some data could not be sent': 'تعذّر إرسال بعض البيانات',
   'It is safe on this device. Dino will try again.':
     'إنها آمنة على هذا الجهاز. سيحاول Dino مرة أخرى.',
-  'Sending your data': 'جارٍ إرسال بياناتك',
+  'Syncing your data': 'جارٍ مزامنة بياناتك',
   'Keep Dino open until the sync finishes.': 'أبقِ Dino مفتوحًا حتى تنتهي المزامنة.',
   'Your data is safe': 'بياناتك في أمان',
   'Everything you collected on this device has reached the server.':

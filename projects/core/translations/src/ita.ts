@@ -969,7 +969,7 @@ export const ITA: Translation = {
   'Some data could not be sent': 'Non è stato possibile inviare alcuni dati',
   'It is safe on this device. Dino will try again.':
     'Sono al sicuro su questo dispositivo. Dino riproverà.',
-  'Sending your data': 'Invio dei tuoi dati in corso',
+  'Syncing your data': 'Sincronizzazione dei tuoi dati in corso',
   'Keep Dino open until the sync finishes.':
     'Tieni Dino aperto finché la sincronizzazione non è terminata.',
   'Your data is safe': 'I tuoi dati sono al sicuro',

@@ -956,7 +956,7 @@ export const PRT: Translation = {
   'Some data could not be sent': 'Não foi possível enviar alguns dados',
   'It is safe on this device. Dino will try again.':
     'Estão seguros neste dispositivo. O Dino vai tentar novamente.',
-  'Sending your data': 'A enviar os seus dados',
+  'Syncing your data': 'A sincronizar os seus dados',
   'Keep Dino open until the sync finishes.': 'Mantenha o Dino aberto até a sincronização terminar.',
   'Your data is safe': 'Os seus dados estão seguros',
   'Everything you collected on this device has reached the server.':

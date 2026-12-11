@@ -958,7 +958,7 @@ export const ESP: Translation = {
   'Some data could not be sent': 'No se pudieron enviar algunos datos',
   'It is safe on this device. Dino will try again.':
     'Están a salvo en este dispositivo. Dino lo volverá a intentar.',
-  'Sending your data': 'Enviando tus datos',
+  'Syncing your data': 'Sincronizando tus datos',
   'Keep Dino open until the sync finishes.':
     'Mantén Dino abierto hasta que termine la sincronización.',
   'Your data is safe': 'Tus datos están a salvo',

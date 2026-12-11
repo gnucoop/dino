@@ -952,7 +952,7 @@ export const ENG: Translation = {
   'Some data could not be sent': 'Some data could not be sent',
   'It is safe on this device. Dino will try again.':
     'It is safe on this device. Dino will try again.',
-  'Sending your data': 'Sending your data',
+  'Syncing your data': 'Syncing your data',
   'Keep Dino open until the sync finishes.': 'Keep Dino open until the sync finishes.',
   'Your data is safe': 'Your data is safe',
   'Everything you collected on this device has reached the server.':
