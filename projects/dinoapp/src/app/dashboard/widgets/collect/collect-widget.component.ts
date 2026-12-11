@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {PermissionContextService} from '@dino/core/data';
 import {FormDataManager, FormSchema, FormSchemaManager} from '@dino/core/forms';
-import {combineLatest, forkJoin, Observable, of as obsOf} from 'rxjs';
+import {combineLatest, Observable, of as obsOf} from 'rxjs';
 import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
@@ -72,25 +72,30 @@ export class CollectWidgetComponent {
       catchError(() => obsOf([])),
     );
 
-    this.model = combineLatest([schemas, recentIds]).pipe(
+    // Read again after a sync: on a first one the records, and so the counts, are
+    // not there yet when the page opens.
+    this.model = combineLatest([schemas, ctx.refreshes(fdm.collectionChanged)]).pipe(
+      switchMap(([all]) => recentIds.pipe(take(1), map(recent => [all, recent] as const))),
       switchMap(([all, recent]) => {
         if (all.length === 0) {
           return obsOf(null);
         }
         const shown = orderCollectForms(all, recent);
-        const counts = shown.map(s =>
-          fdm.count({form_schema_ref_id: s.id} as any).pipe(catchError(() => obsOf(null))),
-        );
-        return forkJoin(counts).pipe(
-          map(records => ({
+        // One read for all the tiles: form_schema_ref_id has no index, so a count per
+        // form would read every record once per form.
+        const counts: Observable<Map<string, number> | null> = fdm
+          .countBy('form_schema_ref_id')
+          .pipe(catchError(() => obsOf(null)));
+        return counts.pipe(
+          map(byForm => ({
             more: all.length > shown.length,
-            tiles: shown.map((s, i) => ({
+            tiles: shown.map(s => ({
               id: s.id,
               label: s.label ?? s.name,
               icon: s.icon && !s.icon.includes('icon-') ? s.icon : 'assignment',
               svgIcon: s.icon?.includes('icon-') ? s.icon : null,
               tone: tileTone(s.id),
-              records: records[i],
+              records: byForm == null ? null : byForm.get(s.id) ?? 0,
             })),
           })),
         );

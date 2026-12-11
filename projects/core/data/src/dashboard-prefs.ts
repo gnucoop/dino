@@ -45,8 +45,8 @@ export const DEFAULT_DASHBOARD_PREFS: DashboardPrefs = {
 
 /**
  * The key of the single favourite report the 'report' dashboard shows. It is
- * per device, not per user; the first user to open the home dashboard on the
- * device inherits it as a pin.
+ * per device, not per user; every user who opens the home dashboard on the
+ * device without prefs of their own inherits it as a pin.
  * @param instanceName The Dino instance name
  */
 export function legacyFavoriteReportKey(instanceName: string): string {

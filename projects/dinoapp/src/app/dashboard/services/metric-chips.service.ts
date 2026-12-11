@@ -27,12 +27,12 @@ export interface StatusChip {
  */
 @Injectable()
 export class MetricChipsService {
-  /** Metric names keyed by `${metric}:${id}`; an empty string marks one not readable. */
+  /** Metric names keyed by `${metric}:${id}`, for the ones found. */
   private readonly _names = new Map<string, string>();
   private readonly _icons: Map<string, string>;
   private readonly _active: Set<string>;
-  /** Statuses by id; null marks one not readable. */
-  private readonly _statuses = new Map<string, FormStatus | null>();
+  /** Statuses by id, for the ones found. */
+  private readonly _statuses = new Map<string, FormStatus>();
 
   constructor(
     private _dataService: DataService,
@@ -46,8 +46,9 @@ export class MetricChipsService {
   }
 
   /**
-   * Reads the names and statuses not known yet, one query per metric. A metric the device
-   * cannot read is remembered as unreadable, so it is not asked for again.
+   * Reads the names and statuses not known yet, one query per metric. One not
+   * found is asked for again on the next load: on a first sync the metrics and
+   * statuses may arrive after the records that point to them.
    * Never fails: a name that cannot be read only leaves its chip out.
    * @param docs The records or reports about to be shown
    */
@@ -74,8 +75,7 @@ export class MetricChipsService {
           .pipe(
             take(1),
             map(found => {
-              const names = new Map(found.map(d => [d.id, d.name ?? '']));
-              ids.forEach(id => this._names.set(`${metric}:${id}`, names.get(id) ?? ''));
+              found.forEach(d => this._names.set(`${metric}:${d.id}`, d.name ?? ''));
             }),
             catchError(() => obsOf(null)),
           ),
@@ -113,8 +113,7 @@ export class MetricChipsService {
     return this._fstm.query({selector: {id: {$in: missing}}}).pipe(
       take(1),
       map(found => {
-        const byId = new Map(found.map(s => [s.id, s]));
-        missing.forEach(id => this._statuses.set(id, byId.get(id) ?? null));
+        found.forEach(s => this._statuses.set(s.id, s));
       }),
       catchError(() => obsOf(null)),
     );

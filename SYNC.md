@@ -221,6 +221,15 @@ whether what they collected has reached the server. It reads the same state as t
 - **Its button is the sync icon.** *Sync now* (or *Sign in again*) calls `requestSync()`, which the main
   nav answers with `runSync()`: the refresh before asking, the session dialog, the refused-data message.
   The card has no logout and no delete, in any state.
+- **The dashboard reads nothing while a replication runs.** Its blocks read the local database at
+  once, after a change made on the device, and after a completed cycle, never on the batches a pull
+  writes, and each read waits until no replication is running (`DashboardContextService.refreshes`).
+  A count without an index reads every matching record, and on a device with thousands of them those
+  reads held the replication's writes back on the same store for minutes: the sync icon kept
+  spinning after a reconnection, and the blocks never filled while the pull went on. For the same
+  reason the records per form are counted in one read (`countBy('form_schema_ref_id')`), not with a
+  count per form: that field has no index, and the admin block alone read every record once per form,
+  enough to keep the other blocks loading for over ten minutes on such a device.
 - **A device clock that is off is pointed out, nothing more.** `ClockCheckService` reads the `Date`
   header of the backend's `/healthz`, next to the GraphQL endpoint, when the device comes online and
   every 15 minutes after. Past 2 minutes of difference the card asks the user to set the date and time

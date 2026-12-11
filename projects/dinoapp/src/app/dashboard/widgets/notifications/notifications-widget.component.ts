@@ -2,8 +2,8 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {Router} from '@angular/router';
 import {Notification, NotificationManager} from '@dino/core/notifications';
 import {formatRelativeTime} from '@dino/material/main-nav';
-import {combineLatest, merge, Observable, of as obsOf} from 'rxjs';
-import {catchError, debounceTime, map, startWith, switchMap, take} from 'rxjs/operators';
+import {combineLatest, Observable, of as obsOf} from 'rxjs';
+import {catchError, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
 
@@ -39,7 +39,7 @@ export class NotificationsWidgetComponent {
   ) {
     const notifications = this._ctx.activeUser.pipe(
       switchMap(user =>
-        merge(obsOf(null), this._nm.collectionChanged.pipe(debounceTime(500))).pipe(
+        this._ctx.refreshes(this._nm.collectionChanged).pipe(
           switchMap(() => this._nm.getLastNotifications(user?.id ?? null, NOTIFICATIONS_LIMIT)),
         ),
       ),

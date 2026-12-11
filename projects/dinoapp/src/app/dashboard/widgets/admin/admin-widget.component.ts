@@ -1,10 +1,9 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {FormData, FormDataManager, FormSchema, FormSchemaManager} from '@dino/core/forms';
+import {FormDataManager, FormSchema, FormSchemaManager} from '@dino/core/forms';
 import {UserGroupManager} from '@dino/core/users';
-import {forkJoin, merge, Observable, of as obsOf} from 'rxjs';
+import {forkJoin, Observable, of as obsOf} from 'rxjs';
 import {
   catchError,
-  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -14,6 +13,7 @@ import {
 import {environment} from 'src/environments/environment';
 
 import {adminItems, adminRoles} from '../../conf';
+import {DashboardContextService} from '../../services/dashboard-context.service';
 import {absoluteUrl, FormBar, formBars, periodStarts} from './admin-view';
 
 export interface AdminShortcut {
@@ -73,14 +73,19 @@ export class AdminWidgetComponent {
    */
   readonly model: Observable<AdminModel | null | undefined>;
 
-  constructor(ugm: UserGroupManager, fdm: FormDataManager, fsm: FormSchemaManager) {
+  constructor(
+    ugm: UserGroupManager,
+    fdm: FormDataManager,
+    fsm: FormSchemaManager,
+    ctx: DashboardContextService,
+  ) {
     this.model = ugm.isActiveUserAdmin(adminRoles).pipe(
       distinctUntilChanged(),
       switchMap(isAdmin => {
         if (!isAdmin) {
           return obsOf(null);
         }
-        return merge(obsOf(null), fdm.collectionChanged.pipe(debounceTime(2000))).pipe(
+        return ctx.refreshes(fdm.collectionChanged).pipe(
           switchMap(() => this._figures(fdm, fsm)),
           startWith(undefined),
         );
@@ -96,17 +101,22 @@ export class AdminWidgetComponent {
       fdm
         .count({created_at: {$gte: day}} as any)
         .pipe(catchError(() => obsOf<number | null>(null)));
+    // One read for all the forms: form_schema_ref_id has no index, so a count per
+    // form would read every record once per form, and on a device with thousands of
+    // records those reads held the other blocks and the sync back for minutes.
     const perForm: Observable<{id: string; label: string; records: number}[]> = fsm.list().pipe(
       take(1),
       switchMap((schemas: FormSchema[]) =>
         schemas.length === 0
           ? obsOf([])
-          : forkJoin(
-              schemas.map(s =>
-                fdm.count({form_schema_ref_id: s.id} as Partial<FormData> as any).pipe(
-                  catchError(() => obsOf(0)),
-                  map(records => ({id: s.id, label: s.label ?? s.name ?? '', records})),
-                ),
+          : fdm.countBy('form_schema_ref_id').pipe(
+              catchError(() => obsOf(new Map<string, number>())),
+              map(byForm =>
+                schemas.map(s => ({
+                  id: s.id,
+                  label: s.label ?? s.name ?? '',
+                  records: byForm.get(s.id) ?? 0,
+                })),
               ),
             ),
       ),

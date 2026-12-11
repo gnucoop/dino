@@ -366,8 +366,10 @@ due volte.
 
 ## 17. La scheda "I tuoi dati su questo dispositivo"
 
-**Prima di iniziare** — Serve un ambiente con la nuova pagina iniziale (`dashboardType: 'home'`). La
-scheda è la prima della pagina *Pannello di controllo*.
+**Prima di iniziare** — Serve un ambiente con la nuova pagina iniziale (`dashboardType: 'home'`). In
+questa prova "la scheda" è solo il primo riquadro in alto della pagina *Pannello di controllo*, quello
+con il titolo *I tuoi dati…*, il pulsante *Sincronizza ora* e la casella *Bozze*; gli altri riquadri non
+c'entrano. Mentre il sync lavora gli altri riquadri restano grigi: si riempiono quando ha finito.
 
 **Cosa fare** — Ripetere le prove 4, 7 e 8 guardando la scheda invece dell'icona di sync: offline
 creare un record e tornare al pannello; poi bloccare `token` e toccare il pulsante della scheda; poi

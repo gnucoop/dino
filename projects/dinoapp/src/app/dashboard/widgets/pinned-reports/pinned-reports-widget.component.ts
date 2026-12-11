@@ -57,7 +57,11 @@ export class PinnedReportsWidgetComponent {
     rdm: ReportDataManager,
     rsm: ReportSchemaManager,
   ) {
-    const schemas: Observable<Map<string, ReportSchema>> = rsm.list().pipe(
+    // Read again after a sync: on a first one the reports are not there yet when
+    // the page opens.
+    const refreshes = this._ctx.refreshes(rdm.collectionChanged);
+    const schemas: Observable<Map<string, ReportSchema>> = refreshes.pipe(
+      switchMap(() => rsm.list().pipe(take(1))),
       map(list => new Map(list.map(s => [s.id, s]))),
       catchError(() => obsOf(new Map<string, ReportSchema>())),
     );
@@ -65,8 +69,11 @@ export class PinnedReportsWidgetComponent {
       map(p => p.pinnedReports),
       distinctUntilChanged((a, b) => a.join() === b.join()),
     );
-    const reports: Observable<{pinned: ReportData[]; suggested: ReportData[]}> = pins.pipe(
-      switchMap(ids => {
+    const reports: Observable<{pinned: ReportData[]; suggested: ReportData[]}> = combineLatest([
+      pins,
+      refreshes,
+    ]).pipe(
+      switchMap(([ids]) => {
         const pinned: Observable<ReportData[]> =
           ids.length > 0
             ? rdm

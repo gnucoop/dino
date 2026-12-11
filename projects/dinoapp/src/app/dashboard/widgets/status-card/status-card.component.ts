@@ -7,8 +7,8 @@ import {
   SyncStatus,
   SyncStatusService,
 } from '@dino/material/main-nav';
-import {combineLatest, interval, merge, Observable, of as obsOf} from 'rxjs';
-import {catchError, debounceTime, map, startWith, switchMap, take} from 'rxjs/operators';
+import {combineLatest, interval, Observable, of as obsOf} from 'rxjs';
+import {catchError, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {ClockDrift, describeClockDrift} from '../../services/clock-check';
 import {ClockCheckService} from '../../services/clock-check.service';
@@ -96,7 +96,7 @@ export class StatusCardComponent {
         if (user == null) {
           return obsOf(null);
         }
-        return merge(obsOf(null), this._fdm.collectionChanged.pipe(debounceTime(500))).pipe(
+        return this._ctx.refreshes(this._fdm.collectionChanged).pipe(
           switchMap(() => this._fdm.count(draftsSelector(user.id) as any)),
           catchError(() => obsOf(null)),
         );

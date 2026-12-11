@@ -116,6 +116,7 @@ import {
 } from './data-service-interface';
 import {DEFAULT_SYNC_OPTIONS, fillConfigDefaultValues} from './data-service-utils';
 import {DataUpsertRequest} from './data-upsert-request';
+import {tally} from './data-utility-functions';
 import {InsertModel} from './insert-model';
 import {Model} from './model';
 import {PullQueryExtraParams} from './pull-query-extra-params';
@@ -1016,10 +1017,13 @@ export class DataService implements IDataService {
   /**
    * Counts the documents selected by a mango-style query.
    *
-   * RxDB answers a count from the index alone when it can; a selector the indexes
-   * cannot fully serve (a field inside `data`, say) is refused unless the database
-   * was created with `allowSlowCount`, which this one is not. Those fall back to
-   * reading the documents, which costs what `find` costs and nothing more.
+   * The storage is asked directly. A selector the indexes cannot fully serve (a
+   * field inside `data`, say) makes the storage read the matching range anyway;
+   * `RxQuery.count()` would then throw that result away (QU14, since the
+   * database has no `allowSlowCount`), and a `find` fallback would read it all a
+   * second time and build an RxDocument per row. On a device holding thousands
+   * of records that is minutes, during which the reads hold up the replication's
+   * writes on the same store.
    * Throws an error if the collection never becomes available.
    * @param params The find request parameters; sort, limit and skip are ignored.
    */
@@ -1027,19 +1031,38 @@ export class DataService implements IDataService {
     const {collectionName, query} = params;
     const selector = query?.selector ?? {};
     return this._collection<T>(collectionName).pipe(
-      switchMap(collection =>
-        from(
-          collection
-            .count({selector})
-            .exec()
-            .catch(() =>
-              collection
-                .find({selector})
-                .exec()
-                .then(docs => docs.length),
-            ),
-        ),
-      ),
+      switchMap(collection => {
+        // The prepared query carries the `_deleted: false` RxDB adds to every query.
+        const prepared = collection.count({selector}).getPreparedQuery();
+        return from(collection.storageInstance.count(prepared)).pipe(map(r => r.count));
+      }),
+    );
+  }
+
+  /**
+   * Counts the documents selected by a mango-style query, grouped by the value of
+   * one of their top-level fields. Documents with no value for it are left out.
+   *
+   * One read of the storage, like `count`, however many groups there are: a count
+   * per group would read the whole range once per group when the field has no index.
+   * Throws an error if the collection never becomes available.
+   * @param params The find request parameters; sort, limit and skip are ignored.
+   * @param field The field to group by
+   */
+  countBy<T extends Model = Model>(
+    params: DataFindRequest<T>,
+    field: keyof T & string,
+  ): Observable<Map<string, number>> {
+    const {collectionName, query} = params;
+    const selector = query?.selector ?? {};
+    return this._collection<T>(collectionName).pipe(
+      switchMap(collection => {
+        // The prepared query carries the `_deleted: false` RxDB adds to every query.
+        const prepared = collection.find({selector}).getPreparedQuery();
+        return from(collection.storageInstance.query(prepared)).pipe(
+          map(({documents}) => tally(documents, field)),
+        );
+      }),
     );
   }
 

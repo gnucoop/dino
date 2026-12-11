@@ -2,8 +2,8 @@ import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {Router} from '@angular/router';
 import {FormDataManager} from '@dino/core/forms';
 import {SyncStatus, SyncStatusService} from '@dino/material/main-nav';
-import {combineLatest, merge, Observable, of as obsOf} from 'rxjs';
-import {catchError, debounceTime, map, startWith, switchMap} from 'rxjs/operators';
+import {combineLatest, Observable, of as obsOf} from 'rxjs';
+import {catchError, map, startWith, switchMap} from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
 import {ChecklistState, deriveChecklist} from './getting-started-view';
@@ -39,9 +39,16 @@ export class GettingStartedWidgetComponent {
       switchMap(user =>
         user == null
           ? obsOf(false)
-          : merge(obsOf(null), fdm.collectionChanged.pipe(debounceTime(500))).pipe(
-              switchMap(() => fdm.count({user_data_ref_id: user.id} as any)),
-              map(n => n > 0),
+          : this._ctx.refreshes(fdm.collectionChanged).pipe(
+              // One record is enough to know: with no sort the query walks the primary
+              // index and stops at the first match, where a count reads them all.
+              switchMap(() =>
+                fdm.query({
+                  selector: {user_data_ref_id: user.id, is_deleted: {$ne: true}} as any,
+                  limit: 1,
+                }),
+              ),
+              map(found => found.length > 0),
             ),
       ),
       catchError(() => obsOf(false)),

@@ -1,10 +1,9 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {FormData, FormDataManager, FormSchema, FormSchemaManager} from '@dino/core/forms';
 import {formatRelativeTime, SyncStatusService} from '@dino/material/main-nav';
-import {combineLatest, forkJoin, interval, merge, Observable, of as obsOf} from 'rxjs';
+import {combineLatest, forkJoin, interval, Observable, of as obsOf} from 'rxjs';
 import {
   catchError,
-  debounceTime,
   distinctUntilChanged,
   map,
   startWith,
@@ -65,7 +64,7 @@ export class ContinueWidgetComponent {
         if (user == null) {
           return obsOf([] as FormData[]);
         }
-        return merge(obsOf(null), fdm.collectionChanged.pipe(debounceTime(500))).pipe(
+        return ctx.refreshes(fdm.collectionChanged).pipe(
           switchMap(() =>
             fdm.query({
               selector: {user_data_ref_id: user.id, is_deleted: {$ne: true}},
