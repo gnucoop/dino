@@ -63,6 +63,7 @@ import {
   formSchemaGroupsCatalogue,
   FormSchemaManager,
 } from '@dino/core/forms';
+import {Lang, LangManager} from '@dino/core/langs';
 import {ReportSchema, ReportSchemaManager} from '@dino/core/reports';
 import {IconsService} from '@dino/material/icons-service';
 import {format} from 'date-fns';
@@ -71,6 +72,7 @@ import {ReportSchemaNameMatchValidator} from './report-schema-name-validator';
 import {
   BehaviorSubject,
   combineLatest,
+  forkJoin,
   Observable,
   of as obsOf,
   Subscription,
@@ -229,6 +231,7 @@ export class EditReportSchema implements OnInit, OnDestroy {
     private _fs: FormSchemaManager,
     private _ehms: ErrorHandlerMessageService,
     private _pcs: PermissionContextService,
+    private _lm: LangManager,
   ) {
     this._reportSchemaId = this._route.params.pipe(
       map(params => params['report_schema_id']),
@@ -421,6 +424,7 @@ export class EditReportSchema implements OnInit, OnDestroy {
       )
       .subscribe(rs => {
         if (rs != null) {
+          this._saveImportedTranslations();
           this._snackbar.open(`"${rs.label}" saved`, 'SAVE', {duration: 5000});
           this._router.navigateByUrl('/reports');
         } else {
@@ -605,6 +609,58 @@ export class EditReportSchema implements OnInit, OnDestroy {
       return;
     }
     this._importedReportSchema.next(schema);
+  }
+
+  /**
+   * Stores the translations of an imported xls report: @ajf/core's xlsReport puts those of its
+   * "global filter" sheet, converted by formconv, in the report's `translations`, by language.
+   * As for an imported form schema, a language with no stored Lang is created and the others
+   * take the report's strings over theirs. A report loaded from the database brings none: they
+   * were stored when it was imported.
+   */
+  private _saveImportedTranslations(): void {
+    const imported = this._importedReportSchema.value as {
+      translations?: {[lang: string]: {[text: string]: string}};
+    } | null;
+    const translations = imported?.translations;
+    if (translations == null || Object.keys(translations).length === 0) {
+      return;
+    }
+    this._lm
+      .list()
+      .pipe(
+        take(1),
+        switchMap(docs => {
+          const langs: Lang[] = docs.map(l => l.toJSON() as Lang);
+          return forkJoin(
+            Object.keys(translations).map(name => {
+              const lang = langs.find(l => l.name === name);
+              const saved =
+                lang == null
+                  ? this._lm.create({name, schema: translations[name]} as Lang)
+                  : this._lm.patch({
+                      id: lang.id,
+                      schema: {...lang.schema, ...translations[name]},
+                    } as Lang);
+              return saved.pipe(take(1));
+            }),
+          );
+        }),
+        catchError(err => {
+          this._ehms.captureErrorMessage(
+            `Could not save the report schema translations: ${JSON.stringify(err)}`,
+            'error',
+          );
+          return obsOf([]);
+        }),
+      )
+      .subscribe(saved => {
+        for (const lang of saved) {
+          if (lang != null) {
+            this._translocoService.setTranslation(lang.schema, lang.name);
+          }
+        }
+      });
   }
 
   /**
