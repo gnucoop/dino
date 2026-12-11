@@ -35,23 +35,49 @@
               @if (reportSchema|async; as repschema) {
                 @if (reportData|async; as repData) {
                   <div class="dino-edit-report-print">
-                    {{'Export as:'|transloco}}
-                    <button color="primary" mat-raised-button (click)="printReport('portrait')">
-                      pdf portrait
+                    <h1>{{repschema.label}}</h1>
+                    <button
+                      class="dino-edit-report-export-button"
+                      mat-flat-button
+                      color="primary"
+                      [matMenuTriggerFor]="exportMenu"
+                      #exportTrigger="matMenuTrigger"
+                    >
+                      <mat-icon>download</mat-icon>
+                      <span>{{'Export'|transloco}}</span>
+                      <mat-icon iconPositionEnd>{{exportTrigger.menuOpen ? 'expand_less' : 'expand_more'}}</mat-icon>
                     </button>
-                    <button color="primary" mat-raised-button (click)="printReport('landscape')">
-                      pdf landscape
-                    </button>
-                    <button color="primary" mat-raised-button (click)="exportDocx('portrait')">
-                      docx portrait
-                    </button>
-                    <button color="primary" mat-raised-button (click)="exportDocx('landscape')">
-                      docx landscape
-                    </button>
-                    <button color="primary" mat-raised-button (click)="exportXlsx()">xlsx</button>
+                    <mat-menu #exportMenu="matMenu" xPosition="before" class="dino-edit-report-export-menu">
+                      <div class="dino-export-menu-title">{{'Export the whole report'|transloco}}</div>
+                      <div class="dino-export-menu-row">
+                        <span class="dino-export-format dino-export-format-pdf">PDF</span>
+                        <span class="dino-export-format-label">PDF</span>
+                        <button mat-stroked-button (click)="printReport('portrait')">
+                          <mat-icon>crop_portrait</mat-icon>{{'Portrait'|transloco}}
+                        </button>
+                        <button mat-stroked-button (click)="printReport('landscape')">
+                          <mat-icon>crop_landscape</mat-icon>{{'Landscape'|transloco}}
+                        </button>
+                      </div>
+                      <div class="dino-export-menu-row">
+                        <span class="dino-export-format dino-export-format-docx">DOCX</span>
+                        <span class="dino-export-format-label">Word</span>
+                        <button mat-stroked-button (click)="exportDocx('portrait')">
+                          <mat-icon>crop_portrait</mat-icon>{{'Portrait'|transloco}}
+                        </button>
+                        <button mat-stroked-button (click)="exportDocx('landscape')">
+                          <mat-icon>crop_landscape</mat-icon>{{'Landscape'|transloco}}
+                        </button>
+                      </div>
+                      <mat-divider></mat-divider>
+                      <div class="dino-export-menu-row">
+                        <span class="dino-export-format dino-export-format-xlsx">XLSX</span>
+                        <span class="dino-export-format-label">Excel</span>
+                        <button mat-stroked-button (click)="exportXlsx()">{{'Download'|transloco}}</button>
+                      </div>
+                    </mat-menu>
                   </div>
                   <div class="dino-edit-report-info">
-                    <h1>{{repschema.label}}</h1>
                     <h2>
                       {{repData.date_start ? ('Collected Since'|transloco) + ' ' +
                       (repData.date_start|dinoDateValue): null}}<br />
