@@ -97,14 +97,16 @@ function sanitize(raw: unknown): DashboardPrefs {
  * The first read for a user starts from the device's legacy favourite report,
  * if there is one, so nobody loses the report they had on the old dashboard.
  * @param instanceName The Dino instance name
- * @param userDataId The user's user_data id; defaults when unknown
+ * @param userDataId The user's user_data id; defaults when unknown. An empty id
+ *   is a known user: the backendless build's single mock user has one, and
+ *   treating it as unknown silently dropped every pin and dismissal there.
  */
 export function readDashboardPrefs(
   instanceName: string | null | undefined,
   userDataId: string | null | undefined,
 ): DashboardPrefs {
   const store = storage();
-  if (store == null || !instanceName || !userDataId) {
+  if (store == null || !instanceName || userDataId == null) {
     return {...DEFAULT_DASHBOARD_PREFS, pinnedReports: []};
   }
   try {
@@ -139,7 +141,7 @@ export function updateDashboardPrefs(
     ...(typeof change === 'function' ? change(current) : change),
   });
   const store = storage();
-  if (store == null || !instanceName || !userDataId) {
+  if (store == null || !instanceName || userDataId == null) {
     return next;
   }
   try {

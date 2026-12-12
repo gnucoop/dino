@@ -70,6 +70,15 @@ describe('dashboard prefs', () => {
 
   it('writes nothing without a user', () => {
     pinReport(instance, null, 'report-1');
+    pinReport(instance, undefined, 'report-1');
     expect(localStorage.length).toBe(0);
+  });
+
+  it('keeps the prefs of the backendless mock user, whose id is empty', () => {
+    pinReport(instance, '', 'report-1');
+    updateDashboardPrefs(instance, '', {gettingStartedDismissed: true});
+    const prefs = readDashboardPrefs(instance, '');
+    expect(prefs.pinnedReports).toEqual(['report-1']);
+    expect(prefs.gettingStartedDismissed).toBe(true);
   });
 });
