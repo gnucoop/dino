@@ -8,11 +8,12 @@ import {
   SyncStatusService,
 } from '@dino/material/main-nav';
 import {combineLatest, interval, Observable, of as obsOf} from 'rxjs';
-import {catchError, map, startWith, switchMap, take} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 'rxjs/operators';
 
 import {ClockDrift, describeClockDrift} from '../../services/clock-check';
 import {ClockCheckService} from '../../services/clock-check.service';
 import {DashboardContextService} from '../../services/dashboard-context.service';
+import {FormDataSummaryService} from '../../services/form-data-summary.service';
 import {describeSyncStatus, describeUnsent, StatusCardView} from './status-card-view';
 
 /**
@@ -51,7 +52,7 @@ export class StatusCardComponent {
   readonly model: Observable<StatusCardModel>;
 
   /**
-   * The active user's drafts, recounted when a record changes. Null while unknown.
+   * The active user's drafts, from the dashboard's shared summary. Null while unknown.
    */
   readonly drafts: Observable<number | null>;
 
@@ -67,6 +68,7 @@ export class StatusCardComponent {
     private _ctx: DashboardContextService,
     private _router: Router,
     clockCheck: ClockCheckService,
+    summary: FormDataSummaryService,
   ) {
     this.clock = combineLatest([clockCheck.offset, this._ctx.lang]).pipe(
       map(([offset, lang]) => {
@@ -91,16 +93,9 @@ export class StatusCardComponent {
       })),
     );
 
-    this.drafts = this._ctx.activeUser.pipe(
-      switchMap(user => {
-        if (user == null) {
-          return obsOf(null);
-        }
-        return this._ctx.refreshes(this._fdm.collectionChanged).pipe(
-          switchMap(() => this._fdm.count(draftsSelector(user.id) as any)),
-          catchError(() => obsOf(null)),
-        );
-      }),
+    this.drafts = summary.state.pipe(
+      map(state => state.summary?.ownDrafts ?? null),
+      distinctUntilChanged(),
     );
   }
 

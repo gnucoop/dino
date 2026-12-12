@@ -28,6 +28,7 @@ import {ErrorHandlerMessageService} from '@dino/core/error-handler';
 import {
   addRxPlugin,
   createRxDatabase,
+  getChangedDocumentsSince,
   removeRxDatabase,
   RxCollection,
   RxDatabase,
@@ -119,6 +120,15 @@ import {DataUpsertRequest} from './data-upsert-request';
 import {tally} from './data-utility-functions';
 import {InsertModel} from './insert-model';
 import {Model} from './model';
+
+/**
+ * Where a read of a collection's writes stopped: the local write time and id of
+ * the last document read.
+ */
+export interface StorageCheckpoint {
+  id: string;
+  lwt: number;
+}
 import {PullQueryExtraParams} from './pull-query-extra-params';
 import {PushQueryExtraParams} from './push-query-extra-params';
 import {
@@ -1063,6 +1073,35 @@ export class DataService implements IDataService {
           map(({documents}) => tally(documents, field)),
         );
       }),
+    );
+  }
+
+  /**
+   * Reads the documents of a collection written on this device since a checkpoint,
+   * oldest write first, deleted ones included. Pulled documents count as writes too.
+   *
+   * It walks the storage's index on the local write time, so asking for a single
+   * document is a cheap way to know whether anything changed since the checkpoint,
+   * whatever the size of the collection; with no checkpoint and no real limit it
+   * reads the whole collection once.
+   * Throws an error if the collection never becomes available.
+   * @param collectionName The collection name
+   * @param checkpoint Where the previous read stopped; null to read from the start
+   * @param limit The most documents to read
+   */
+  changedSince<T extends Model = Model>(
+    collectionName: string,
+    checkpoint: StorageCheckpoint | null,
+    limit: number,
+  ): Observable<{documents: RxDocumentData<T>[]; checkpoint: StorageCheckpoint}> {
+    return this._collection<T>(collectionName).pipe(
+      switchMap(collection =>
+        from(getChangedDocumentsSince(collection.storageInstance, limit, checkpoint ?? undefined)),
+      ),
+      map(({documents, checkpoint: next}) => ({
+        documents,
+        checkpoint: next as StorageCheckpoint,
+      })),
     );
   }
 

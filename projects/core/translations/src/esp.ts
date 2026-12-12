@@ -1035,6 +1035,7 @@ export const ESP: Translation = {
     'Calculado con los datos de este dispositivo. No incluye los registros que otros dispositivos aún no han sincronizado.',
   'Records this week': 'Registros esta semana',
   'Records this month': 'Registros este mes',
+  'Updating…': 'Actualizando…',
   'Forms with no records': 'Formularios sin registros',
   'Records per form': 'Registros por formulario',
   'No records on this device yet.': 'Aún no hay registros en este dispositivo.',

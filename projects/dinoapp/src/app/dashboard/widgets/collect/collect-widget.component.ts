@@ -1,10 +1,10 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {PermissionContextService} from '@dino/core/data';
-import {FormDataManager, FormSchema, FormSchemaManager} from '@dino/core/forms';
+import {FormSchema, FormSchemaManager} from '@dino/core/forms';
 import {combineLatest, Observable, of as obsOf} from 'rxjs';
 import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 'rxjs/operators';
 
-import {DashboardContextService} from '../../services/dashboard-context.service';
+import {FormDataSummaryService, summaryOf} from '../../services/form-data-summary.service';
 import {orderCollectForms, tileTone} from './collect-view';
 
 export interface CollectTile {
@@ -41,8 +41,7 @@ export class CollectWidgetComponent {
   constructor(
     pcs: PermissionContextService,
     fsm: FormSchemaManager,
-    fdm: FormDataManager,
-    ctx: DashboardContextService,
+    summary: FormDataSummaryService,
   ) {
     // Followed, not read once: right after a page load the permissions are not
     // there yet and the first answer is an empty list.
@@ -57,48 +56,28 @@ export class CollectWidgetComponent {
         );
       }),
     );
-    // The forms of the user's latest records, to put the ones in use first.
-    const recentIds: Observable<string[]> = ctx.activeUser.pipe(
-      switchMap(user =>
-        user == null
-          ? obsOf([])
-          : fdm.query({
-              selector: {user_data_ref_id: user.id, is_deleted: {$ne: true}},
-              sort: [{updated_at: 'desc'}],
-              limit: 50,
-            }),
-      ),
-      map(records => records.map(r => r.form_schema_ref_id)),
-      catchError(() => obsOf([])),
-    );
-
-    // Read again after a sync: on a first one the records, and so the counts, are
-    // not there yet when the page opens.
-    this.model = combineLatest([schemas, ctx.refreshes(fdm.collectionChanged)]).pipe(
-      switchMap(([all]) => recentIds.pipe(take(1), map(recent => [all, recent] as const))),
-      switchMap(([all, recent]) => {
+    // The tiles wait for the shared summary, for the order (the forms of the user's
+    // latest records first) and the record counts, so they do not jump once in place.
+    this.model = combineLatest([schemas, summaryOf(summary.state)]).pipe(
+      map(([all, s]) => {
         if (all.length === 0) {
-          return obsOf(null);
+          return null;
         }
-        const shown = orderCollectForms(all, recent);
-        // One read for all the tiles: form_schema_ref_id has no index, so a count per
-        // form would read every record once per form.
-        const counts: Observable<Map<string, number> | null> = fdm
-          .countBy('form_schema_ref_id')
-          .pipe(catchError(() => obsOf(null)));
-        return counts.pipe(
-          map(byForm => ({
-            more: all.length > shown.length,
-            tiles: shown.map(s => ({
-              id: s.id,
-              label: s.label ?? s.name,
-              icon: s.icon && !s.icon.includes('icon-') ? s.icon : 'assignment',
-              svgIcon: s.icon?.includes('icon-') ? s.icon : null,
-              tone: tileTone(s.id),
-              records: byForm == null ? null : byForm.get(s.id) ?? 0,
-            })),
-          })),
+        const shown = orderCollectForms(
+          all,
+          s.recent.map(r => r.form),
         );
+        return {
+          more: all.length > shown.length,
+          tiles: shown.map(f => ({
+            id: f.id,
+            label: f.label ?? f.name,
+            icon: f.icon && !f.icon.includes('icon-') ? f.icon : 'assignment',
+            svgIcon: f.icon?.includes('icon-') ? f.icon : null,
+            tone: tileTone(f.id),
+            records: s.byForm[f.id] ?? 0,
+          })),
+        };
       }),
       catchError(() => obsOf(null)),
       startWith(undefined),

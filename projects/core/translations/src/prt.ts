@@ -1031,6 +1031,7 @@ export const PRT: Translation = {
     'Calculado com os dados deste dispositivo. Não inclui registos ainda não sincronizados por outros dispositivos.',
   'Records this week': 'Registos esta semana',
   'Records this month': 'Registos este mês',
+  'Updating…': 'A atualizar…',
   'Forms with no records': 'Formulários sem registos',
   'Records per form': 'Registos por formulário',
   'No records on this device yet.': 'Ainda não há registos neste dispositivo.',

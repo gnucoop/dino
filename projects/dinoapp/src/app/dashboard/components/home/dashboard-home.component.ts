@@ -6,6 +6,7 @@ import {DashboardWidgetId} from 'src/environments/environment-interface';
 import {environment} from 'src/environments/environment';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
+import {FormDataSummaryService} from '../../services/form-data-summary.service';
 import {MetricChipsService} from '../../services/metric-chips.service';
 import {DashboardSlot, layoutWidgets} from './home-layout';
 
@@ -47,7 +48,7 @@ const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>([
   styleUrls: ['./dashboard-home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
-  providers: [DashboardContextService, MetricChipsService],
+  providers: [DashboardContextService, FormDataSummaryService, MetricChipsService],
   standalone: false,
 })
 export class DashboardHomeComponent {

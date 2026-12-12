@@ -679,6 +679,7 @@ export const UGA: Translation = {
     'Counted on the data this device holds. Records not synced yet by other devices are not included.',
   'Records this week': 'Records this week',
   'Records this month': 'Records this month',
+  'Updating…': 'Updating…',
   'Forms with no records': 'Forms with no records',
   'Records per form': 'Records per form',
   'No records on this device yet.': 'No records on this device yet.',

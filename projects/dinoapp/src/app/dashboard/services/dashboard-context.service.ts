@@ -57,7 +57,7 @@ export class DashboardContextService {
   /**
    * Emits once when no replication is running, or at once offline.
    */
-  private readonly _idle: Observable<unknown>;
+  readonly idle: Observable<unknown>;
 
   constructor(
     udm: UserDataManager,
@@ -65,7 +65,7 @@ export class DashboardContextService {
     private _dataService: DataService,
     network: NetworkStatusService,
   ) {
-    this._idle = combineLatest([_dataService.isSyncing, network.isOnline$]).pipe(
+    this.idle = combineLatest([_dataService.isSyncing, network.isOnline$]).pipe(
       filter(([syncing, online]) => !syncing || !online),
       take(1),
     );
@@ -107,7 +107,7 @@ export class DashboardContextService {
       obsOf(null),
       merge(madeHere, this._dataService.replicationCycleComplete).pipe(debounceTime(500)),
     ).pipe(
-      switchMap(() => this._idle),
+      switchMap(() => this.idle),
       map(() => undefined),
     );
   }

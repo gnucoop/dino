@@ -1153,6 +1153,7 @@ export const AR: Translation = {
     'محسوبة على البيانات الموجودة في هذا الجهاز. لا تُحتسب السجلات التي لم تُزامنها الأجهزة الأخرى بعد.',
   'Records this week': 'سجلات هذا الأسبوع',
   'Records this month': 'سجلات هذا الشهر',
+  'Updating…': 'جارٍ التحديث…',
   'Forms with no records': 'نماذج بلا سجلات',
   'Records per form': 'السجلات لكل نموذج',
   'No records on this device yet.': 'لا توجد سجلات على هذا الجهاز بعد.',

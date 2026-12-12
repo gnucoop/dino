@@ -1046,6 +1046,7 @@ export const ITA: Translation = {
     'Calcolato sui dati presenti su questo dispositivo. Non include i record non ancora sincronizzati da altri dispositivi.',
   'Records this week': 'Record questa settimana',
   'Records this month': 'Record questo mese',
+  'Updating…': 'Aggiornamento…',
   'Forms with no records': 'Moduli senza record',
   'Records per form': 'Record per modulo',
   'No records on this device yet.': 'Ancora nessun record su questo dispositivo.',

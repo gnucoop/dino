@@ -1044,6 +1044,7 @@ export const FRA: Translation = {
     "Calculé sur les données présentes sur cet appareil. Les fiches pas encore synchronisées par d'autres appareils ne sont pas incluses.",
   'Records this week': 'Fiches cette semaine',
   'Records this month': 'Fiches ce mois-ci',
+  'Updating…': 'Mise à jour…',
   'Forms with no records': 'Formulaires sans fiches',
   'Records per form': 'Fiches par formulaire',
   'No records on this device yet.': "Aucune fiche sur cet appareil pour l'instant.",

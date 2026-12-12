@@ -1068,6 +1068,7 @@ export const UKR: Translation = {
     'Пораховано за даними на цьому пристрої. Записи, які інші пристрої ще не синхронізували, не враховано.',
   'Records this week': 'Записи цього тижня',
   'Records this month': 'Записи цього місяця',
+  'Updating…': 'Оновлення…',
   'Forms with no records': 'Форми без записів',
   'Records per form': 'Записи за формами',
   'No records on this device yet.': 'На цьому пристрої ще немає записів.',

@@ -12,6 +12,7 @@ import {
 } from 'rxjs/operators';
 
 import {DashboardContextService} from '../../services/dashboard-context.service';
+import {FormDataSummaryService, summaryOf} from '../../services/form-data-summary.service';
 import {RecordChip} from '../../services/metric-chips';
 import {MetricChipsService, StatusChip} from '../../services/metric-chips.service';
 import {recordLabel, recordState, RecordState} from './continue-view';
@@ -58,27 +59,26 @@ export class ContinueWidgetComponent {
     private _chips: MetricChipsService,
     syncStatus: SyncStatusService,
     ctx: DashboardContextService,
+    summary: FormDataSummaryService,
   ) {
-    const records: Observable<FormData[]> = ctx.activeUser.pipe(
-      switchMap(user => {
-        if (user == null) {
-          return obsOf([] as FormData[]);
-        }
-        return ctx.refreshes(fdm.collectionChanged).pipe(
-          switchMap(() =>
-            fdm.query({
-              selector: {user_data_ref_id: user.id, is_deleted: {$ne: true}},
-              sort: [{updated_at: 'desc'}],
-              limit: CONTINUE_LIMIT,
-            }),
-          ),
-          switchMap(found =>
-            forkJoin([this._loadSchemas(found), this._chips.load(found)]).pipe(
-              map(() => found as FormData[]),
+    // The ids come from the dashboard's shared summary; only these few records are
+    // read, by primary key, again whenever the summary changes.
+    const records: Observable<FormData[]> = summaryOf(summary.state).pipe(
+      map(s => s.recent.slice(0, CONTINUE_LIMIT).map(r => r.id)),
+      switchMap(ids =>
+        ids.length === 0
+          ? obsOf([] as FormData[])
+          : fdm.query({selector: {id: {$in: ids}}}).pipe(
+              take(1),
+              map(found => {
+                const byId = new Map(found.map(r => [r.id, r as FormData]));
+                return ids.map(id => byId.get(id)).filter((r): r is FormData => r != null);
+              }),
             ),
-          ),
-        );
-      }),
+      ),
+      switchMap(found =>
+        forkJoin([this._loadSchemas(found), this._chips.load(found)]).pipe(map(() => found)),
+      ),
       catchError(() => obsOf([] as FormData[])),
     );
 

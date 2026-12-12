@@ -12,6 +12,9 @@
           {{'Counted on the data this device holds. Records not synced yet by other devices are not included.'|transloco}}
         </p>
       </div>
+      @if (m.updating) {
+        <span class="dino-home-updating" role="status">{{'Updating…'|transloco}}</span>
+      }
     </div>
 
     <div class="dino-home-kpis">
