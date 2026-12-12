@@ -14,8 +14,11 @@ import {CollectWidgetComponent} from './widgets/collect/collect-widget.component
 import {ContinueWidgetComponent} from './widgets/continue/continue-widget.component';
 import {GettingStartedWidgetComponent} from './widgets/getting-started/getting-started-widget.component';
 import {NotificationsWidgetComponent} from './widgets/notifications/notifications-widget.component';
+import {MyWeekWidgetComponent} from './widgets/my-week/my-week-widget.component';
 import {PinnedReportsWidgetComponent} from './widgets/pinned-reports/pinned-reports-widget.component';
+import {SavedViewsWidgetComponent} from './widgets/saved-views/saved-views-widget.component';
 import {StatusCardComponent} from './widgets/status-card/status-card.component';
+import {UploadsWidgetComponent} from './widgets/uploads/uploads-widget.component';
 
 import {DashboardRoutingModule} from './dashboard-routing.module';
 import {TranslocoModule} from '@jsverse/transloco';
@@ -31,9 +34,12 @@ import {environment} from 'src/environments/environment';
     DashboardMenuComponent,
     DashboardReportComponent,
     GettingStartedWidgetComponent,
+    MyWeekWidgetComponent,
     NotificationsWidgetComponent,
     PinnedReportsWidgetComponent,
+    SavedViewsWidgetComponent,
     StatusCardComponent,
+    UploadsWidgetComponent,
   ],
   imports: [
     BreakpointObserverModule,

@@ -1,10 +1,10 @@
 import {EventEmitter} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {NoopAnimationsModule} from '@angular/platform-browser/animations';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {RouterTestingModule} from '@angular/router/testing';
 import {AUTH_SERVICE_CONFIG, AuthService, AuthServiceConfig} from '@dino/core/auth';
-import {FilterItem, FiltersService, ListModule} from '@dino/core/list';
+import {FilterItem, FiltersService, linkedFilterPresets, ListModule} from '@dino/core/list';
 import {
   SearchFiltersPresetManager,
   SearchFiltersPresetManagerModule,
@@ -45,6 +45,7 @@ const fakeFiltersPreset = btoa(
 
 const fakeActivatedRoute = {
   queryParams: obsOf({'filters': fakeFiltersPreset}),
+  snapshot: {pathFromRoot: [{url: []}, {url: [{path: 'forms'}, {path: 'f1'}]}]},
 } as unknown as ActivatedRoute;
 
 describe('Search filters Bar', () => {
@@ -97,6 +98,33 @@ describe('Search filters Bar', () => {
 
     expect(spySetItem).toHaveBeenCalled();
     expect(item).toEqual(fakeFiltersPreset);
+  });
+
+  it('should remember the list a preset was saved on', () => {
+    fixturePresetManager.detectChanges();
+
+    presetManager.presetControl.setValue('test_preset');
+    presetManager.savePreset();
+
+    expect(linkedFilterPresets()).toContainEqual({
+      name: 'test_preset',
+      filters: fakeFiltersPreset,
+      path: '/forms/f1',
+    });
+  });
+
+  it('should take the list from the address the user is on', () => {
+    fixturePresetManager.detectChanges();
+    vi.spyOn(TestBed.inject(Router), 'url', 'get').mockReturnValue('/forms/f9?filters=abc');
+
+    presetManager.presetControl.setValue('test_preset');
+    presetManager.savePreset();
+
+    expect(linkedFilterPresets()).toContainEqual({
+      name: 'test_preset',
+      filters: fakeFiltersPreset,
+      path: '/forms/f9',
+    });
   });
 
   it('should NOT save a nameless preset in the localStorage', () => {

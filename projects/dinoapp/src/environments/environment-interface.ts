@@ -212,7 +212,10 @@ export type DashboardWidgetId =
   | 'continue'
   | 'notifications'
   | 'pinned-reports'
-  | 'admin';
+  | 'admin'
+  | 'uploads'
+  | 'my-week'
+  | 'saved-views';
 
 /**
  * Represents Environment Layout settings

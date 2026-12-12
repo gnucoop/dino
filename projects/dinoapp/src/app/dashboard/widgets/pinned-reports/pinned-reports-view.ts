@@ -10,21 +10,6 @@ export function orderPinned<R extends {id: string}>(pins: string[], found: R[]):
 }
 
 /**
- * The recent reports to offer for pinning: those not pinned already.
- * @param pins The pinned report_data ids
- * @param recent The latest reports, most recent first
- * @param max How many to offer
- */
-export function suggestReports<R extends {id: string}>(
-  pins: string[],
-  recent: R[],
-  max: number,
-): R[] {
-  const pinned = new Set(pins);
-  return recent.filter(r => !pinned.has(r.id)).slice(0, max);
-}
-
-/**
  * The period a report covers, eg. "1 Jan 2025 – 31 Mar 2025", or "from 1 Jan
  * 2025" when it has no end; null when it has no start, or dates not readable.
  * @param start The report's date_start, yyyy-mm-dd

@@ -1,5 +1,4 @@
 import {ChangeDetectionStrategy, Component} from '@angular/core';
-import {pinReport, unpinReport} from '@dino/core/data';
 import {ReportData, ReportDataManager, ReportSchema, ReportSchemaManager} from '@dino/core/reports';
 import {appLangToLocale} from '@dino/material/main-nav';
 import {combineLatest, Observable, of as obsOf} from 'rxjs';
@@ -8,12 +7,7 @@ import {catchError, distinctUntilChanged, map, startWith, switchMap, take} from 
 import {DashboardContextService} from '../../services/dashboard-context.service';
 import {RecordChip} from '../../services/metric-chips';
 import {MetricChipsService, StatusChip} from '../../services/metric-chips.service';
-import {formatPeriod, orderPinned, suggestReports} from './pinned-reports-view';
-
-/**
- * How many recent reports the empty block suggests pinning.
- */
-export const SUGGESTED_REPORTS = 3;
+import {formatPeriod, orderPinned} from './pinned-reports-view';
 
 export interface ReportCard {
   id: string;
@@ -28,16 +22,11 @@ export interface ReportCard {
   status: StatusChip | null;
 }
 
-interface PinnedModel {
-  /** The pinned reports, in pin order; pins whose report is gone are left out. */
-  pinned: ReportCard[];
-  /** Recent reports not pinned yet, offered for pinning. */
-  suggested: ReportCard[];
-}
-
 /**
- * The reports the user pinned, replacing the single favourite of the 'report'
- * dashboard. Each card opens its report; nothing is computed on the dashboard.
+ * The user's favourite reports, marked with the star of the reports list, which
+ * allows several on the home dashboard where the 'report' one showed a single
+ * one. The block only shows them: favourites are added and removed from the list.
+ * Each card opens its report; nothing is computed on the dashboard.
  */
 @Component({
   selector: 'dinoapp-pinned-reports-widget',
@@ -47,9 +36,9 @@ interface PinnedModel {
 })
 export class PinnedReportsWidgetComponent {
   /**
-   * The cards; undefined while loading.
+   * The cards, in the order they were marked; undefined while loading.
    */
-  readonly model: Observable<PinnedModel | undefined>;
+  readonly cards: Observable<ReportCard[] | undefined>;
 
   constructor(
     private _ctx: DashboardContextService,
@@ -69,37 +58,21 @@ export class PinnedReportsWidgetComponent {
       map(p => p.pinnedReports),
       distinctUntilChanged((a, b) => a.join() === b.join()),
     );
-    const reports: Observable<{pinned: ReportData[]; suggested: ReportData[]}> = combineLatest([
-      pins,
-      refreshes,
-    ]).pipe(
-      switchMap(([ids]) => {
-        const pinned: Observable<ReportData[]> =
-          ids.length > 0
-            ? rdm
-                .query({selector: {id: {$in: ids}, is_deleted: {$ne: true}}})
-                .pipe(map(found => orderPinned(ids, found)))
-            : obsOf([]);
-        // Asks for as many more as there are pins, so that the pinned ones,
-        // left out of the suggestions, never leave the list short.
-        const recent: Observable<ReportData[]> = rdm
-          .query({
-            selector: {is_deleted: {$ne: true}},
-            sort: [{updated_at: 'desc'}],
-            limit: SUGGESTED_REPORTS + ids.length,
-          })
-          .pipe(map(found => suggestReports(ids, found, SUGGESTED_REPORTS)));
-        return combineLatest([pinned, recent]).pipe(
-          switchMap(([p, suggested]) =>
-            this._chips.load([...p, ...suggested]).pipe(map(() => ({pinned: p, suggested}))),
-          ),
-        );
-      }),
-      catchError(() => obsOf({pinned: [], suggested: []})),
+    // Favourites whose report is gone (deleted, or out of the user's scope) are left out.
+    const reports: Observable<ReportData[]> = combineLatest([pins, refreshes]).pipe(
+      switchMap(([ids]) =>
+        ids.length === 0
+          ? obsOf([] as ReportData[])
+          : rdm.query({selector: {id: {$in: ids}, is_deleted: {$ne: true}}}).pipe(
+              map(found => orderPinned(ids, found)),
+              switchMap(found => this._chips.load(found).pipe(map(() => found))),
+            ),
+      ),
+      catchError(() => obsOf([] as ReportData[])),
     );
 
-    this.model = combineLatest([reports, schemas, this._ctx.lang]).pipe(
-      map(([{pinned, suggested}, schemaById, lang]) => {
+    this.cards = combineLatest([reports, schemas, this._ctx.lang]).pipe(
+      map(([found, schemaById, lang]) => {
         const card = (r: ReportData): ReportCard => {
           const schema = schemaById.get(r.report_schema_ref_id);
           const schemaLabel = schema?.label ?? schema?.name ?? '';
@@ -113,21 +86,9 @@ export class PinnedReportsWidgetComponent {
             status: this._chips.status(r),
           };
         };
-        return {pinned: pinned.map(card), suggested: suggested.map(card)};
+        return found.map(card);
       }),
       startWith(undefined),
     );
-  }
-
-  pin(id: string): void {
-    this._withUser(userId => pinReport(this._ctx.instanceName, userId, id));
-  }
-
-  unpin(id: string): void {
-    this._withUser(userId => unpinReport(this._ctx.instanceName, userId, id));
-  }
-
-  private _withUser(fn: (userId: string | undefined) => void): void {
-    this._ctx.activeUser.pipe(take(1)).subscribe(user => fn(user?.id));
   }
 }

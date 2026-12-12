@@ -20,6 +20,7 @@
  *
  */
 
+export * from './filter-presets';
 export * from './filters.service';
 export * from './list';
 export * from './list.module';

@@ -15,6 +15,16 @@ export const SUMMARY_RECENT = 50;
 export const MIN_SCAN_INTERVAL_MS = 60000;
 
 /**
+ * How many days "My week" shows, today included.
+ */
+export const WEEK_DAYS = 7;
+
+/**
+ * How many of the records waiting for their files the summary keeps.
+ */
+export const SUMMARY_PENDING_UPLOADS = 50;
+
+/**
  * Every figure the home dashboard shows about the records on this device, worked
  * out in a single read of the collection.
  */
@@ -33,6 +43,12 @@ export interface FormDataSummary {
   ownDrafts: number;
   /** The active user's latest records, newest first. */
   recent: {id: string; form: string}[];
+  /** The active user's records created on each of the last `WEEK_DAYS` days, oldest first. */
+  ownByDay: {day: string; records: number}[];
+  /** How many of the active user's records still hold files not uploaded yet. */
+  pendingUploadCount: number;
+  /** The latest of them, newest first. */
+  pendingUploads: {id: string; form: string}[];
 }
 
 /**
@@ -59,6 +75,26 @@ export function isDraft(record: Pick<SummarizedRecord, 'data'>): boolean {
 }
 
 /**
+ * True when a record still holds files that have not reached the storage: the
+ * form sets the flag when it saves them in the record, offline for instance,
+ * and the upload clears it.
+ * @param record The record
+ */
+export function hasPendingUploads(record: Pick<SummarizedRecord, 'data'>): boolean {
+  return record.data?.['dino_filestoupload'] === true;
+}
+
+/**
+ * The last `WEEK_DAYS` days, today included, oldest first.
+ * @param now Today
+ */
+export function lastDays(now: Date): string[] {
+  return Array.from({length: WEEK_DAYS}, (_, i) =>
+    isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - (WEEK_DAYS - 1 - i))),
+  );
+}
+
+/**
  * Works out the summary from the records of the device.
  * @param records Every record, deleted ones included: they are left out here
  * @param userDataId The active user's user_data id, or null when unknown
@@ -72,6 +108,8 @@ export function summarize(
   checkpoint: StorageCheckpoint,
 ): FormDataSummary {
   const {week, month} = periodStarts(now);
+  const days = lastDays(now);
+  const perDay = new Map(days.map(d => [d, 0]));
   const byForm: Record<string, number> = {};
   const own: SummarizedRecord[] = [];
   let thisWeek = 0;
@@ -97,13 +135,19 @@ export function summarize(
       if (isDraft(record)) {
         ownDrafts++;
       }
+      const createdDay = created.slice(0, 10);
+      if (perDay.has(createdDay)) {
+        perDay.set(createdDay, perDay.get(createdDay)! + 1);
+      }
     }
   }
   const changed = (r: SummarizedRecord) => r.updated_at ?? r.created_at ?? '';
-  const recent = own
-    .sort((a, b) => (changed(a) < changed(b) ? 1 : changed(a) > changed(b) ? -1 : 0))
-    .slice(0, SUMMARY_RECENT)
-    .map(r => ({id: r.id, form: r.form_schema_ref_id}));
+  const newestFirst = own.sort((a, b) =>
+    changed(a) < changed(b) ? 1 : changed(a) > changed(b) ? -1 : 0,
+  );
+  const ref = (r: SummarizedRecord) => ({id: r.id, form: r.form_schema_ref_id});
+  const recent = newestFirst.slice(0, SUMMARY_RECENT).map(ref);
+  const pending = newestFirst.filter(hasPendingUploads);
   return {
     day: isoDay(now),
     checkpoint,
@@ -113,6 +157,9 @@ export function summarize(
     ownCount: own.length,
     ownDrafts,
     recent,
+    ownByDay: days.map(day => ({day, records: perDay.get(day)!})),
+    pendingUploadCount: pending.length,
+    pendingUploads: pending.slice(0, SUMMARY_PENDING_UPLOADS).map(ref),
   };
 }
 
@@ -172,7 +219,10 @@ function isSummary(value: unknown): value is FormDataSummary {
     typeof s.thisMonth === 'number' &&
     typeof s.ownCount === 'number' &&
     typeof s.ownDrafts === 'number' &&
-    Array.isArray(s.recent)
+    Array.isArray(s.recent) &&
+    Array.isArray(s.ownByDay) &&
+    typeof s.pendingUploadCount === 'number' &&
+    Array.isArray(s.pendingUploads)
   );
 }
 

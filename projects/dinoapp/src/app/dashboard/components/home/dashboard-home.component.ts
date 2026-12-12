@@ -15,12 +15,16 @@ import {DashboardSlot, layoutWidgets} from './home-layout';
  */
 export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetId[] = [
   'status',
+  // A row of three thirds.
+  'my-week',
+  'pinned-reports',
+  'saved-views',
+  'uploads',
   'admin',
   'getting-started',
   'collect',
   'continue',
   'notifications',
-  'pinned-reports',
 ];
 
 /**
@@ -36,6 +40,9 @@ const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>([
   'notifications',
   'pinned-reports',
   'admin',
+  'uploads',
+  'my-week',
+  'saved-views',
 ]);
 
 /**

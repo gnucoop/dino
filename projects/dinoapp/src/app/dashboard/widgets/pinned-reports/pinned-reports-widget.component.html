@@ -1,69 +1,32 @@
-@let m = model|async;
+@let list = cards|async;
 <section class="dino-home-card dino-home-pinned" aria-labelledby="dino-home-pinned-title">
   <div class="dino-home-section-head">
-    <h2 id="dino-home-pinned-title" class="dino-home-card-title">{{'Pinned reports'|transloco}}</h2>
+    <h2 id="dino-home-pinned-title" class="dino-home-card-title">
+      {{'Favorite reports'|transloco}}
+    </h2>
     <a class="dino-home-link" routerLink="/reports">{{'All reports'|transloco}}</a>
   </div>
-  @if (m == null) {
+  @if (list == null) {
     <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
-  } @else {
-    @if (m.pinned.length > 0) {
-      <ul class="dino-home-report-cards">
-        @for (card of m.pinned; track card.id) {
-          <li class="dino-home-report-card">
-            <a
-              class="dino-home-report-open"
-              [routerLink]="['/reports', card.schemaId, 'view', card.id]"
-            >
-              <mat-icon aria-hidden="true">stacked_bar_chart</mat-icon>
-              <span class="dino-home-report-title">{{card.title|transloco}}</span>
-              <ng-container
-                [ngTemplateOutlet]="details"
-                [ngTemplateOutletContext]="{$implicit: card}"
-              ></ng-container>
-            </a>
-            <button
-              mat-icon-button
-              type="button"
-              class="dino-home-report-unpin"
-              [attr.aria-label]="'Unpin'|transloco"
-              (click)="unpin(card.id)"
-            >
-              <mat-icon>push_pin</mat-icon>
-            </button>
-          </li>
-        }
-      </ul>
-    } @else {
-      <p class="dino-home-empty-text">
-        {{'Pin the reports you check often and they will appear here.'|transloco}}
-      </p>
-    }
-    @if (m.suggested.length > 0) {
-      @if (m.pinned.length > 0) {
-        <h3 class="dino-home-subtitle">{{'Recent reports'|transloco}}</h3>
+  } @else if (list.length > 0) {
+    <ul class="dino-home-report-cards">
+      @for (card of list; track card.id) {
+        <li class="dino-home-report-card">
+          <a class="dino-home-report-open" [routerLink]="['/reports', card.schemaId, 'view', card.id]">
+            <mat-icon aria-hidden="true">stacked_bar_chart</mat-icon>
+            <span class="dino-home-report-title">{{card.title|transloco}}</span>
+            <ng-container
+              [ngTemplateOutlet]="details"
+              [ngTemplateOutletContext]="{$implicit: card}"
+            ></ng-container>
+          </a>
+        </li>
       }
-      <ul class="dino-home-rows">
-        @for (card of m.suggested; track card.id) {
-          <li class="dino-home-row">
-            <a
-              class="dino-home-row-main dino-home-plain-link"
-              [routerLink]="['/reports', card.schemaId, 'view', card.id]"
-            >
-              <span class="dino-home-row-title">{{card.title|transloco}}</span>
-              <ng-container
-                [ngTemplateOutlet]="details"
-                [ngTemplateOutletContext]="{$implicit: card}"
-              ></ng-container>
-            </a>
-            <button mat-stroked-button type="button" (click)="pin(card.id)">
-              <mat-icon>push_pin</mat-icon>
-              {{'Pin'|transloco}}
-            </button>
-          </li>
-        }
-      </ul>
-    }
+    </ul>
+  } @else {
+    <p class="dino-home-empty-text">
+      {{'Mark reports as favorites in the list of reports and they will appear here.'|transloco}}
+    </p>
   }
 </section>
 

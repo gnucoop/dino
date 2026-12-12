@@ -1,0 +1,27 @@
+@let list = views|async;
+<section class="dino-home-card dino-home-views" aria-labelledby="dino-home-views-title">
+  <h2 id="dino-home-views-title" class="dino-home-card-title">{{'Saved views'|transloco}}</h2>
+  @if (list == null) {
+    <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
+  } @else if (list.length === 0) {
+    <p class="dino-home-empty-text">
+      {{'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.'|transloco}}
+    </p>
+  } @else {
+    <ul class="dino-home-rows">
+      @for (view of list; track view.name) {
+        <li>
+          <a class="dino-home-row" [routerLink]="view.path" [queryParams]="{filters: view.filters}">
+            <span class="dino-home-row-main">
+              <span class="dino-home-row-title">{{view.name|transloco}}</span>
+              @if (view.formLabel) {
+                <span class="dino-home-row-detail">{{view.formLabel|transloco}}</span>
+              }
+            </span>
+            <mat-icon aria-hidden="true">filter_alt</mat-icon>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

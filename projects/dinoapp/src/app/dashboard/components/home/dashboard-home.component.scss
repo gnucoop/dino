@@ -64,6 +64,15 @@ dinoapp-dashboard-home {
   > .dino-home-span-2 {
     grid-column: span 2;
   }
+  // The row of three: the cards take the height of the tallest.
+  > .dino-home-third {
+    align-self: stretch;
+    min-width: 0;
+
+    > .dino-home-card {
+      height: 100%;
+    }
+  }
 
   // A block with nothing to say (the checklist once closed, the forms for a
   // user who can create none) must not leave an empty grid row behind.
@@ -641,7 +650,7 @@ dinoapp-collect-widget {
     flex-direction: column;
     gap: 4px;
     min-height: 100%;
-    padding: 16px 48px 16px 16px;
+    padding: 16px;
     color: inherit;
     text-decoration: none;
     border-radius: inherit;
@@ -662,16 +671,6 @@ dinoapp-collect-widget {
     color: var(--dino-home-muted-fg);
     font-size: 0.8125rem;
   }
-  .dino-home-report-unpin {
-    position: absolute;
-    top: 4px;
-    inset-inline-end: 4px;
-    color: var(--dino-home-accent-fg);
-  }
-}
-
-[dir='rtl'] .dino-home-report-card .dino-home-report-open {
-  padding: 16px 16px 16px 48px;
 }
 
 // ---- Get started ----
@@ -868,6 +867,58 @@ dinoapp-collect-widget {
     font-variant-numeric: tabular-nums;
     color: var(--dino-home-muted-fg);
   }
+}
+
+.dino-home-week-bars {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dino-home-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--dino-home-muted-fg);
+
+  .dino-home-week-value {
+    font-variant-numeric: tabular-nums;
+  }
+  .dino-home-week-track {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 28px;
+    height: 72px;
+    border-radius: 6px;
+    background: var(--dino-home-subtle-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      width: 100%;
+      border-radius: inherit;
+      background: var(--dino-home-accent-fg);
+      opacity: 0.55;
+    }
+  }
+  &.dino-home-week-today {
+    color: var(--dino-home-fg);
+    font-weight: 600;
+
+    .dino-home-week-track span {
+      opacity: 1;
+    }
+  }
+}
+
+.dino-home-uploads {
+  border-inline-start: 4px solid var(--dino-home-pending-fg);
 }
 
 .dino-home-admin-links {

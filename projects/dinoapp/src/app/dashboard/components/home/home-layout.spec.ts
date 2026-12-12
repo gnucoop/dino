@@ -1,17 +1,19 @@
 import {layoutWidgets} from './home-layout';
 
 describe('layoutWidgets', () => {
-  it('stacks notifications and pinned reports in one side column', () => {
-    expect(
-      layoutWidgets(['status', 'collect', 'continue', 'notifications', 'pinned-reports']),
-    ).toEqual(['status', 'collect', 'continue', {side: ['notifications', 'pinned-reports']}]);
+  it('puts notifications in a side column beside the blocks around it', () => {
+    expect(layoutWidgets(['status', 'collect', 'continue', 'notifications'])).toEqual([
+      'status',
+      'collect',
+      'continue',
+      {side: ['notifications']},
+    ]);
   });
 
-  it('keeps the configured order inside the side column', () => {
-    expect(layoutWidgets(['pinned-reports', 'continue', 'notifications'])).toEqual([
-      {side: ['pinned-reports', 'notifications']},
-      'continue',
-    ]);
+  it('keeps my week, pinned reports and saved views as blocks of their own', () => {
+    expect(
+      layoutWidgets(['status', 'my-week', 'pinned-reports', 'saved-views', 'notifications']),
+    ).toEqual(['status', 'my-week', 'pinned-reports', 'saved-views', {side: ['notifications']}]);
   });
 
   it('leaves out the side column when no side block is shown', () => {

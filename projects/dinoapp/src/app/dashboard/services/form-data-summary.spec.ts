@@ -103,6 +103,48 @@ describe('form data summary', () => {
     expect(summarize(many, 'me', now, checkpoint).recent.length).toBe(SUMMARY_RECENT);
   });
 
+  it("counts the user's records of each of the last seven days, oldest first", () => {
+    const s = summarize(
+      [
+        record({created_at: '2025-12-10'}),
+        record({created_at: '2025-12-10T09:00:00Z'}),
+        record({created_at: '2025-12-04'}),
+        record({created_at: '2025-12-03'}),
+        record({created_at: '2025-12-10', user_data_ref_id: 'other'}),
+      ],
+      'me',
+      now,
+      checkpoint,
+    );
+    expect(s.ownByDay.map(d => d.day)).toEqual([
+      '2025-12-04',
+      '2025-12-05',
+      '2025-12-06',
+      '2025-12-07',
+      '2025-12-08',
+      '2025-12-09',
+      '2025-12-10',
+    ]);
+    expect(s.ownByDay.map(d => d.records)).toEqual([1, 0, 0, 0, 0, 0, 2]);
+  });
+
+  it("lists the user's records still waiting for their files, newest first", () => {
+    const s = summarize(
+      [
+        record({id: 'old', updated_at: '2025-12-01T00:00:00Z', data: {dino_filestoupload: true}}),
+        record({id: 'new', updated_at: '2025-12-09T00:00:00Z', data: {dino_filestoupload: true}}),
+        record({id: 'done', data: {}}),
+        record({id: 'x', user_data_ref_id: 'other', data: {dino_filestoupload: true}}),
+        record({id: 'gone', is_deleted: true, data: {dino_filestoupload: true}}),
+      ],
+      'me',
+      now,
+      checkpoint,
+    );
+    expect(s.pendingUploadCount).toBe(2);
+    expect(s.pendingUploads.map(r => r.id)).toEqual(['new', 'old']);
+  });
+
   it('has no own figures for an unknown user', () => {
     const s = summarize([record({})], null, now, checkpoint);
     expect(s.ownCount).toBe(0);
@@ -145,6 +187,12 @@ describe('form data summary', () => {
     it('keeps each user apart', () => {
       writeSummaryCache(instance, 'me', summary);
       expect(readSummaryCache(instance, 'other')).toBeNull();
+    });
+
+    it('ignores a summary saved by an older version, without the newer figures', () => {
+      const {ownByDay, pendingUploads, pendingUploadCount, ...older} = summary;
+      localStorage.setItem(summaryCacheKey(instance, 'me'), JSON.stringify(older));
+      expect(readSummaryCache(instance, 'me')).toBeNull();
     });
 
     it('ignores corrupted or foreign content', () => {

@@ -1,0 +1,26 @@
+@let m = model|async;
+<section class="dino-home-card dino-home-week" aria-labelledby="dino-home-week-title">
+  <div class="dino-home-section-head">
+    <h2 id="dino-home-week-title" class="dino-home-card-title">{{'My week'|transloco}}</h2>
+    @if (m) {
+      <span class="dino-home-section-hint">
+        {{'{{count}} records in the last 7 days'|transloco: {count: m.total} }}
+      </span>
+    }
+  </div>
+  @if (m == null) {
+    <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
+  } @else {
+    <ol class="dino-home-week-bars">
+      @for (bar of m.bars; track bar.day) {
+        <li class="dino-home-week-day" [class.dino-home-week-today]="bar.isToday">
+          <span class="dino-home-week-value">{{bar.records}}</span>
+          <span class="dino-home-week-track" aria-hidden="true">
+            <span [style.height.%]="bar.share"></span>
+          </span>
+          <span class="dino-home-week-label">{{bar.label}}</span>
+        </li>
+      }
+    </ol>
+  }
+</section>

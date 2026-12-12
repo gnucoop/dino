@@ -3,7 +3,7 @@ import {DashboardWidgetId} from 'src/environments/environment-interface';
 /**
  * The blocks drawn stacked in the narrow column beside "Continue".
  */
-const SIDE_WIDGETS = new Set<DashboardWidgetId>(['notifications', 'pinned-reports']);
+const SIDE_WIDGETS = new Set<DashboardWidgetId>(['notifications']);
 
 /**
  * One place in the grid: a block, or the side column with its blocks.

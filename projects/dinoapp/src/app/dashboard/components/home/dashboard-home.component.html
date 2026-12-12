@@ -17,12 +17,20 @@
     @for (slot of layout; track $index) {
       @if (slot === 'status') {
         <dinoapp-status-card class="dino-home-span-full"></dinoapp-status-card>
+      } @else if (slot === 'uploads') {
+        <dinoapp-uploads-widget class="dino-home-span-full"></dinoapp-uploads-widget>
       } @else if (slot === 'getting-started') {
         <dinoapp-getting-started-widget class="dino-home-span-full"></dinoapp-getting-started-widget>
       } @else if (slot === 'collect') {
         <dinoapp-collect-widget class="dino-home-span-full"></dinoapp-collect-widget>
       } @else if (slot === 'continue') {
         <dinoapp-continue-widget class="dino-home-span-2"></dinoapp-continue-widget>
+      } @else if (slot === 'my-week') {
+        <dinoapp-my-week-widget class="dino-home-third"></dinoapp-my-week-widget>
+      } @else if (slot === 'pinned-reports') {
+        <dinoapp-pinned-reports-widget class="dino-home-third"></dinoapp-pinned-reports-widget>
+      } @else if (slot === 'saved-views') {
+        <dinoapp-saved-views-widget class="dino-home-third"></dinoapp-saved-views-widget>
       } @else if (slot === 'admin') {
         <dinoapp-admin-widget class="dino-home-span-full"></dinoapp-admin-widget>
       } @else if (typeof slot === 'object') {
@@ -31,9 +39,6 @@
             @switch (widget) {
               @case ('notifications') {
                 <dinoapp-notifications-widget></dinoapp-notifications-widget>
-              }
-              @case ('pinned-reports') {
-                <dinoapp-pinned-reports-widget></dinoapp-pinned-reports-widget>
               }
             }
           }
