@@ -131,6 +131,20 @@ sequenceDiagram
 asked from is kept; `dev` reset it to the epoch, so a synced app re-downloaded whole collections on
 every cycle.
 
+**The pull reaches back five minutes before the checkpoint** (`PULL_CHECKPOINT_OVERLAP_MS`). The
+trigger `set_current_timestamp_updated_at` stamps `updated_at` with `NOW()`, the time the transaction
+*started*, while the row becomes visible only when it *commits*. A slow write — a large push, a mutation
+waiting on a lock, a heavy trigger — is therefore stamped earlier than a fast write by someone else
+that commits before it. A client that pulls in between gets the fast one, moves its checkpoint past the
+slow one's stamp, and `updated_at >= checkpoint` never returns the slow write: not on the next cycle,
+not after a reload, since the checkpoint is stored. The overlap asks again for what changed shortly
+before the checkpoint, and only the query reaches back: the stored checkpoint does not move, and the
+response modifier never lets it go backwards. The documents pulled twice are the server version the
+client already holds; rxdb finds them equal to the local state and writes nothing — no revision, no
+`received$`, no push — and one with an unpushed local change is left aside as on any pull. The second
+pull of the checkpoint document itself is not new: the checkpoint is truncated to the second, so every
+pull already brought it again.
+
 **Push** sends what rxdb considers unpushed. A rejected push is retried three times, then the
 collection is given up on — §4.
 
@@ -404,6 +418,7 @@ one shared refresh and no logout risk.
 | Interceptor on 401 | replayed the request into the void, returned null to the caller | refreshes, replays, returns the real response |
 | Token renewal cost | full replication restart, whole-collection re-pull, mass push | `setHeaders()` on the running replication |
 | Empty pull response | checkpoint reset to the epoch, endless re-pull | the requested checkpoint is kept |
+| A write committed after a newer one was pulled | lost for that client for good, reload included: the checkpoint is past its `updated_at` | pulled again: the query reaches five minutes before the checkpoint |
 | Token expiry check | valid to its last instant, and a token it could not decode threw: a garbage value left in storage kept the app from starting | ten seconds of margin, so a renewal does not race a request already on its way, and a token it cannot decode simply counts as expired |
 | Sync spinner | turned while nothing could replicate, stayed on with no active sync | off when there is nothing to wait for |
 | Sync badge | fed only by push retries and failed registrations | also by a token that cannot be renewed, and it no longer blinks off |
@@ -504,6 +519,22 @@ meantime, which `grant_new_metric_to_creator` does not touch. That group then st
 its permissions, until an admin changes it again or the user logs in without local data. The server
 still does not send the data it granted.
 
+**A write whose transaction outlasts the overlap is still missed.** The pull reaches back five
+minutes before the checkpoint (§2.3): a transaction that commits more than five minutes after it
+started, while another write to the same table commits and is pulled in between, leaves its rows
+behind on that client, as every slow write did before. A Hasura mutation lasts seconds at most; this takes
+a migration or a script holding a transaction open, and those should touch `updated_at` again just
+before committing, or be followed by an `UPDATE … SET updated_at = now()` on the rows they changed. A
+server clock stepped back by more than the overlap has the same effect.
+
+**A full page drops the overlap.** rxdb asks again as long as a response holds at least
+`batchSizePull` documents, and the query has no limit (§10.1): if the documents changed within the
+five minutes before the checkpoint fill a page by themselves, every request would return the same
+page. A full page is therefore handed over without the documents older than the checkpoint — a slow
+write among them is missed, as it was before the overlap existed. It takes twenty thousand documents
+one client can see, changed within five minutes: an import or a bulk update. While a backfill is
+pending nothing is dropped, since its documents are older than the checkpoint on purpose.
+
 **The token lives in two places.** A running replication carries the token it was created with, while
 the auth checks read `localStorage`. They cannot diverge in normal use, but a second tab can do it: a
 logout there clears the storage while this tab keeps replicating with the token it holds in memory, and
@@ -556,6 +587,12 @@ REFRESH IN …`, `AUTH TOKEN REFRESH FAILED`, `COULD NOT REFRESH THE AUTH TOKEN 
     Offline, or with a sync running, the icon still opens the dialog: *delete* is off with a line saying
     why, *keep the data* works.
 
+12. **A slow write.** On a test database, with the app open on a list of form data: in one `psql`
+    session `BEGIN; UPDATE form_data SET _deleted = true WHERE id = '<A>'; SELECT pg_sleep(20);
+    COMMIT;`, and during the sleep, in another, `UPDATE form_data SET _deleted = true WHERE id =
+    '<B>';`. B disappears from the list at once, A within seconds of the commit (with `live: false`,
+    after a tap on the icon). A still in the list after a reload is the bug the overlap fixes.
+
 Steps 10 and 11 destroy the local database on purpose — they are the proof that the destructive path
 still works when it should. Leave them last.
 
@@ -604,6 +641,9 @@ away with small pages.
    `_or: [{updated_at: {_gt: cp}}, {_and: [{updated_at: {_eq: cp}}, {id: {_gt: cp.id}}]}]` with
    `order_by: [{updated_at: asc}, {id: asc}]`, combined inside the `_and` of the permission checks.
    Combined wrongly it **loses documents** instead of duplicating them: it needs its own tests.
+   The keyset does not replace the overlap of §2.3, which exists because a row can appear *behind*
+   the checkpoint after the fact. With a limit, the overlap has to be pulled before resuming from the
+   key — or the page loops on it — and a full page must not end inside it.
 2. **The checkpoint loses its fractions.** `new Date(doc.updated_at).toUTCString()` truncates to the
    second. With `_gte` that only re-downloads a few documents; with the keyset an `_eq` on a truncated
    value never matches, and more documents than the limit within one second loop again. The server's

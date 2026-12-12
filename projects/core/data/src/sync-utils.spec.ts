@@ -6,6 +6,8 @@ import {PullGrantsDiff} from './pull-grants';
 import {
   generateBackfillWhere,
   generateSyncPullChecks,
+  PULL_CHECKPOINT_OVERLAP_MS,
+  PullCheckpoint,
   pullQueryBuilder,
   pullResponseModifier,
   pushQueryBuilder,
@@ -88,7 +90,9 @@ describe('pullQueryBuilder', () => {
     const collection = collections[0];
     const newDate = new Date();
     const timestampDoc = newDate.toUTCString();
-    const timestamp = newDate.toUTCString();
+    const timestamp = new Date(
+      new Date(timestampDoc).getTime() - PULL_CHECKPOINT_OVERLAP_MS,
+    ).toUTCString();
     let pullQuery =
       `{ model1( ` +
       `where: {updated_at:{_gte:"${timestamp}"}}, ` +
@@ -117,6 +121,76 @@ describe('pullQueryBuilder', () => {
     query = queryBuilder(doc);
     queryStr = (await getQueryString(query)).replace(/[\s]+/g, ' ');
     expect(queryStr).toEqual(pullQuery);
+  });
+});
+
+describe('pullQueryBuilder checkpoint overlap', () => {
+  const collection = collections[0];
+
+  it('reaches back the overlap before the checkpoint', async () => {
+    const queryBuilder = pullQueryBuilder(collection, syncOptions, {
+      fields: ['id'],
+    }) as pullQueryMock;
+    const checkpoint = {id: 'b', updated_at: '2026-12-10T10:00:03.250000+00:00'};
+
+    const queryStr = await getQueryString(queryBuilder(checkpoint as any));
+
+    expect(queryStr).toContain(`updated_at:{_gte:"Thu, 10 Dec 2026 09:55:03 GMT"}`);
+  });
+
+  it('never asks for a time before the epoch', async () => {
+    const queryBuilder = pullQueryBuilder(collection, syncOptions, {
+      fields: ['id'],
+    }) as pullQueryMock;
+    const checkpoint = {id: 'a', updated_at: new Date(1000).toISOString()};
+
+    const queryStr = await getQueryString(queryBuilder(checkpoint as any));
+
+    expect(queryStr).toContain(`updated_at:{_gte:"${new Date(0).toUTCString()}"}`);
+  });
+
+  /**
+   * A server that stamps `updated_at` when the transaction starts and makes the row visible
+   * only when it commits, answering the queries the builder writes.
+   */
+  function slowWriteServer(rows: {id: string; stampedAt: string; committedAt: string}[]) {
+    return (query: string, now: string): any[] => {
+      const since = /updated_at:\{_gte:"([^"]+)"\}/.exec(query)![1];
+      return rows
+        .filter(r => r.committedAt <= now)
+        .filter(r => new Date(r.stampedAt).getTime() >= new Date(since).getTime())
+        .map(r => ({id: r.id, updated_at: r.stampedAt}))
+        .sort((a, b) => a.updated_at.localeCompare(b.updated_at));
+    };
+  }
+
+  it('pulls a slow write that committed after a newer one was pulled', async () => {
+    // A is stamped at 10:00:00 but its transaction commits at 10:00:08; B, written
+    // meanwhile by someone else, is stamped and committed at 10:00:03. The client pulls
+    // at 10:00:04, sees only B, and moves its checkpoint past A's stamp.
+    const server = slowWriteServer([
+      {id: 'A', stampedAt: '2026-12-10T10:00:00.000Z', committedAt: '2026-12-10T10:00:08.000Z'},
+      {id: 'B', stampedAt: '2026-12-10T10:00:03.000Z', committedAt: '2026-12-10T10:00:03.000Z'},
+    ]);
+    const queryBuilder = pullQueryBuilder(collection, syncOptions, {
+      fields: ['id'],
+    }) as pullQueryMock;
+    const received: string[] = [];
+    let checkpoint: PullCheckpoint | null = null;
+    for (const now of ['2026-12-10T10:00:04.000Z', '2026-12-10T10:00:09.000Z']) {
+      const query = await getQueryString(queryBuilder(checkpoint as any));
+      const res: {documents: any[]; checkpoint: PullCheckpoint} = pullResponseModifier(
+        server(query, now),
+        checkpoint,
+        syncOptions.batchSizePull,
+      );
+      received.push(...res.documents.map(d => d.id));
+      checkpoint = res.checkpoint;
+    }
+
+    expect(received).toContain('A');
+    // A is older than the checkpoint it arrived behind: the checkpoint stays on B.
+    expect(checkpoint).toEqual({id: 'B', updated_at: '2026-12-10T10:00:03.000Z'});
   });
 });
 
@@ -324,6 +398,36 @@ describe('pullResponseModifier', () => {
       id: 'b',
       updated_at: '2026-08-01T10:00:00+00:00',
     });
+  });
+
+  it('should drop the documents older than the checkpoint from a full page', () => {
+    // rxdb asks again while a page is full, and the query has no limit: an overlap
+    // filling the page by itself would be asked for forever.
+    const requested = {id: 'c', updated_at: '2026-07-10T10:00:00+00:00'};
+    const overlap = [doc('a', '2026-07-10T09:58:00+00:00'), doc('b', '2026-07-10T09:59:00+00:00')];
+    const fresh = [doc('c', '2026-07-10T10:00:00+00:00'), doc('d', '2026-07-10T10:01:00+00:00')];
+
+    const res = pullResponseModifier([...overlap, ...fresh], requested, 4);
+
+    expect(res.documents).toEqual(fresh);
+    expect(res.checkpoint).toEqual({id: 'd', updated_at: '2026-07-10T10:01:00+00:00'});
+  });
+
+  it('should keep the overlap when the page is not full', () => {
+    const requested = {id: 'c', updated_at: '2026-07-10T10:00:00+00:00'};
+    const docs = [doc('a', '2026-07-10T09:58:00+00:00'), doc('c', '2026-07-10T10:00:00+00:00')];
+
+    expect(pullResponseModifier(docs, requested, 4).documents).toEqual(docs);
+  });
+
+  it('should keep the requested checkpoint when a full page holds only the overlap', () => {
+    const requested = {id: 'c', updated_at: '2026-07-10T10:00:00+00:00'};
+    const overlap = [doc('a', '2026-07-10T09:58:00+00:00'), doc('b', '2026-07-10T09:59:00+00:00')];
+
+    const res = pullResponseModifier(overlap, requested, 2);
+
+    expect(res.documents).toEqual([]);
+    expect(res.checkpoint).toEqual(requested);
   });
 
   it('should not rewind across repeated empty pulls', () => {

@@ -2336,6 +2336,8 @@ export class DataService implements IDataService {
 
     const actSyncs = this._activeSyncs.getValue();
     this._stopCollectionSync(collection.name);
+    const pullBatchSize =
+      this.config.syncOptions.batchSizePull ?? DEFAULT_SYNC_OPTIONS.batchSizePull;
     const state = replicateGraphQL({
       ...this._dataConfig.value.syncOptions,
       collection,
@@ -2355,10 +2357,16 @@ export class DataService implements IDataService {
           requestCheckpoint: any,
         ) {
           // The requested checkpoint is forwarded so that an empty response keeps
-          // it, instead of rewinding the replication to the epoch.
-          return pullResponseModifier(plainResponse, requestCheckpoint);
+          // it, instead of rewinding the replication to the epoch. The page size
+          // lets a full page drop the overlap before the checkpoint; not while a
+          // backfill is pending, whose documents are older than it on purpose.
+          return pullResponseModifier(
+            plainResponse,
+            requestCheckpoint,
+            params.pullQueryExtraParams?.backfillWhere == null ? pullBatchSize : undefined,
+          );
         } as RxGraphQLPullResponseModifier<any, RxDocumentData<Model>>,
-        batchSize: this.config.syncOptions.batchSizePull ?? DEFAULT_SYNC_OPTIONS.batchSizePull,
+        batchSize: pullBatchSize,
       },
       push: {
         queryBuilder: pushQueryBuilder(collection, params.pushQueryExtraParams),

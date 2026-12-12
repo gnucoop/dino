@@ -39,6 +39,19 @@ import {PullQueryExtraParams} from './pull-query-extra-params';
 import {PushQueryExtraParams} from './push-query-extra-params';
 
 const MAX_ITERATIONS = 100;
+
+/**
+ * How far before the checkpoint a pull reaches back, in milliseconds.
+ *
+ * The server stamps `updated_at` with `NOW()`, which is the time its transaction started, not
+ * the time it committed. A slow write therefore becomes visible with a stamp older than writes
+ * that committed before it: a client that pulled one of those in the meantime holds a
+ * checkpoint past the slow write, and `updated_at >= checkpoint` would never return it. Asking
+ * again for what changed shortly before the checkpoint catches any write whose transaction
+ * lasted less than this. The documents pulled twice are the same server version as the local
+ * one, and rxdb leaves them alone.
+ */
+export const PULL_CHECKPOINT_OVERLAP_MS = 5 * 60 * 1000;
 const SYNC_IGNORED_PROPERTIES = ['_rev', '_attachments', '_id', '_meta'];
 const UPDATE_IGNORED_PROPERTIES = [...SYNC_IGNORED_PROPERTIES, 'id'];
 
@@ -56,14 +69,17 @@ export function pullQueryBuilder<T extends Model = Model>(
   return (doc: RxDocumentData<T> | null | undefined) => {
     /**
      * If there's no checkpoint document pulled, we start from the beginning.
-     * Otherwise, pull happens for all docs updated during the month before the checkpoint.
+     * Otherwise, pull happens for all docs updated since `PULL_CHECKPOINT_OVERLAP_MS` before
+     * the checkpoint. Only the query reaches back: the checkpoint itself is not moved.
      */
     let docUpdatedAt: string;
     if (doc == null || doc == undefined) {
       docUpdatedAt = new Date(0).toUTCString();
     } else {
-      const docUpdate: Date = new Date(doc.updated_at);
-      docUpdatedAt = docUpdate.toUTCString();
+      const checkpointTime = new Date(doc.updated_at).getTime();
+      docUpdatedAt = new Date(
+        Math.max(0, checkpointTime - PULL_CHECKPOINT_OVERLAP_MS),
+      ).toUTCString();
     }
     extraParams = extraParams || {};
     const currentChecks = extraParams.where || {};
@@ -126,19 +142,29 @@ export function startingPullCheckpoint(): PullCheckpoint {
  * checkpoint is handed back. Returning the starting checkpoint instead would rewind the
  * replication to the epoch, and the next pull would re-download the whole collection - which is
  * the steady state of a synced app, so the waste would repeat on every replication cycle.
+ *
+ * The pull reaches back `PULL_CHECKPOINT_OVERLAP_MS` before the checkpoint, so a response
+ * normally carries documents older than it. rxdb asks again as long as a response holds at
+ * least `pageSize` documents, and the query has no limit: when the documents changed within
+ * the overlap fill a page by themselves, every further request would return the same page.
+ * A full page is therefore handed over without the documents older than the checkpoint -
+ * the pull then behaves as it did before the overlap existed. Leave `pageSize` out while a
+ * backfill is pending: its documents are older than the checkpoint on purpose.
  * @param plainResponse The graphql server response
  * @param requestCheckpoint The checkpoint the pull was requested from, when available
+ * @param pageSize The pull batch size of the replication, when the overlap may be dropped
  * @returns An object with all documents and a checkpoint
  */
 export function pullResponseModifier<T extends Model = Model>(
   plainResponse: RxDocumentData<T>[],
   requestCheckpoint?: PullCheckpoint | null,
+  pageSize?: number,
 ): {
   documents: RxDocumentData<T>[];
   checkpoint: PullCheckpoint;
 } {
-  const docs = plainResponse;
-  const lastDoc = lastOfArray(docs);
+  const docs = withoutOverlapOnFullPage(plainResponse, requestCheckpoint, pageSize);
+  const lastDoc = lastOfArray(plainResponse);
   if (docs.length === 0 || lastDoc == undefined) {
     return {
       documents: docs,
@@ -162,6 +188,33 @@ export function pullResponseModifier<T extends Model = Model>(
     return {documents: docs, checkpoint: requestCheckpoint};
   }
   return {documents: docs, checkpoint: lastCheckpoint};
+}
+
+/**
+ * Drops the documents older than the requested checkpoint from a response that fills a
+ * page, so that the overlap alone cannot keep rxdb asking for the same page.
+ * @param docs The documents of the response, ordered by `updated_at` ascending
+ * @param requestCheckpoint The checkpoint the pull was requested from
+ * @param pageSize The pull batch size, or nothing to keep every document
+ */
+function withoutOverlapOnFullPage<T extends Model>(
+  docs: RxDocumentData<T>[],
+  requestCheckpoint: PullCheckpoint | null | undefined,
+  pageSize: number | undefined,
+): RxDocumentData<T>[] {
+  if (
+    pageSize == null ||
+    docs.length < pageSize ||
+    requestCheckpoint == null ||
+    requestCheckpoint.updated_at == null
+  ) {
+    return docs;
+  }
+  const checkpointTime = new Date(requestCheckpoint.updated_at).getTime();
+  if (isNaN(checkpointTime)) {
+    return docs;
+  }
+  return docs.filter(doc => !(new Date(doc.updated_at).getTime() < checkpointTime));
 }
 
 /**

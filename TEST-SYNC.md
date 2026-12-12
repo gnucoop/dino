@@ -362,6 +362,38 @@ per l'amministratore i gruppi non cambiano. Il badge di sync resta spento.
 gruppi; un caso creato sparisce dopo la sincronizzazione; oppure un gruppo si ritrova lo stesso caso
 due volte.
 
+## 17. Una modifica lenta non si perde
+
+**Prima di iniziare** — Serve uno sviluppatore con accesso `psql` a un database **di prova** (mai
+quello di produzione), e due form data visibili all'utente di prova: chiamiamoli A e B. Il caso da cui
+nasce la prova: un utente cancella 28 form data su un dispositivo, un secondo dispositivo le riceve
+tutte, un terzo ne riceve una sola, e le altre 27 non arrivano più, nemmeno ricaricando la pagina.
+
+**Cosa fare** — Aprire l'app con l'utente di prova sulla lista che contiene A e B. Lo sviluppatore, in
+una prima sessione `psql`, lancia:
+
+```sql
+BEGIN;
+UPDATE form_data SET _deleted = true WHERE id = '<id di A>';
+SELECT pg_sleep(20);
+COMMIT;
+```
+
+e, durante i 20 secondi di attesa, in una seconda sessione:
+
+```sql
+UPDATE form_data SET _deleted = true WHERE id = '<id di B>';
+```
+
+Su un'istanza con `live: false`, toccare l'icona di sync dopo che B è sparito e di nuovo dopo la fine
+dei 20 secondi. Infine ricaricare la pagina.
+
+**Cosa deve succedere** — B sparisce subito dalla lista; A sparisce pochi secondi dopo la fine
+dell'attesa (o al tocco successivo dell'icona). Dopo il ricaricamento non c'è nessuno dei due.
+
+**È un bug se** — A resta nella lista, anche dopo aver ricaricato la pagina: il dispositivo ha saltato
+una modifica e non la recupererà più da solo. Da segnalare con l'ora esatta e gli id dei due record.
+
 ---
 
 ## Se compare "i dati sono corrotti"
