@@ -394,6 +394,28 @@ dell'attesa (o al tocco successivo dell'icona). Dopo il ricaricamento non c'è n
 **È un bug se** — A resta nella lista, anche dopo aver ricaricato la pagina: il dispositivo ha saltato
 una modifica e non la recupererà più da solo. Da segnalare con l'ora esatta e gli id dei due record.
 
+## 18. Modifiche offline e modifiche di un altro utente
+
+**Prima di iniziare** — Servono due dispositivi (o due browser) con lo stesso utente o con due utenti che
+vedono gli stessi form data, e tre form data esistenti: A, B e C. Gli orologi dei dispositivi devono
+essere giusti.
+
+**Cosa fare** — Sul dispositivo 1, **staccare la rete** e modificare, in quest'ordine, C, poi A, poi B,
+lasciando passare un minuto tra una modifica e l'altra. Tra la modifica di A e quella di B, sul
+dispositivo 2 (online) modificare B e sincronizzare. Poi riattaccare la rete del dispositivo 1 e
+sincronizzare. Infine sincronizzare il dispositivo 2.
+
+**Cosa deve succedere** — Sul server, e sul dispositivo 2 dopo la sincronizzazione, A, B e C hanno le
+modifiche del dispositivo 1: per B vale quella del dispositivo 1, che è la più recente.
+
+**Variante** — Ripetere, ma questa volta la modifica di C sul dispositivo 2 si fa **dopo** quella di C
+sul dispositivo 1 (ancora offline), e prima di riattaccare la rete il dispositivo 1 crea anche un form
+data nuovo. Deve vincere la modifica di C del dispositivo 2, la più recente; il form data nuovo arriva
+sul server.
+
+**È un bug se** — una modifica più recente sparisce: la B del dispositivo 1 nella prima prova, la C del
+dispositivo 2 nella variante. Da segnalare con l'ora di ogni modifica e l'id dei record.
+
 ---
 
 ## Se compare "i dati sono corrotti"

@@ -7,6 +7,7 @@ import {
   generateBackfillWhere,
   generateSyncPullChecks,
   PULL_CHECKPOINT_OVERLAP_MS,
+  PUSH_GUARD_CHUNK_SIZE,
   PullCheckpoint,
   pullQueryBuilder,
   pullResponseModifier,
@@ -342,7 +343,8 @@ describe('pushQueryBuilder', () => {
     const pushQuery =
       ` mutation InsertModel1($docs: [model1_insert_input!]!) { ` +
       `insert_model1( objects: $docs, on_conflict: ` +
-      `{ constraint: model1_pkey, update_columns: [model3Id, updated_at], where: {updated_at:{_lte:"${timestamp}"}} }) { returning {id} } } `;
+      `{ constraint: model1_pkey, update_columns: [model3Id, updated_at], ` +
+      `where: {_or:[{id:{_eq:"foo"},updated_at:{_lte:"${timestamp}"}}]} }) { returning {id} } } `;
     const queryBuilder = pushQueryBuilder(collection, {
       docModifier: dummyModifier.modifier,
     }) as pushQueryMock;
@@ -350,6 +352,69 @@ describe('pushQueryBuilder', () => {
     const queryStr = (await getQueryString(query)).replace(/[\s]+/g, ' ');
     expect(queryStr).toEqual(pushQuery);
     expect(modifierSpy).toHaveBeenCalledWith(docs[0].newDocumentState);
+  });
+
+  const rows = (count: number) =>
+    Array.from(
+      {length: count},
+      (_, i) =>
+        ({
+          newDocumentState: {
+            id: `d${i}`,
+            updated_at: `2026-12-10T10:00:${`${i % 60}`.padStart(2, '0')}Z`,
+          },
+        } as RxReplicationWriteToMasterRow<RxDocumentData<Model>>),
+    );
+
+  it('guards every row with its own updated_at', async () => {
+    const queryBuilder = pushQueryBuilder(collections[0]) as pushQueryMock;
+    const batch = rows(3);
+
+    const queryStr = (await getQueryString(queryBuilder(batch))).replace(/[\s]+/g, ' ');
+
+    expect(queryStr).toContain(
+      `where: {_or:[` +
+        `{id:{_eq:"d0"},updated_at:{_lte:"2026-12-10T10:00:00Z"}},` +
+        `{id:{_eq:"d1"},updated_at:{_lte:"2026-12-10T10:00:01Z"}},` +
+        `{id:{_eq:"d2"},updated_at:{_lte:"2026-12-10T10:00:02Z"}}]}`,
+    );
+  });
+
+  it('splits a large batch into fields of one mutation, each with its own rows', async () => {
+    const queryBuilder = pushQueryBuilder(collections[0]) as pushQueryMock;
+    const batch = rows(PUSH_GUARD_CHUNK_SIZE * 2 + 1);
+
+    const {query, variables} = queryBuilder(batch);
+    const queryStr = query.replace(/[\s]+/g, ' ');
+
+    expect(queryStr).toContain(
+      `mutation InsertModel1($docs: [model1_insert_input!]!, ` +
+        `$docs_1: [model1_insert_input!]!, $docs_2: [model1_insert_input!]!)`,
+    );
+    // The first field keeps its name: rxdb reads the response from the first one.
+    expect(queryStr).toContain(`{ insert_model1( objects: $docs,`);
+    expect(queryStr).toContain(`insert_model1_1: insert_model1( objects: $docs_1,`);
+    expect(queryStr).toContain(`insert_model1_2: insert_model1( objects: $docs_2,`);
+    expect(variables.docs.length).toBe(PUSH_GUARD_CHUNK_SIZE);
+    expect(variables.docs_1.length).toBe(PUSH_GUARD_CHUNK_SIZE);
+    expect(variables.docs_2.map((d: Model) => d.id)).toEqual([`d${PUSH_GUARD_CHUNK_SIZE * 2}`]);
+    // Each field guards exactly the rows it carries.
+    const lastField = queryStr.slice(queryStr.indexOf('insert_model1_2:'));
+    expect(lastField).toContain(`{id:{_eq:"d${PUSH_GUARD_CHUNK_SIZE * 2}"}`);
+    expect(lastField).not.toContain(`{id:{_eq:"d0"}`);
+  });
+
+  it('keeps a where of the caller alongside the row guards', async () => {
+    const queryBuilder = pushQueryBuilder(collections[0], {
+      where: {_or: [{foo: {_eq: 'bar'}}]},
+    }) as pushQueryMock;
+
+    const queryStr = (await getQueryString(queryBuilder(rows(1)))).replace(/[\s]+/g, ' ');
+
+    expect(queryStr).toContain(
+      `where: {_and:[{_or:[{foo:{_eq:"bar"}}]},` +
+        `{_or:[{id:{_eq:"d0"},updated_at:{_lte:"2026-12-10T10:00:00Z"}}]}]}`,
+    );
   });
 });
 

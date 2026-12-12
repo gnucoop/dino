@@ -41,6 +41,11 @@ import {PushQueryExtraParams} from './push-query-extra-params';
 const MAX_ITERATIONS = 100;
 
 /**
+ * How many documents share one field of a push mutation, and the `_or` of its conflict guard.
+ */
+export const PUSH_GUARD_CHUNK_SIZE = 100;
+
+/**
  * How far before the checkpoint a pull reaches back, in milliseconds.
  *
  * The server stamps `updated_at` with `NOW()`, which is the time its transaction started, not
@@ -242,10 +247,6 @@ export function pushQueryBuilder<T extends Model = Model>(
     // let documents: RxReplicationWriteToMasterRow<T>[] = docs;
     // documents.forEach(dc => delete dc['_meta']);
     extraParams = extraParams || {};
-    const where = {
-      ...(extraParams.where || {}),
-      updated_at: {_lte: `${docs[0].newDocumentState.updated_at}`},
-    };
     const newDocs = docs.map(dc => {
       if (extraParams != null && extraParams.docModifier) {
         return extraParams.docModifier(dc.newDocumentState);
@@ -253,10 +254,35 @@ export function pushQueryBuilder<T extends Model = Model>(
       return dc.newDocumentState;
     });
 
-    const query = `
-      mutation Insert${ucfCollectionName}($docs: [${collection.name}_insert_input!]!) {
-        insert_${collection.name}(
-          objects: $docs,
+    // An existing row is overwritten only by a local version at least as recent as it, each
+    // row judged by its own `updated_at`. The guard used to take the first document's for the
+    // whole batch, and rxdb puts the new documents first and the edits in the order they were
+    // made: a backlog of edits was checked against the oldest one - a newer edit was dropped in
+    // silence when the row had changed on the server since - and a backlog that also created a
+    // document against that one, letting old edits overwrite newer server changes.
+    //
+    // Postgres evaluates the `_or` for every conflicting row, so the rows go in chunks, each
+    // its own field of the same mutation: Hasura runs them in one transaction, and the cost
+    // stays linear instead of quadratic in the size of the batch.
+    const fields: string[] = [];
+    const params: string[] = [];
+    const variables: {[name: string]: unknown} = {};
+    for (let start = 0; start < docs.length; start += PUSH_GUARD_CHUNK_SIZE) {
+      const chunk = docs.slice(start, start + PUSH_GUARD_CHUNK_SIZE);
+      const index = start / PUSH_GUARD_CHUNK_SIZE;
+      const variable = index === 0 ? 'docs' : `docs_${index}`;
+      const alias = index === 0 ? '' : `insert_${collection.name}_${index}: `;
+      const rowGuards = {
+        _or: chunk.map(dc => ({
+          id: {_eq: dc.newDocumentState.id},
+          updated_at: {_lte: `${dc.newDocumentState.updated_at}`},
+        })),
+      };
+      const where = extraParams.where != null ? {_and: [extraParams.where, rowGuards]} : rowGuards;
+      params.push(`$${variable}: [${collection.name}_insert_input!]!`);
+      fields.push(`
+        ${alias}insert_${collection.name}(
+          objects: $${variable},
           on_conflict: {
             constraint: ${collection.name}_pkey,
             update_columns: [${updateFields.join(', ')}],
@@ -264,11 +290,15 @@ export function pushQueryBuilder<T extends Model = Model>(
         })
         {
           returning {id}
-        }
+        }`);
+      variables[variable] = newDocs.slice(start, start + PUSH_GUARD_CHUNK_SIZE);
+    }
+
+    const query = `
+      mutation Insert${ucfCollectionName}(${params.join(', ')}) {${fields.join('')}
       }
     `;
     const unquotedQuery = query.replace(/"([^"]+)":/g, '$1:');
-    const variables = {'docs': newDocs};
     return {query: unquotedQuery, variables};
   };
 }

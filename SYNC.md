@@ -302,6 +302,19 @@ session: a logout here would destroy the very data still to be exported, and a l
 since the token is fine and the documents are refused. The three "Resyncing" snackbars per round still
 appear.
 
+**An edit older than the server row is dropped, in silence.** The push is an upsert: a document the
+server does not have is inserted, and an existing row is overwritten only where the server's
+`updated_at` is not later than the local document's — the local stamp, taken from the device clock when
+the document was written. Each row is judged by its own stamp: the batch is split in chunks of
+`PUSH_GUARD_CHUNK_SIZE` (100), each a field of the same mutation with an `_or` of one `id` +
+`updated_at` clause per row, so Hasura runs them in one transaction and Postgres does linear work. On
+`dev` the whole batch shared the stamp of its first document, and rxdb puts the documents the server has
+never seen first and then the edits, oldest first. A backlog of edits was therefore judged by its oldest
+one, and a newer edit of a row changed on the server since was dropped; a backlog that also created a
+document was judged by that one, usually the latest, and old edits overwrote newer server changes. A
+refused row is still not reported: `returning` lists only what was written, the response modifier hands
+rxdb no conflicts, and rxdb records the local version as the server's (§8).
+
 **A push refused for lack of permission gives up at once.** Hasura answers `permission-error` when the
 row fails the check of the role's insert or update permission — the user is not allowed to write that
 document, whatever the order the replications ran in. Retrying cannot change the answer, so the
@@ -418,6 +431,7 @@ one shared refresh and no logout risk.
 | Interceptor on 401 | replayed the request into the void, returned null to the caller | refreshes, replays, returns the real response |
 | Token renewal cost | full replication restart, whole-collection re-pull, mass push | `setHeaders()` on the running replication |
 | Empty pull response | checkpoint reset to the epoch, endless re-pull | the requested checkpoint is kept |
+| The `updated_at` guard of a push | one stamp for the whole batch, the first document's: newer offline edits dropped, or old ones overwriting newer server changes | each row checked against its own stamp |
 | A write committed after a newer one was pulled | lost for that client for good, reload included: the checkpoint is past its `updated_at` | pulled again: the query reaches five minutes before the checkpoint |
 | Token expiry check | valid to its last instant, and a token it could not decode threw: a garbage value left in storage kept the app from starting | ten seconds of margin, so a renewal does not race a request already on its way, and a token it cannot decode simply counts as expired |
 | Sync spinner | turned while nothing could replicate, stayed on with no active sync | off when there is nothing to wait for |
@@ -526,6 +540,13 @@ behind on that client, as every slow write did before. A Hasura mutation lasts s
 a migration or a script holding a transaction open, and those should touch `updated_at` again just
 before committing, or be followed by an `UPDATE … SET updated_at = now()` on the rows they changed. A
 server clock stepped back by more than the overlap has the same effect.
+
+**A refused edit stays local, and nobody is told.** An edit the server refuses because its row is
+newer (§4) leaves no trace: no error, no badge, and rxdb records the local version as the server's, so
+the device keeps showing it until the row changes on the server again. Within one batch every row is now
+judged by its own stamp, but that stamp still comes from the device clock: a device whose clock runs
+behind the server's loses its edits of rows changed on the server within that lag. Reporting the refused
+rows — `returning` against the ids sent — and stamping on the server instead are both open.
 
 **A full page drops the overlap.** rxdb asks again as long as a response holds at least
 `batchSizePull` documents, and the query has no limit (§10.1): if the documents changed within the
