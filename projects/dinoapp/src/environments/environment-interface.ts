@@ -207,7 +207,6 @@ export interface MetricsConfig {
  */
 export type DashboardWidgetId =
   | 'status'
-  | 'getting-started'
   | 'collect'
   | 'continue'
   | 'notifications'

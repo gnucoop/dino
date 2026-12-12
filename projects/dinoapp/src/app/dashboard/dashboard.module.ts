@@ -12,7 +12,6 @@ import {DashboardHomeComponent} from './components/home/dashboard-home.component
 import {AdminWidgetComponent} from './widgets/admin/admin-widget.component';
 import {CollectWidgetComponent} from './widgets/collect/collect-widget.component';
 import {ContinueWidgetComponent} from './widgets/continue/continue-widget.component';
-import {GettingStartedWidgetComponent} from './widgets/getting-started/getting-started-widget.component';
 import {NotificationsWidgetComponent} from './widgets/notifications/notifications-widget.component';
 import {MyWeekWidgetComponent} from './widgets/my-week/my-week-widget.component';
 import {PinnedReportsWidgetComponent} from './widgets/pinned-reports/pinned-reports-widget.component';
@@ -32,7 +31,6 @@ import {environment} from 'src/environments/environment';
     DashboardHomeComponent,
     DashboardMenuComponent,
     DashboardReportComponent,
-    GettingStartedWidgetComponent,
     MyWeekWidgetComponent,
     NotificationsWidgetComponent,
     PinnedReportsWidgetComponent,

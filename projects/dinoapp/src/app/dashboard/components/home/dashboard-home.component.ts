@@ -20,7 +20,6 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetId[] = [
   'pinned-reports',
   'saved-views',
   'admin',
-  'getting-started',
   'collect',
   'continue',
   'notifications',
@@ -33,7 +32,6 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetId[] = [
  */
 const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>([
   'status',
-  'getting-started',
   'collect',
   'continue',
   'notifications',

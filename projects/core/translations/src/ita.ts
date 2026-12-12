@@ -1015,22 +1015,6 @@ export const ITA: Translation = {
   'See all': 'Vedi tutto',
   'Unread': 'Non letto',
   'All reports': 'Tutti i report',
-  "You're all set": 'È tutto pronto',
-  'You filled a form, sent it to the server and looked at a report.':
-    "Hai compilato un modulo, l'hai inviato al server e hai consultato un report.",
-  'Get started with Dino': 'Inizia con Dino',
-  'Three short steps. Everything works offline except syncing.':
-    'Tre brevi passi. Tutto funziona offline, tranne la sincronizzazione.',
-  '{{done}} of 3 done': '{{done}} di 3 completati',
-  'Fill your first form': 'Compila il tuo primo modulo',
-  'Pick a form below and save a record. It is kept on this device right away.':
-    'Scegli un modulo qui sotto e salva un record. Viene conservato subito su questo dispositivo.',
-  'Sync your data': 'Sincronizza i tuoi dati',
-  'Send your record to the server so your team can see it.':
-    'Invia il tuo record al server perché il tuo team possa vederlo.',
-  'Look at a report': 'Guarda un report',
-  'Start': 'Inizia',
-  'Open reports': 'Apri i report',
   'Your most recently used forms come first.':
     'I moduli che hai usato più di recente compaiono per primi.',
   'From {{date}}': 'Dal {{date}}',
@@ -1044,7 +1028,6 @@ export const ITA: Translation = {
   'Saved views': 'Viste salvate',
   'Favorite reports': 'Report preferiti',
   'Mark reports as favorites in the list of reports and they will appear here.': 'Segna i report come preferiti nell\'elenco dei report e compariranno qui.',
-  'See your data in a chart, then mark the report as a favorite to keep it on this page.': 'Guarda i tuoi dati in un grafico, poi segna il report come preferito per tenerlo in questa pagina.',
   'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.': 'Filtra un elenco di record e salva i filtri con un nome: compaiono qui, per riaprire l\'elenco con un tocco.',
   'Forms with no records': 'Moduli senza record',
   'Records per form': 'Record per modulo',

@@ -1037,22 +1037,6 @@ export const UKR: Translation = {
   'See all': 'Усі',
   'Unread': 'Непрочитане',
   'All reports': 'Усі звіти',
-  "You're all set": 'Усе готово',
-  'You filled a form, sent it to the server and looked at a report.':
-    'Ви заповнили форму, надіслали її на сервер і переглянули звіт.',
-  'Get started with Dino': 'Початок роботи з Dino',
-  'Three short steps. Everything works offline except syncing.':
-    'Три короткі кроки. Усе працює офлайн, крім синхронізації.',
-  '{{done}} of 3 done': 'Виконано {{done}} з 3',
-  'Fill your first form': 'Заповніть свою першу форму',
-  'Pick a form below and save a record. It is kept on this device right away.':
-    'Виберіть форму нижче й збережіть запис. Він одразу зберігається на цьому пристрої.',
-  'Sync your data': 'Синхронізуйте свої дані',
-  'Send your record to the server so your team can see it.':
-    'Надішліть запис на сервер, щоб ваша команда могла його побачити.',
-  'Look at a report': 'Перегляньте звіт',
-  'Start': 'Почати',
-  'Open reports': 'Відкрити звіти',
   'Your most recently used forms come first.':
     'Форми, якими ви користувалися останніми, показано першими.',
   'From {{date}}': 'З {{date}}',
@@ -1066,7 +1050,6 @@ export const UKR: Translation = {
   'Saved views': 'Збережені подання',
   'Favorite reports': 'Улюблені звіти',
   'Mark reports as favorites in the list of reports and they will appear here.': 'Позначте звіти як улюблені у списку звітів, і вони з’являться тут.',
-  'See your data in a chart, then mark the report as a favorite to keep it on this page.': 'Перегляньте дані на діаграмі, потім позначте звіт як улюблений, щоб він був на цій сторінці.',
   'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.': 'Відфільтруйте список записів і збережіть фільтри з назвою: вони з’являться тут, щоб відкривати список одним дотиком.',
   'Uploading files...': 'Завантаження файлів...',
   'Files successfully uploaded': 'Файли успішно завантажено',

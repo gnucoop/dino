@@ -649,22 +649,6 @@ export const UGA: Translation = {
   'See all': 'See all',
   'Unread': 'Unread',
   'All reports': 'All reports',
-  "You're all set": "You're all set",
-  'You filled a form, sent it to the server and looked at a report.':
-    'You filled a form, sent it to the server and looked at a report.',
-  'Get started with Dino': 'Get started with Dino',
-  'Three short steps. Everything works offline except syncing.':
-    'Three short steps. Everything works offline except syncing.',
-  '{{done}} of 3 done': '{{done}} of 3 done',
-  'Fill your first form': 'Fill your first form',
-  'Pick a form below and save a record. It is kept on this device right away.':
-    'Pick a form below and save a record. It is kept on this device right away.',
-  'Sync your data': 'Sync your data',
-  'Send your record to the server so your team can see it.':
-    'Send your record to the server so your team can see it.',
-  'Look at a report': 'Look at a report',
-  'Start': 'Start',
-  'Open reports': 'Open reports',
   'Your most recently used forms come first.': 'Your most recently used forms come first.',
   'From {{date}}': 'From {{date}}',
   'Counted on the data this device holds. Records not synced yet by other devices are not included.':
@@ -677,7 +661,6 @@ export const UGA: Translation = {
   'Saved views': 'Saved views',
   'Favorite reports': 'Favorite reports',
   'Mark reports as favorites in the list of reports and they will appear here.': 'Mark reports as favorites in the list of reports and they will appear here.',
-  'See your data in a chart, then mark the report as a favorite to keep it on this page.': 'See your data in a chart, then mark the report as a favorite to keep it on this page.',
   'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.': 'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.',
   'Name': 'Name',
   'Uploading files...': 'Uploading files...',

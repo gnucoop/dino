@@ -1123,22 +1123,6 @@ export const AR: Translation = {
   'See all': 'عرض الكل',
   'Unread': 'غير مقروء',
   'All reports': 'كل التقارير',
-  "You're all set": 'كل شيء جاهز',
-  'You filled a form, sent it to the server and looked at a report.':
-    'لقد ملأت نموذجًا وأرسلته إلى الخادم واطلعت على تقرير.',
-  'Get started with Dino': 'ابدأ مع Dino',
-  'Three short steps. Everything works offline except syncing.':
-    'ثلاث خطوات قصيرة. كل شيء يعمل دون اتصال ما عدا المزامنة.',
-  '{{done}} of 3 done': '{{done}} من 3 مكتملة',
-  'Fill your first form': 'املأ نموذجك الأول',
-  'Pick a form below and save a record. It is kept on this device right away.':
-    'اختر نموذجًا أدناه واحفظ سجلًا. يُحفظ على هذا الجهاز فورًا.',
-  'Sync your data': 'زامن بياناتك',
-  'Send your record to the server so your team can see it.':
-    'أرسل سجلك إلى الخادم ليتمكن فريقك من رؤيته.',
-  'Look at a report': 'اطّلع على تقرير',
-  'Start': 'ابدأ',
-  'Open reports': 'افتح التقارير',
   'Your most recently used forms come first.': 'تظهر النماذج التي استخدمتها مؤخرًا أولًا.',
   'From {{date}}': 'من {{date}}',
   'Counted on the data this device holds. Records not synced yet by other devices are not included.':
@@ -1151,7 +1135,6 @@ export const AR: Translation = {
   'Saved views': 'العروض المحفوظة',
   'Favorite reports': 'التقارير المفضلة',
   'Mark reports as favorites in the list of reports and they will appear here.': 'ضع علامة المفضلة على التقارير في قائمة التقارير وستظهر هنا.',
-  'See your data in a chart, then mark the report as a favorite to keep it on this page.': 'شاهد بياناتك في رسم بياني، ثم ضع علامة المفضلة على التقرير لإبقائه في هذه الصفحة.',
   'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.': 'صفِّ قائمة سجلات واحفظ المرشحات باسم: ستظهر هنا لإعادة فتح القائمة بنقرة واحدة.',
   'Forms with no records': 'نماذج بلا سجلات',
   'Records per form': 'السجلات لكل نموذج',

@@ -1004,22 +1004,6 @@ export const ESP: Translation = {
   'See all': 'Ver todo',
   'Unread': 'No leído',
   'All reports': 'Todos los informes',
-  "You're all set": 'Todo listo',
-  'You filled a form, sent it to the server and looked at a report.':
-    'Has rellenado un formulario, lo has enviado al servidor y has consultado un informe.',
-  'Get started with Dino': 'Empieza con Dino',
-  'Three short steps. Everything works offline except syncing.':
-    'Tres pasos cortos. Todo funciona sin conexión salvo la sincronización.',
-  '{{done}} of 3 done': '{{done}} de 3 hechos',
-  'Fill your first form': 'Rellena tu primer formulario',
-  'Pick a form below and save a record. It is kept on this device right away.':
-    'Elige un formulario abajo y guarda un registro. Se guarda en este dispositivo al instante.',
-  'Sync your data': 'Sincroniza tus datos',
-  'Send your record to the server so your team can see it.':
-    'Envía tu registro al servidor para que tu equipo pueda verlo.',
-  'Look at a report': 'Consulta un informe',
-  'Start': 'Empezar',
-  'Open reports': 'Abrir informes',
   'Your most recently used forms come first.':
     'Los formularios que has usado más recientemente aparecen primero.',
   'From {{date}}': 'Desde el {{date}}',
@@ -1033,7 +1017,6 @@ export const ESP: Translation = {
   'Saved views': 'Vistas guardadas',
   'Favorite reports': 'Informes favoritos',
   'Mark reports as favorites in the list of reports and they will appear here.': 'Marca informes como favoritos en la lista de informes y aparecerán aquí.',
-  'See your data in a chart, then mark the report as a favorite to keep it on this page.': 'Mira tus datos en un gráfico y marca el informe como favorito para tenerlo en esta página.',
   'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.': 'Filtra una lista de registros y guarda los filtros con un nombre: aparecerán aquí para volver a abrir la lista con un toque.',
   'Forms with no records': 'Formularios sin registros',
   'Records per form': 'Registros por formulario',

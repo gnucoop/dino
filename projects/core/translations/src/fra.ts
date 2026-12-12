@@ -1013,22 +1013,6 @@ export const FRA: Translation = {
   'See all': 'Tout voir',
   'Unread': 'Non lu',
   'All reports': 'Tous les rapports',
-  "You're all set": 'Tout est prêt',
-  'You filled a form, sent it to the server and looked at a report.':
-    "Vous avez rempli un formulaire, l'avez envoyé au serveur et avez consulté un rapport.",
-  'Get started with Dino': 'Bien démarrer avec Dino',
-  'Three short steps. Everything works offline except syncing.':
-    'Trois étapes rapides. Tout fonctionne hors ligne, sauf la synchronisation.',
-  '{{done}} of 3 done': '{{done}} sur 3 terminées',
-  'Fill your first form': 'Remplissez votre premier formulaire',
-  'Pick a form below and save a record. It is kept on this device right away.':
-    'Choisissez un formulaire ci-dessous et enregistrez une fiche. Elle est conservée sur cet appareil immédiatement.',
-  'Sync your data': 'Synchronisez vos données',
-  'Send your record to the server so your team can see it.':
-    'Envoyez votre fiche au serveur pour que votre équipe puisse la voir.',
-  'Look at a report': 'Consultez un rapport',
-  'Start': 'Commencer',
-  'Open reports': 'Ouvrir les rapports',
   'Your most recently used forms come first.':
     'Les formulaires que vous avez utilisés le plus récemment apparaissent en premier.',
   'From {{date}}': 'Depuis le {{date}}',
@@ -1042,7 +1026,6 @@ export const FRA: Translation = {
   'Saved views': 'Vues enregistrées',
   'Favorite reports': 'Rapports favoris',
   'Mark reports as favorites in the list of reports and they will appear here.': 'Marquez des rapports comme favoris dans la liste des rapports et ils apparaîtront ici.',
-  'See your data in a chart, then mark the report as a favorite to keep it on this page.': 'Voyez vos données dans un graphique, puis marquez le rapport comme favori pour le garder sur cette page.',
   'Filter a list of records and save the filters with a name: they appear here, to reopen the list in one tap.': 'Filtrez une liste de fiches et enregistrez les filtres sous un nom : ils apparaissent ici pour rouvrir la liste en un geste.',
   'Forms with no records': 'Formulaires sans fiches',
   'Records per form': 'Fiches par formulaire',

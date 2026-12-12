@@ -4,7 +4,6 @@ import {
   pinReport,
   readDashboardPrefs,
   unpinReport,
-  updateDashboardPrefs,
 } from './dashboard-prefs';
 
 describe('dashboard prefs', () => {
@@ -14,11 +13,7 @@ describe('dashboard prefs', () => {
   afterAll(() => localStorage.clear());
 
   it('starts empty for a user without stored prefs nor legacy favourite', () => {
-    expect(readDashboardPrefs(instance, 'user-a')).toEqual({
-      pinnedReports: [],
-      reportVisited: false,
-      gettingStartedDismissed: false,
-    });
+    expect(readDashboardPrefs(instance, 'user-a')).toEqual({pinnedReports: []});
   });
 
   it('migrates the legacy favourite into the pins, and keeps the legacy key', () => {
@@ -36,12 +31,7 @@ describe('dashboard prefs', () => {
 
   it('keeps each user on the device apart', () => {
     pinReport(instance, 'user-a', 'report-1');
-    updateDashboardPrefs(instance, 'user-a', {gettingStartedDismissed: true});
-    expect(readDashboardPrefs(instance, 'user-b')).toEqual({
-      pinnedReports: [],
-      reportVisited: false,
-      gettingStartedDismissed: false,
-    });
+    expect(readDashboardPrefs(instance, 'user-b')).toEqual({pinnedReports: []});
     expect(readDashboardPrefs(instance, 'user-a').pinnedReports).toEqual(['report-1']);
   });
 
@@ -59,13 +49,9 @@ describe('dashboard prefs', () => {
     expect(readDashboardPrefs(instance, 'user-a').pinnedReports).toEqual([]);
     localStorage.setItem(
       dashboardPrefsKey(instance, 'user-a'),
-      JSON.stringify({pinnedReports: ['a', 3, '', 'a'], reportVisited: 'yes'}),
+      JSON.stringify({pinnedReports: ['a', 3, '', 'a'], other: 'yes'}),
     );
-    expect(readDashboardPrefs(instance, 'user-a')).toEqual({
-      pinnedReports: ['a'],
-      reportVisited: false,
-      gettingStartedDismissed: false,
-    });
+    expect(readDashboardPrefs(instance, 'user-a')).toEqual({pinnedReports: ['a']});
   });
 
   it('writes nothing without a user', () => {
@@ -76,9 +62,6 @@ describe('dashboard prefs', () => {
 
   it('keeps the prefs of the backendless mock user, whose id is empty', () => {
     pinReport(instance, '', 'report-1');
-    updateDashboardPrefs(instance, '', {gettingStartedDismissed: true});
-    const prefs = readDashboardPrefs(instance, '');
-    expect(prefs.pinnedReports).toEqual(['report-1']);
-    expect(prefs.gettingStartedDismissed).toBe(true);
+    expect(readDashboardPrefs(instance, '').pinnedReports).toEqual(['report-1']);
   });
 });

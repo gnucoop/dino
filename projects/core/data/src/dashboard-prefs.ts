@@ -31,16 +31,10 @@ import {Observable, Subject} from 'rxjs';
 export interface DashboardPrefs {
   /** The report_data ids pinned to the dashboard, in the order they were pinned. */
   pinnedReports: string[];
-  /** True once the user has opened any report. */
-  reportVisited: boolean;
-  /** True once the user has closed the "Get started" checklist. */
-  gettingStartedDismissed: boolean;
 }
 
 export const DEFAULT_DASHBOARD_PREFS: DashboardPrefs = {
   pinnedReports: [],
-  reportVisited: false,
-  gettingStartedDismissed: false,
 };
 
 /**
@@ -86,8 +80,6 @@ function sanitize(raw: unknown): DashboardPrefs {
     pinnedReports: Array.isArray(value.pinnedReports)
       ? [...new Set(value.pinnedReports.filter(id => typeof id === 'string' && id !== ''))]
       : [],
-    reportVisited: value.reportVisited === true,
-    gettingStartedDismissed: value.gettingStartedDismissed === true,
   };
 }
 

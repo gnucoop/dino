@@ -6,7 +6,6 @@ import {
   dashboardPrefsChanges,
   DataService,
   readDashboardPrefs,
-  updateDashboardPrefs,
 } from '@dino/core/data';
 import {UserData, UserDataManager} from '@dino/core/users';
 import {TranslocoService} from '@jsverse/transloco';
@@ -110,17 +109,5 @@ export class DashboardContextService {
       switchMap(() => this.idle),
       map(() => undefined),
     );
-  }
-
-  /**
-   * Changes the active user's dashboard preferences.
-   * @param change The fields to change, or a function of the current preferences
-   */
-  updatePrefs(
-    change: Partial<DashboardPrefs> | ((prefs: DashboardPrefs) => Partial<DashboardPrefs>),
-  ): void {
-    this.activeUser
-      .pipe(take(1))
-      .subscribe(user => updateDashboardPrefs(this.instanceName, user?.id, change));
   }
 }
