@@ -128,23 +128,6 @@ describe('form data summary', () => {
     expect(s.ownByDay.map(d => d.records)).toEqual([1, 0, 0, 0, 0, 0, 2]);
   });
 
-  it("lists the user's records still waiting for their files, newest first", () => {
-    const s = summarize(
-      [
-        record({id: 'old', updated_at: '2025-12-01T00:00:00Z', data: {dino_filestoupload: true}}),
-        record({id: 'new', updated_at: '2025-12-09T00:00:00Z', data: {dino_filestoupload: true}}),
-        record({id: 'done', data: {}}),
-        record({id: 'x', user_data_ref_id: 'other', data: {dino_filestoupload: true}}),
-        record({id: 'gone', is_deleted: true, data: {dino_filestoupload: true}}),
-      ],
-      'me',
-      now,
-      checkpoint,
-    );
-    expect(s.pendingUploadCount).toBe(2);
-    expect(s.pendingUploads.map(r => r.id)).toEqual(['new', 'old']);
-  });
-
   it('has no own figures for an unknown user', () => {
     const s = summarize([record({})], null, now, checkpoint);
     expect(s.ownCount).toBe(0);
@@ -190,7 +173,7 @@ describe('form data summary', () => {
     });
 
     it('ignores a summary saved by an older version, without the newer figures', () => {
-      const {ownByDay, pendingUploads, pendingUploadCount, ...older} = summary;
+      const {ownByDay, ...older} = summary;
       localStorage.setItem(summaryCacheKey(instance, 'me'), JSON.stringify(older));
       expect(readSummaryCache(instance, 'me')).toBeNull();
     });

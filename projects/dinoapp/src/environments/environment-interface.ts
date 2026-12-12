@@ -213,7 +213,6 @@ export type DashboardWidgetId =
   | 'notifications'
   | 'pinned-reports'
   | 'admin'
-  | 'uploads'
   | 'my-week'
   | 'saved-views';
 

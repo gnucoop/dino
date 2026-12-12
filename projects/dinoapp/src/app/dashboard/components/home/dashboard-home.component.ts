@@ -19,7 +19,6 @@ export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgetId[] = [
   'my-week',
   'pinned-reports',
   'saved-views',
-  'uploads',
   'admin',
   'getting-started',
   'collect',
@@ -40,7 +39,6 @@ const AVAILABLE_WIDGETS = new Set<DashboardWidgetId>([
   'notifications',
   'pinned-reports',
   'admin',
-  'uploads',
   'my-week',
   'saved-views',
 ]);

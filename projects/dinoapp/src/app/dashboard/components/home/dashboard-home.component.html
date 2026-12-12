@@ -17,8 +17,6 @@
     @for (slot of layout; track $index) {
       @if (slot === 'status') {
         <dinoapp-status-card class="dino-home-span-full"></dinoapp-status-card>
-      } @else if (slot === 'uploads') {
-        <dinoapp-uploads-widget class="dino-home-span-full"></dinoapp-uploads-widget>
       } @else if (slot === 'getting-started') {
         <dinoapp-getting-started-widget class="dino-home-span-full"></dinoapp-getting-started-widget>
       } @else if (slot === 'collect') {
