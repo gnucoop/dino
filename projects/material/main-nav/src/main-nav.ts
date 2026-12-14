@@ -705,7 +705,8 @@ export class MainNav implements AfterViewInit, OnDestroy {
           .map(coll => coll.replace('_', ' '))
           .join(', ');
 
-        // Told here rather than in a snackbar of its own, which this one would replace.
+        // Told here rather than in a snackbar of its own, which this one would replace, and
+        // kept in a notification, which outlives the snackbar.
         const refusedChanges = [...this._refusedChanges]
           .map(([coll, count]) => `${coll.replace('_', ' ')} (${count})`)
           .join(', ');
@@ -723,10 +724,11 @@ export class MainNav implements AfterViewInit, OnDestroy {
         if (refusedChanges) {
           messages.push(
             this.trs.translate(
-              'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.',
+              'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.',
               {refusedChanges},
             ),
           );
+          this._notifyRefusedChanges(refusedChanges);
         }
         const snackbarMessage = messages.length
           ? messages.join(' ')
@@ -1293,6 +1295,35 @@ export class MainNav implements AfterViewInit, OnDestroy {
    * @param error The sync error, if any
    * @returns A single-line message such as `[RC_PUSH] constraint-violation: <message>`
    */
+  /**
+   * Leaves the user a notification about the changes the server did not write.
+   * @param refusedChanges The collections and how many rows each, already formatted
+   */
+  private _notifyRefusedChanges(refusedChanges: string): void {
+    const text = this.trs.translate(
+      'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.',
+      {refusedChanges},
+    );
+    this.userDataManager
+      .getActiveUserData()
+      .pipe(
+        take(1),
+        switchMap(userData => {
+          if (!userData) return obsOf(null);
+          const notification: InsertModel<Notification> = {
+            readers: [],
+            type: 'warning',
+            icon: 'sync_problem',
+            recipients: [userData.id],
+            created_at: new Date().toISOString(),
+            text,
+          };
+          return this.notificationManager.create(notification).pipe(take(1));
+        }),
+      )
+      .subscribe();
+  }
+
   private _formatSyncError(error?: RxError | RxTypeError): string {
     if (error == null) {
       return 'Unknown sync error';

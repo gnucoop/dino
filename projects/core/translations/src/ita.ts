@@ -941,4 +941,6 @@ export const ITA: Translation = {
   'The file is larger than 20 MB': 'Il file supera i 20 MB',
   'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
     'Alcune modifiche non sono state salvate sul server, perché gli stessi record sono stati modificati più di recente o non hai il permesso di modificarli: {{refusedChanges}}.',
+  'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.':
+    'Alcune modifiche non sono state salvate sul server: {{refusedChanges}}. Per favore controlla le tue notifiche.',
 };

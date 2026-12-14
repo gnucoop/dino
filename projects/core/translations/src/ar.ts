@@ -1051,4 +1051,6 @@ export const AR: Translation = {
   'The file is larger than 20 MB': 'حجم الملف أكبر من 20 ميغابايت',
   'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
     'لم يتم حفظ بعض التغييرات على الخادم، لأن السجلات نفسها عُدّلت مؤخرًا أو لأنك لا تملك صلاحية تعديلها: {{refusedChanges}}.',
+  'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.':
+    'لم يتم حفظ بعض التغييرات على الخادم: {{refusedChanges}}. يرجى التحقق من الإشعارات.',
 };

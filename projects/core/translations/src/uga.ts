@@ -577,4 +577,6 @@ export const UGA: Translation = {
   'The file is larger than 20 MB': 'The file is larger than 20 MB',
   'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
     'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.',
+  'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.':
+    'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.',
 };
