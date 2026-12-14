@@ -83,19 +83,29 @@ export function pullQueryBuilder<T extends Model = Model>(
      * If there's no checkpoint document pulled, we start from the beginning.
      * Otherwise, pull happens for all docs updated since `PULL_CHECKPOINT_OVERLAP_MS` before
      * the checkpoint. Only the query reaches back: the checkpoint itself is not moved.
+     * Once the overlap is closed (see {@link isPullOverlapClosed}) the pull resumes right
+     * after the checkpoint document instead, the ties on its `updated_at` broken by id.
      */
-    let docUpdatedAt: string;
-    if (doc == null || doc == undefined) {
-      docUpdatedAt = new Date(0).toUTCString();
+    const checkpoint = doc as unknown as PullCheckpoint | null | undefined;
+    let sinceCheckpoint: {[key: string]: unknown};
+    if (checkpoint == null) {
+      sinceCheckpoint = {updated_at: {_gte: `${new Date(0).toUTCString()}`}};
+    } else if (isPullOverlapClosed(checkpoint)) {
+      // The exact stamp, not a Date: `toUTCString()` drops the milliseconds and Postgres
+      // keeps microseconds, so `_eq` would never match.
+      sinceCheckpoint = {
+        _or: [
+          {updated_at: {_gt: checkpoint.updated_at}},
+          {updated_at: {_eq: checkpoint.updated_at}, id: {_gt: checkpoint.id}},
+        ],
+      };
     } else {
-      const checkpointTime = new Date(doc.updated_at).getTime();
-      docUpdatedAt = new Date(
-        Math.max(0, checkpointTime - PULL_CHECKPOINT_OVERLAP_MS),
-      ).toUTCString();
+      const checkpointTime = new Date(checkpoint.updated_at).getTime();
+      const since = new Date(Math.max(0, checkpointTime - PULL_CHECKPOINT_OVERLAP_MS));
+      sinceCheckpoint = {updated_at: {_gte: `${since.toUTCString()}`}};
     }
     extraParams = extraParams || {};
     const currentChecks = extraParams.where || {};
-    const sinceCheckpoint = {updated_at: {_gte: `${docUpdatedAt}`}};
     // Without a backfill this is what it has always been: the current checks, and
     // everything changed since the checkpoint.
     //
@@ -103,24 +113,25 @@ export function pullQueryBuilder<T extends Model = Model>(
     // documents just granted, and the whole thing stays inside the `_and` of the
     // current checks. A document has to satisfy the permissions either way: the
     // backfill widens what the checkpoint hides, never what the permissions hide.
-    const where =
-      extraParams.backfillWhere != null
-        ? {
-            ...currentChecks,
-            _and: [
-              ...((currentChecks as {_and?: any[]})._and || []),
-              {_or: [sinceCheckpoint, extraParams.backfillWhere]},
-            ],
-          }
-        : {
-            ...currentChecks,
-            ...sinceCheckpoint,
-          };
+    // A closed overlap's `_or` goes inside the `_and` too, where it cannot meet an `_or` of the
+    // current checks.
+    const currentAnd = (currentChecks as {_and?: any[]})._and || [];
+    let where: {[key: string]: unknown};
+    if (extraParams.backfillWhere != null) {
+      where = {
+        ...currentChecks,
+        _and: [...currentAnd, {_or: [sinceCheckpoint, extraParams.backfillWhere]}],
+      };
+    } else if (sinceCheckpoint['_or'] != null) {
+      where = {...currentChecks, _and: [...currentAnd, sinceCheckpoint]};
+    } else {
+      where = {...currentChecks, ...sinceCheckpoint};
+    }
     const fields = extraParams.fields || getCollectionFields(collection);
     const query = `{
         ${collection.name}(
           where: ${JSON.stringify(where)},
-          order_by: [{updated_at: asc}]
+          order_by: [{updated_at: asc}, {id: asc}]
         ) {
           ${fields.join(' ')}
         }
@@ -137,6 +148,34 @@ export function pullQueryBuilder<T extends Model = Model>(
 export interface PullCheckpoint {
   id: string;
   updated_at: string;
+  /**
+   * Server time of a pull made at or after this checkpoint, from the `Date` header of its
+   * response. Absent when unknown, which keeps the overlap open.
+   */
+  pulledAt?: string;
+}
+
+/**
+ * Whether a pull can start right after the checkpoint, without reaching back.
+ *
+ * The overlap is there for writes whose transaction was still open when the checkpoint was
+ * pulled. A write stamped before the checkpoint commits within `PULL_CHECKPOINT_OVERLAP_MS` of
+ * it, the same assumption the overlap makes, so a pull made that long after the checkpoint
+ * saw it, and the overlap of that pull delivered it. From then on the overlap only fetches the
+ * same documents again - all of them, at every cycle, after an import whose rows share one
+ * stamp - and the pull can resume after the checkpoint document.
+ * @param checkpoint The checkpoint the pull starts from
+ */
+export function isPullOverlapClosed(checkpoint: PullCheckpoint): boolean {
+  if (checkpoint.pulledAt == null || !checkpoint.id) {
+    return false;
+  }
+  const pulledAt = new Date(checkpoint.pulledAt).getTime();
+  const checkpointTime = new Date(checkpoint.updated_at).getTime();
+  if (isNaN(pulledAt) || isNaN(checkpointTime)) {
+    return false;
+  }
+  return pulledAt >= checkpointTime + PULL_CHECKPOINT_OVERLAP_MS;
 }
 
 /**
@@ -162,27 +201,34 @@ export function startingPullCheckpoint(): PullCheckpoint {
  * A full page is therefore handed over without the documents older than the checkpoint -
  * the pull then behaves as it did before the overlap existed. Leave `pageSize` out while a
  * backfill is pending: its documents are older than the checkpoint on purpose.
+ *
+ * The checkpoint carries the server time of the pull in `pulledAt`, which closes the overlap
+ * once it is far enough past the checkpoint (see {@link isPullOverlapClosed}). A page that
+ * dropped the overlap did not deliver it, so it does not record its time.
  * @param plainResponse The graphql server response
  * @param requestCheckpoint The checkpoint the pull was requested from, when available
  * @param pageSize The pull batch size of the replication, when the overlap may be dropped
+ * @param pulledAt The server time of this pull, when known
  * @returns An object with all documents and a checkpoint
  */
 export function pullResponseModifier<T extends Model = Model>(
   plainResponse: RxDocumentData<T>[],
   requestCheckpoint?: PullCheckpoint | null,
   pageSize?: number,
+  pulledAt?: string,
 ): {
   documents: RxDocumentData<T>[];
   checkpoint: PullCheckpoint;
 } {
   const docs = withoutOverlapOnFullPage(plainResponse, requestCheckpoint, pageSize);
+  const delivered = docs.length === plainResponse.length;
   const lastDoc = lastOfArray(plainResponse);
   if (docs.length === 0 || lastDoc == undefined) {
     return {
       documents: docs,
       checkpoint:
         requestCheckpoint != null && requestCheckpoint.updated_at != null
-          ? requestCheckpoint
+          ? withPulledAt(requestCheckpoint, delivered ? pulledAt : undefined)
           : startingPullCheckpoint(),
     };
   }
@@ -197,9 +243,30 @@ export function pullResponseModifier<T extends Model = Model>(
     requestCheckpoint.updated_at != null &&
     new Date(lastCheckpoint.updated_at).getTime() < new Date(requestCheckpoint.updated_at).getTime()
   ) {
-    return {documents: docs, checkpoint: requestCheckpoint};
+    return {
+      documents: docs,
+      checkpoint: withPulledAt(requestCheckpoint, delivered ? pulledAt : undefined),
+    };
+  }
+  if (delivered && pulledAt != null) {
+    lastCheckpoint.pulledAt = pulledAt;
   }
   return {documents: docs, checkpoint: lastCheckpoint};
+}
+
+/**
+ * The same checkpoint with a later pull time, or unchanged when there is none.
+ * @param checkpoint The checkpoint kept
+ * @param pulledAt The server time of the pull that kept it, when known and delivered
+ */
+function withPulledAt(checkpoint: PullCheckpoint, pulledAt: string | undefined): PullCheckpoint {
+  if (pulledAt == null) {
+    return checkpoint;
+  }
+  const previous = checkpoint.pulledAt != null ? new Date(checkpoint.pulledAt).getTime() : NaN;
+  return !isNaN(previous) && previous >= new Date(pulledAt).getTime()
+    ? checkpoint
+    : {...checkpoint, pulledAt};
 }
 
 /**

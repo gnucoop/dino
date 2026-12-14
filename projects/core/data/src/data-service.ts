@@ -2368,6 +2368,24 @@ export class DataService implements IDataService {
     this._stopCollectionSync(collection.name);
     const pullBatchSize =
       this.config.syncOptions.batchSizePull ?? DEFAULT_SYNC_OPTIONS.batchSizePull;
+    // The server time of the pull in flight, read from the `Date` header of its response
+    // (Hasura exposes it to the browser). rxdb calls `fetch` synchronously from inside
+    // `graphQLRequest`, so the wrapper below hands each pull request its own holder before
+    // a push of the same replication can interleave. The pulls of one replication run one
+    // at a time, so the response modifier reads the time of its own pull.
+    let pendingPullTime: {value?: string} | undefined;
+    let lastPullTime: string | undefined;
+    const fetchWithServerTime = (input: RequestInfo | URL, init?: RequestInit) => {
+      const holder = pendingPullTime;
+      pendingPullTime = undefined;
+      return fetch(input, init).then(res => {
+        if (holder != null) {
+          const date = res.headers.get('Date');
+          holder.value = date != null ? new Date(date).toISOString() : undefined;
+        }
+        return res;
+      });
+    };
     const state = replicateGraphQL({
       ...this._dataConfig.value.syncOptions,
       collection,
@@ -2375,6 +2393,7 @@ export class DataService implements IDataService {
       headers: {'Authorization': `Bearer ${token}`},
       deletedField: '_deleted',
       retryTime: 5000,
+      fetch: fetchWithServerTime,
       pull: {
         queryBuilder: pullQueryBuilder(
           collection,
@@ -2390,10 +2409,13 @@ export class DataService implements IDataService {
           // it, instead of rewinding the replication to the epoch. The page size
           // lets a full page drop the overlap before the checkpoint; not while a
           // backfill is pending, whose documents are older than it on purpose.
+          const pulledAt = lastPullTime;
+          lastPullTime = undefined;
           return pullResponseModifier(
             plainResponse,
             requestCheckpoint,
             params.pullQueryExtraParams?.backfillWhere == null ? pullBatchSize : undefined,
+            pulledAt,
           );
         } as RxGraphQLPullResponseModifier<any, RxDocumentData<Model>>,
         batchSize: pullBatchSize,
@@ -2415,7 +2437,7 @@ export class DataService implements IDataService {
 
     // A push has one field per chunk, and its response modifier sees only the first one:
     // the rows the server left unwritten are worked out here, with the whole request and
-    // response at hand.
+    // response at hand. A pull gets here the holder for its server time.
     const graphQLRequest = state.graphQLRequest.bind(state);
     state.graphQLRequest = async queryParams => {
       // A push left with nothing to send, every row a pulled echo (`isPulledEcho`), succeeds
@@ -2423,8 +2445,14 @@ export class DataService implements IDataService {
       if (queryParams.query === '') {
         return {data: {[`insert_${collection.name}`]: {affected_rows: 0, returning: []}}};
       }
+      const isPush = /^\s*mutation\b/.test(queryParams.query);
+      const pullTime: {value?: string} | undefined = isPush ? undefined : {};
+      pendingPullTime = pullTime;
       const result = await graphQLRequest(queryParams);
-      if (result?.errors == null && /^\s*mutation\b/.test(queryParams.query)) {
+      if (!isPush) {
+        lastPullTime = pullTime?.value;
+      }
+      if (result?.errors == null && isPush) {
         const refused = refusedPushRows(queryParams.variables, result?.data);
         if (refused.count > 0) {
           this._reportRefusedPush(collection.name, refused.count, refused.ids);
