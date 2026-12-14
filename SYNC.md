@@ -324,9 +324,11 @@ them out - the client cannot tell which. The count comes from `affected_rows` be
 only what the role may select: a `form_data` pushed with `create` and without `view`, or a metric created
 by a non-admin, whose grant arrives at the commit, is written and still missing from it. So the ids
 reported - sent and not returned - can include rows that were written. It goes to the console and to
-Sentry as a warning (the collection, how many, the first twenty candidate ids, never the content), and through `pushRefusedEvt` to the main nav, which adds a
-sentence to the end-of-cycle snackbar naming the collections and how many rows each lost - not a
-snackbar of its own, which the end-of-cycle one would replace two seconds later.
+Sentry as a warning (the collection, how many, the first twenty candidate ids, never the content), and through `pushRefusedEvt` to the main nav. There, once per cycle, the end-of-cycle snackbar gets a
+sentence naming the collections and how many rows each lost, and pointing to the notifications - not a
+snackbar of its own, which the end-of-cycle one would replace two seconds later - and the user gets a
+`warning` notification saying the same and why, which stays after the snackbar is gone. Its text is
+translated when it is created, as for the other sync notifications.
 
 **A push refused for lack of permission gives up at once.** Hasura answers `permission-error` when the
 row fails the check of the role's insert or update permission — the user is not allowed to write that
@@ -445,7 +447,7 @@ one shared refresh and no logout risk.
 | Token renewal cost | full replication restart, whole-collection re-pull, mass push | `setHeaders()` on the running replication |
 | Empty pull response | checkpoint reset to the epoch, endless re-pull | the requested checkpoint is kept |
 | The `updated_at` guard of a push | one stamp for the whole batch, the first document's: newer offline edits dropped, or old ones overwriting newer server changes | each row checked against its own stamp |
-| A pushed row the server did not write | silent | console, Sentry, and a sentence in the end-of-cycle snackbar |
+| A pushed row the server did not write | silent | console, Sentry, a sentence in the end-of-cycle snackbar and a notification |
 | A write committed after a newer one was pulled | lost for that client for good, reload included: the checkpoint is past its `updated_at` | pulled again: the query reaches five minutes before the checkpoint |
 | Token expiry check | valid to its last instant, and a token it could not decode threw: a garbage value left in storage kept the app from starting | ten seconds of margin, so a renewal does not race a request already on its way, and a token it cannot decode simply counts as expired |
 | Sync spinner | turned while nothing could replicate, stayed on with no active sync | off when there is nothing to wait for |
