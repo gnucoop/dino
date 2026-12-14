@@ -145,6 +145,23 @@ client already holds; rxdb finds them equal to the local state and writes nothin
 pull of the checkpoint document itself is not new: the checkpoint is truncated to the second, so every
 pull already brought it again.
 
+**The overlap closes once it has done its job.** It is anchored on the checkpoint, not on the clock, so
+in a quiet collection it would bring back the last five minutes of changes at every cycle for as long
+as nothing newer arrives - after an import, thousands of rows each time. And an import, pushed in one
+mutation, is one transaction: all its rows share one `updated_at`, which `_gte` returns again at every
+cycle even without the overlap. So each checkpoint carries `pulledAt`, the server time of the last pull
+that delivered it, read from the `Date` header of the response (Hasura lists it in
+`Access-Control-Expose-Headers`; the replication's `fetch` reads it for pulls only). A write stamped
+before the checkpoint commits within five minutes of it - the assumption of the overlap itself - so a
+pull made five minutes or more after the checkpoint has seen it, and its overlap delivered it. From then
+on (`isPullOverlapClosed`) the pull resumes right after the checkpoint document, on the pair:
+`updated_at > cp`, or `updated_at = cp` and `id > cp.id`, with the checkpoint's own string, microseconds
+included, and `order_by: [{updated_at: asc}, {id: asc}]`. The overlap reopens whenever the checkpoint
+moves. A full page that dropped the overlap does not record its time, and a checkpoint stored by an
+older client has no `pulledAt`: both keep the overlap open, as before. The `Date` header is when the
+response left, a little after the query's snapshot, so the five minutes shrink by the length of the
+query - seconds.
+
 **Push** sends what rxdb considers unpushed. A rejected push is retried three times, then the
 collection is given up on — §4.
 
@@ -682,8 +699,9 @@ away with small pages.
    `_or: [{updated_at: {_gt: cp}}, {_and: [{updated_at: {_eq: cp}}, {id: {_gt: cp.id}}]}]` with
    `order_by: [{updated_at: asc}, {id: asc}]`, combined inside the `_and` of the permission checks.
    Combined wrongly it **loses documents** instead of duplicating them: it needs its own tests.
-   The keyset does not replace the overlap of §2.3, which exists because a row can appear *behind*
-   the checkpoint after the fact. With a limit, the overlap has to be pulled before resuming from the
+   The keyset is already used once the overlap is closed (§2.3), on the exact checkpoint string, but
+   it does not replace the overlap, which exists because a row can appear *behind* the checkpoint
+   after the fact. With a limit, the overlap has to be pulled before resuming from the
    key — or the page loops on it — and a full page must not end inside it.
 2. **The checkpoint loses its fractions.** `new Date(doc.updated_at).toUTCString()` truncates to the
    second. With `_gte` that only re-downloads a few documents; with the keyset an `_eq` on a truncated

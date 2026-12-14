@@ -97,7 +97,7 @@ describe('pullQueryBuilder', () => {
     let pullQuery =
       `{ model1( ` +
       `where: {updated_at:{_gte:"${timestamp}"}}, ` +
-      `order_by: [{updated_at: asc}] ` +
+      `order_by: [{updated_at: asc}, {id: asc}] ` +
       `) { id model3Id updated_at } }`;
     const doc: RxDocumentData<Model> = {
       id: 'foo',
@@ -113,7 +113,7 @@ describe('pullQueryBuilder', () => {
     pullQuery =
       `{ model1( ` +
       `where: {foo:"bar",updated_at:{_gte:"${timestamp}"}}, ` +
-      `order_by: [{updated_at: asc}] ` +
+      `order_by: [{updated_at: asc}, {id: asc}] ` +
       `) { id } }`;
     queryBuilder = pullQueryBuilder(collection, syncOptions, {
       where: {foo: 'bar'},
