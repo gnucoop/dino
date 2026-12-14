@@ -40,8 +40,9 @@ const schema = {
 };
 
 /** Collects the html of every text widget of a report instance, depth first. */
+/** The texts of a widget instance and its children, chart subtitles included. */
 function texts(widget: any): string[] {
-  const own = widget.htmlText != null ? [widget.htmlText] : [];
+  const own = [widget.htmlText, widget.subtitle].filter(t => t != null);
   return own.concat(...(widget.content ?? []).map(texts));
 }
 
@@ -73,7 +74,9 @@ describe('buildChartsContext', () => {
       ts,
     );
 
-    expect(texts(full.content).join()).toContain('Age - 2 answers');
-    expect(texts(filtered.content).join()).toContain('Age - 1 answers');
+    // The chart's subtitle carries the count of answers.
+    expect(texts(full.content).join()).toContain('2 answers');
+    expect(texts(filtered.content).join()).toContain('1 answer');
+    expect(texts(filtered.content).join()).not.toContain('2 answers');
   });
 });
