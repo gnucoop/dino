@@ -411,10 +411,13 @@ modifiche del dispositivo 1: per B vale quella del dispositivo 1, che è la più
 **Variante** — Ripetere, ma questa volta la modifica di C sul dispositivo 2 si fa **dopo** quella di C
 sul dispositivo 1 (ancora offline), e prima di riattaccare la rete il dispositivo 1 crea anche un form
 data nuovo. Deve vincere la modifica di C del dispositivo 2, la più recente; il form data nuovo arriva
-sul server.
+sul server. Alla fine della sincronizzazione del dispositivo 1 il messaggio in basso dice che alcune
+modifiche non sono state salvate sul server, e nomina «form data (1)»: è la C del dispositivo 1, rifiutata
+perché più vecchia. Nella prima prova questo messaggio non deve comparire.
 
 **È un bug se** — una modifica più recente sparisce: la B del dispositivo 1 nella prima prova, la C del
-dispositivo 2 nella variante. Da segnalare con l'ora di ogni modifica e l'id dei record.
+dispositivo 2 nella variante. È un bug anche se nella variante il messaggio non compare, o se compare
+nella prima prova. Da segnalare con l'ora di ogni modifica e l'id dei record.
 
 ---
 

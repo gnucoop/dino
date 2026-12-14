@@ -939,4 +939,6 @@ export const ITA: Translation = {
   'This report is not available on this device':
     'Questo report non è disponibile su questo dispositivo',
   'The file is larger than 20 MB': 'Il file supera i 20 MB',
+  'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
+    'Alcune modifiche non sono state salvate sul server, perché gli stessi record sono stati modificati più di recente o non hai il permesso di modificarli: {{refusedChanges}}.',
 };

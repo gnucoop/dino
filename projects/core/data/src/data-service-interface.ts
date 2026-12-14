@@ -82,6 +82,17 @@ export interface SyncErrorEvent {
 }
 
 /**
+ * Event fired when the server did not write some rows of a successful push.
+ */
+export interface PushRefusedEvent {
+  collection: string;
+  /** How many rows the server did not write. */
+  count: number;
+  /** The rows sent and not returned: the ones not written, and any written but not readable. */
+  ids: string[];
+}
+
+/**
  * The result of a bulk insert operation.
  */
 export interface BulkInsertResult<T extends Model = Model> {

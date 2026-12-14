@@ -936,4 +936,6 @@ export const FRA: Translation = {
     "Ce formulaire n'est pas disponible sur cet appareil",
   'This report is not available on this device': "Ce rapport n'est pas disponible sur cet appareil",
   'The file is larger than 20 MB': 'Le fichier dépasse 20 Mo',
+  'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
+    "Certaines modifications n'ont pas été enregistrées sur le serveur, car les mêmes enregistrements ont été modifiés plus récemment ou vous n'êtes pas autorisé à les modifier: {{refusedChanges}}.",
 };

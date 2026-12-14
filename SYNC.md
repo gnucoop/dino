@@ -312,8 +312,21 @@ the document was written. Each row is judged by its own stamp: the batch is spli
 never seen first and then the edits, oldest first. A backlog of edits was therefore judged by its oldest
 one, and a newer edit of a row changed on the server since was dropped; a backlog that also created a
 document was judged by that one, usually the latest, and old edits overwrote newer server changes. A
-refused row is still not reported: `returning` lists only what was written, the response modifier hands
-rxdb no conflicts, and rxdb records the local version as the server's (§8).
+refused row is not an error: Hasura answers normally, `returning` lists only what was written, the
+response modifier hands rxdb no conflicts, and rxdb records the local version as the server's (§8).
+
+**A refused row is reported, not recovered.** The rows sent are in the mutation's variables, and each
+of its fields answers with `affected_rows` and `returning {id}`; rxdb hands the push response modifier
+only the first field, so the comparison is made one level up, in the replication's `graphQLRequest`,
+wrapped in `_setupCollectionSync` (`refusedPushRows` in `sync-utils.ts`). Fewer affected rows than rows
+sent means the server left some alone: their version is newer, or the role's update permission filters
+them out - the client cannot tell which. The count comes from `affected_rows` because `returning` lists
+only what the role may select: a `form_data` pushed with `create` and without `view`, or a metric created
+by a non-admin, whose grant arrives at the commit, is written and still missing from it. So the ids
+reported - sent and not returned - can include rows that were written. It goes to the console and to
+Sentry as a warning (the collection, how many, the first twenty candidate ids, never the content), and through `pushRefusedEvt` to the main nav, which adds a
+sentence to the end-of-cycle snackbar naming the collections and how many rows each lost - not a
+snackbar of its own, which the end-of-cycle one would replace two seconds later.
 
 **A push refused for lack of permission gives up at once.** Hasura answers `permission-error` when the
 row fails the check of the role's insert or update permission — the user is not allowed to write that
@@ -432,6 +445,7 @@ one shared refresh and no logout risk.
 | Token renewal cost | full replication restart, whole-collection re-pull, mass push | `setHeaders()` on the running replication |
 | Empty pull response | checkpoint reset to the epoch, endless re-pull | the requested checkpoint is kept |
 | The `updated_at` guard of a push | one stamp for the whole batch, the first document's: newer offline edits dropped, or old ones overwriting newer server changes | each row checked against its own stamp |
+| A pushed row the server did not write | silent | console, Sentry, and a sentence in the end-of-cycle snackbar |
 | A write committed after a newer one was pulled | lost for that client for good, reload included: the checkpoint is past its `updated_at` | pulled again: the query reaches five minutes before the checkpoint |
 | Token expiry check | valid to its last instant, and a token it could not decode threw: a garbage value left in storage kept the app from starting | ten seconds of margin, so a renewal does not race a request already on its way, and a token it cannot decode simply counts as expired |
 | Sync spinner | turned while nothing could replicate, stayed on with no active sync | off when there is nothing to wait for |
@@ -541,12 +555,16 @@ a migration or a script holding a transaction open, and those should touch `upda
 before committing, or be followed by an `UPDATE … SET updated_at = now()` on the rows they changed. A
 server clock stepped back by more than the overlap has the same effect.
 
-**A refused edit stays local, and nobody is told.** An edit the server refuses because its row is
-newer (§4) leaves no trace: no error, no badge, and rxdb records the local version as the server's, so
-the device keeps showing it until the row changes on the server again. Within one batch every row is now
-judged by its own stamp, but that stamp still comes from the device clock: a device whose clock runs
-behind the server's loses its edits of rows changed on the server within that lag. Reporting the refused
-rows — `returning` against the ids sent — and stamping on the server instead are both open.
+**A refused edit is told, but not kept.** An edit the server refuses because its row is newer (§4)
+is reported at the end of the cycle, and nothing more: no badge, and rxdb records the local version as
+the server's. The device keeps showing it until a pull brings the server row again, which then
+replaces it, and the edit exists nowhere. That happens when the row changes on the server again, and
+also - since the pull reaches back five minutes before the checkpoint (§2.3) - at the next pull when
+the server row is among the last changes of the collection, which a row just edited by someone else
+often is. Within one batch every row is judged by its own stamp, but that stamp still comes from the
+device clock: a device whose clock runs behind the server's loses its edits of rows changed on the
+server within that lag. Keeping a copy of the refused version, and stamping on the server instead, are
+both open.
 
 **A full page drops the overlap.** rxdb asks again as long as a response holds at least
 `batchSizePull` documents, and the query has no limit (§10.1): if the documents changed within the
