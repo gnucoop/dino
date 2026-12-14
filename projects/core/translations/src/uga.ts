@@ -575,4 +575,6 @@ export const UGA: Translation = {
   'This form is not available on this device': 'This form is not available on this device',
   'This report is not available on this device': 'This report is not available on this device',
   'The file is larger than 20 MB': 'The file is larger than 20 MB',
+  'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
+    'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.',
 };

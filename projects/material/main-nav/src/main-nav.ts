@@ -560,6 +560,16 @@ export class MainNav implements AfterViewInit, OnDestroy {
    * Subscribes to the DataService 'couldNotSyncEvt' event
    */
   private _couldNotSyncSub: Subscription = Subscription.EMPTY;
+
+  /**
+   * Subscribes to the DataService 'pushRefusedEvt' event
+   */
+  private _pushRefusedSub: Subscription = Subscription.EMPTY;
+
+  /**
+   * Rows the server did not write since the last end-of-cycle message, by collection.
+   */
+  private _refusedChanges = new Map<string, number>();
   private readonly _maxSyncErrorNotificationLength: number = 500;
 
   @Input()
@@ -695,21 +705,43 @@ export class MainNav implements AfterViewInit, OnDestroy {
           .map(coll => coll.replace('_', ' '))
           .join(', ');
 
-        const snackbarMessage = collectionsWithProblems.length
-          ? this.trs.translate(
+        // Told here rather than in a snackbar of its own, which this one would replace.
+        const refusedChanges = [...this._refusedChanges]
+          .map(([coll, count]) => `${coll.replace('_', ' ')} (${count})`)
+          .join(', ');
+        this._refusedChanges.clear();
+
+        const messages: string[] = [];
+        if (collectionsWithProblems.length) {
+          messages.push(
+            this.trs.translate(
               'Synchronization complete with errors. Could not synchronize: {{formattedCollectionsWithProblems}}. Please check your notifications.',
               {formattedCollectionsWithProblems},
-            )
+            ),
+          );
+        }
+        if (refusedChanges) {
+          messages.push(
+            this.trs.translate(
+              'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.',
+              {refusedChanges},
+            ),
+          );
+        }
+        const snackbarMessage = messages.length
+          ? messages.join(' ')
           : this.trs.translate('Synchronization complete');
 
-        const snackbarTitle = collectionsWithProblems.length
-          ? 'SYNC COMPLETE WITH ERRORS'
-          : 'SYNC COMPLETE';
+        const snackbarTitle = messages.length ? 'SYNC COMPLETE WITH ERRORS' : 'SYNC COMPLETE';
 
         this.snackbar.open(snackbarMessage, snackbarTitle, {
           duration: 10000,
         });
       });
+
+    this._pushRefusedSub = this.dataService.pushRefusedEvt.subscribe(({collection, count}) => {
+      this._refusedChanges.set(collection, (this._refusedChanges.get(collection) ?? 0) + count);
+    });
 
     this._retrySyncSub = this.dataService.syncErrorEvt.subscribe(evt => {
       let {collection, retrySyncAttempts} = evt;
@@ -1421,6 +1453,7 @@ export class MainNav implements AfterViewInit, OnDestroy {
     this._replicationCycleCompleteSub.unsubscribe();
     this._retrySyncSub.unsubscribe();
     this._couldNotSyncSub.unsubscribe();
+    this._pushRefusedSub.unsubscribe();
     this._isThereUnsyncedDataSub.unsubscribe();
     this._newVersionCheckSub.unsubscribe();
     this._availableTokensSub.unsubscribe();

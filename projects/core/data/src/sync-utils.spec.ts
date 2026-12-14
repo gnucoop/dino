@@ -344,7 +344,7 @@ describe('pushQueryBuilder', () => {
       ` mutation InsertModel1($docs: [model1_insert_input!]!) { ` +
       `insert_model1( objects: $docs, on_conflict: ` +
       `{ constraint: model1_pkey, update_columns: [model3Id, updated_at], ` +
-      `where: {_or:[{id:{_eq:"foo"},updated_at:{_lte:"${timestamp}"}}]} }) { returning {id} } } `;
+      `where: {_or:[{id:{_eq:"foo"},updated_at:{_lte:"${timestamp}"}}]} }) { affected_rows returning {id} } } `;
     const queryBuilder = pushQueryBuilder(collection, {
       docModifier: dummyModifier.modifier,
     }) as pushQueryMock;

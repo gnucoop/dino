@@ -289,6 +289,7 @@ export function pushQueryBuilder<T extends Model = Model>(
             where: ${JSON.stringify(where)}
         })
         {
+          affected_rows
           returning {id}
         }`);
       variables[variable] = newDocs.slice(start, start + PUSH_GUARD_CHUNK_SIZE);
@@ -304,6 +305,58 @@ export function pushQueryBuilder<T extends Model = Model>(
 }
 
 /**
+ * The rows of a push mutation that the server did not write.
+ *
+ * A row skipped by the conflict guard - its server version is newer, or the role's update
+ * filter excludes it - is not an error for Hasura. `affected_rows` counts what was written,
+ * whatever the role may read; `returning` lists only the rows the role can select, which
+ * leaves out a `form_data` pushed with `create` and no `view`, or a metric whose grant comes
+ * at the commit. So the count is exact, while `ids` - the rows sent and not returned - can
+ * also hold rows that were written but cannot be read.
+ * @param variables The variables of the push mutation, one array of documents per field
+ * @param data The `data` of the response, one `{affected_rows, returning: [{id}]}` per field
+ */
+export function refusedPushRows(
+  variables: {[name: string]: unknown} | null | undefined,
+  data: {[field: string]: unknown} | null | undefined,
+): {count: number; ids: string[]} {
+  const none = {count: 0, ids: []};
+  if (variables == null || data == null) {
+    return none;
+  }
+  let affected = 0;
+  const returned = new Set<string>();
+  for (const field of Object.values(data)) {
+    const result = field as {affected_rows?: unknown; returning?: {id?: unknown}[]} | null;
+    // An unknown shape reports nothing rather than every row.
+    if (typeof result?.affected_rows !== 'number') {
+      return none;
+    }
+    affected += result.affected_rows;
+    (Array.isArray(result.returning) ? result.returning : []).forEach(row => {
+      if (row?.id != null) {
+        returned.add(String(row.id));
+      }
+    });
+  }
+  const sent: string[] = [];
+  for (const docs of Object.values(variables)) {
+    if (Array.isArray(docs)) {
+      (docs as {id?: unknown}[]).forEach(doc => {
+        if (doc?.id != null) {
+          sent.push(String(doc.id));
+        }
+      });
+    }
+  }
+  const count = sent.length - affected;
+  if (count <= 0) {
+    return none;
+  }
+  return {count, ids: sent.filter(id => !returned.has(id))};
+}
+
+/**
  * Modifies the GraphQl server response after push sync has sent data.
  *
  * The replication protocol reads the return value of the push handler as the list of
@@ -313,7 +366,9 @@ export function pushQueryBuilder<T extends Model = Model>(
  * every successfully pushed document with `{id}` alone, losing all the other fields until
  * the next pull happened to rewrite it. Rows the server refused (skipped by the
  * `updated_at: {_lte: ...}` guard of the upsert) are absent from `returning`, so they were
- * never reported as conflicts either way: an empty list is the correct value here.
+ * never reported as conflicts either way: an empty list is the correct value here. They are
+ * found by {@link refusedPushRows} instead, since this modifier sees only the first field of the
+ * response.
  * @param _plainResponse The graphql server response, not needed to detect conflicts
  * @returns An empty array, meaning this push had no conflicts to resolve
  */
