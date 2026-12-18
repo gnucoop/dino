@@ -57,6 +57,13 @@ export const PUSH_GUARD_CHUNK_SIZE = 100;
  * one, and rxdb leaves them alone.
  */
 export const PULL_CHECKPOINT_OVERLAP_MS = 5 * 60 * 1000;
+
+/**
+ * A timestamp as the server writes it, ending with a UTC offset (`+00:00`). The app stamps its
+ * own writes with `toISOString()`, which ends with `Z`.
+ */
+const SERVER_TIMESTAMP = /[+-]\d{2}:\d{2}$/;
+
 const SYNC_IGNORED_PROPERTIES = ['_rev', '_attachments', '_id', '_meta'];
 const UPDATE_IGNORED_PROPERTIES = [...SYNC_IGNORED_PROPERTIES, 'id'];
 
@@ -223,6 +230,30 @@ function withoutOverlapOnFullPage<T extends Model>(
 }
 
 /**
+ * Whether a row about to be pushed is a pulled document going back unchanged.
+ *
+ * rxdb stores a pulled document and the server version it came with in two separate writes. A
+ * reload between them leaves the document with no server version, and rxdb then pushes it as a
+ * local change: a reload during a first sync sent whole pages back, and the guard let them through,
+ * since they carry the server's own `updated_at`, so the server rewrote every row with a new one.
+ * Such a row is recognised by its stamp: every local write, deletions included, stamps it with
+ * `toISOString()`, so a server stamp means nobody changed it here. The deletion flags tell
+ * nothing: a row deleted on the server is pulled with them.
+ * @param row The row rxdb hands to the push
+ */
+export function isPulledEcho<T extends Model>(
+  row: RxReplicationWriteToMasterRow<RxDocumentData<T>>,
+): boolean {
+  const doc = row.newDocumentState;
+  return (
+    row.assumedMasterState == null &&
+    doc != null &&
+    typeof doc.updated_at === 'string' &&
+    SERVER_TIMESTAMP.test(doc.updated_at)
+  );
+}
+
+/**
  * Builds a GraphQL query used to push documents belonging to a given collection in pull sync.
  * @param collection The collection to be synced.
  * @param extraParams Option extra parameters to be included in the query.
@@ -233,8 +264,9 @@ export function pushQueryBuilder<T extends Model = Model>(
 ): RxGraphQLReplicationPushQueryBuilder {
   const ucfCollectionName = ucfirst(collection.name);
   const updateFields = getCollectionUpdateFields(collection);
-  return (docs: RxReplicationWriteToMasterRow<RxDocumentData<T>>[]) => {
-    if (docs == null || docs.length <= 0 || docs[0] == null) {
+  return (rows: RxReplicationWriteToMasterRow<RxDocumentData<T>>[]) => {
+    const docs = (rows ?? []).filter(row => row != null && !isPulledEcho(row));
+    if (docs.length <= 0) {
       return {query: '', variables: {}};
     }
     if (isDevMode()) {

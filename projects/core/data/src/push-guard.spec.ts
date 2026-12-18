@@ -18,6 +18,7 @@ const schema = {
     id: {type: 'string', maxLength: 100},
     name: {type: 'string'},
     updated_at: {type: 'string'},
+    is_deleted: {type: 'boolean'},
   },
   required: ['id', 'updated_at'],
 } as const;
@@ -195,5 +196,46 @@ describe('push of an offline backlog', () => {
     // d goes first in the batch: the guard used to compare every row with d's 12:00, so
     // the 09:00 edit of c overwrote the server change made at 09:30.
     expect(written.sort()).toEqual(['a', 'd']);
+  });
+});
+
+describe('push after a reload during a pull', () => {
+  let db: RxDatabase | undefined;
+
+  afterEach(async () => {
+    await db?.remove();
+    db = undefined;
+  });
+
+  it('sends back nothing the server already has, and only once', async () => {
+    const created = await createCollection();
+    db = created.db;
+    const items = created.items;
+    // A page written to the local database, the reload coming before its server versions:
+    // the documents are there and rxdb knows nothing of them, as for local changes.
+    const page = ['a', 'b', 'c'].map(id => ({
+      id,
+      name: id,
+      updated_at: '2026-12-18T10:38:56.068365+00:00',
+      // c was deleted on the server: it comes with the flag, and is still a server version.
+      is_deleted: id === 'c',
+    }));
+    await items.bulkInsert(page);
+    // b was deleted by a client: the server keeps it with both flags.
+    await (await items.findOne('b').exec())!.remove();
+    // Before the reload the user had also created a document, and deleted a pulled one, which
+    // stamps it like any other local write.
+    await items.insert({id: 'd', name: 'd', updated_at: '2026-12-18T10:39:00.000Z'});
+    await items.insert({id: 'e', name: 'e', updated_at: '2026-12-18T10:38:56.068365+00:00'});
+    const e = await items.findOne('e').exec();
+    await (await e!.incrementalPatch({updated_at: '2026-12-18T10:39:30.000Z'})).remove();
+
+    const [rows] = await pushCycle(items);
+    const {variables} = pushQueryBuilder(items)(rows) as {variables: {docs: {id: string}[]}};
+
+    expect(rows.length).toBe(5);
+    expect(variables.docs.map(doc => doc.id).sort()).toEqual(['d', 'e']);
+    // rxdb has taken the left-out documents as pushed: the next cycle has nothing to send.
+    expect(await pushCycle(items)).toEqual([]);
   });
 });

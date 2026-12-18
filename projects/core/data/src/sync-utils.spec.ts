@@ -6,6 +6,7 @@ import {PullGrantsDiff} from './pull-grants';
 import {
   generateBackfillWhere,
   generateSyncPullChecks,
+  isPulledEcho,
   PULL_CHECKPOINT_OVERLAP_MS,
   PUSH_GUARD_CHUNK_SIZE,
   PullCheckpoint,
@@ -415,6 +416,71 @@ describe('pushQueryBuilder', () => {
       `where: {_and:[{_or:[{foo:{_eq:"bar"}}]},` +
         `{_or:[{id:{_eq:"d0"},updated_at:{_lte:"2026-12-10T10:00:00Z"}}]}]}`,
     );
+  });
+});
+
+describe('pulled documents going back unchanged', () => {
+  const SERVER_STAMP = '2026-12-18T10:38:56.068365+00:00';
+  const LOCAL_STAMP = '2026-12-18T10:40:00.000Z';
+  const row = (doc: object, assumedMasterState?: object) =>
+    ({
+      assumedMasterState,
+      newDocumentState: {id: 'a', ...doc},
+    } as RxReplicationWriteToMasterRow<RxDocumentData<Model>>);
+
+  it('recognises a document with a server stamp and no server version', () => {
+    expect(isPulledEcho(row({updated_at: SERVER_STAMP}))).toBe(true);
+    expect(isPulledEcho(row({updated_at: '2026-12-18T10:38:56+01:00'}))).toBe(true);
+  });
+
+  it('leaves alone a document rxdb knows the server version of', () => {
+    expect(isPulledEcho(row({updated_at: SERVER_STAMP}, {id: 'a'}))).toBe(false);
+  });
+
+  it('leaves alone a document written here', () => {
+    expect(isPulledEcho(row({updated_at: LOCAL_STAMP}))).toBe(false);
+  });
+
+  it('leaves alone a deletion made here, which is stamped like any other write', () => {
+    expect(isPulledEcho(row({updated_at: LOCAL_STAMP, _deleted: true, is_deleted: true}))).toBe(
+      false,
+    );
+  });
+
+  it('recognises a row deleted on the server, whatever its flags', () => {
+    expect(isPulledEcho(row({updated_at: SERVER_STAMP, _deleted: true, is_deleted: true}))).toBe(
+      true,
+    );
+    expect(isPulledEcho(row({updated_at: SERVER_STAMP, _deleted: false, is_deleted: true}))).toBe(
+      true,
+    );
+  });
+
+  it('leaves alone a document with no usable stamp', () => {
+    expect(isPulledEcho(row({updated_at: ''}))).toBe(false);
+    expect(isPulledEcho(row({updated_at: null}))).toBe(false);
+    expect(isPulledEcho(row({}))).toBe(false);
+  });
+
+  it('pushes only the documents written here', () => {
+    const queryBuilder = pushQueryBuilder(collections[0]) as pushQueryMock;
+    const {query, variables} = queryBuilder([
+      row({id: 'echo', updated_at: SERVER_STAMP}),
+      row({id: 'edit', updated_at: LOCAL_STAMP}),
+      row({id: 'deleted', updated_at: LOCAL_STAMP, _deleted: true}),
+    ]);
+
+    expect(variables.docs.map((d: Model) => d.id)).toEqual(['edit', 'deleted']);
+    expect(query).not.toContain('"echo"');
+  });
+
+  it('builds no query when every document is an echo', () => {
+    const queryBuilder = pushQueryBuilder(collections[0]) as pushQueryMock;
+
+    expect(queryBuilder([row({id: 'a', updated_at: SERVER_STAMP})])).toEqual({
+      query: '',
+      variables: {},
+    });
   });
 });
 

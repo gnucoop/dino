@@ -330,6 +330,22 @@ snackbar of its own, which the end-of-cycle one would replace two seconds later 
 `warning` notification saying the same and why, which stays after the snackbar is gone. Its text is
 translated when it is created, as for the other sync notifications.
 
+**A pulled document is never pushed back unchanged.** rxdb writes a pulled document and the server
+version it came with in two separate writes (the fork, then the meta instance); a reload between the two
+- an F5 during a first sync, which runs for a while - leaves the document with no server version, and
+rxdb pushes it as a local change. It carries the server's own `updated_at`, so the guard let it through
+and the server rewrote it with a new one: whole pages of 20000 rows, every other client then pulling the
+collection again, and a refused-rows report for the second round. `pushQueryBuilder` now leaves out
+every row that has no server version and a server stamp - an offset such as `+00:00`, where every local
+write stamps `toISOString()`, ending with `Z` (`isPulledEcho` in `sync-utils.ts`). rxdb counts it as
+pushed and records it as the server version, which is what it is. The deletion flags cannot tell the
+two apart, since a row deleted on the server is pulled with them, so a delete is now stamped like any
+other local write. That changes how the guard treats it: as an edit, it wins over server changes made
+before it and loses to later ones, where it used to be refused if the row had changed on the server at
+all since the last pull. A push left empty makes no request. The one thing this gives up is using a
+backup to fill a server that lost its rows: restored copies of server rows are no longer pushed - backups
+go to serverless instances, where nothing is pushed anyway.
+
 **A push refused for lack of permission gives up at once.** Hasura answers `permission-error` when the
 row fails the check of the role's insert or update permission — the user is not allowed to write that
 document, whatever the order the replications ran in. Retrying cannot change the answer, so the
@@ -447,6 +463,8 @@ one shared refresh and no logout risk.
 | Token renewal cost | full replication restart, whole-collection re-pull, mass push | `setHeaders()` on the running replication |
 | Empty pull response | checkpoint reset to the epoch, endless re-pull | the requested checkpoint is kept |
 | The `updated_at` guard of a push | one stamp for the whole batch, the first document's: newer offline edits dropped, or old ones overwriting newer server changes | each row checked against its own stamp |
+| A reload while a pull is being written | the page was pushed back as local changes and the server rewrote every row's `updated_at` | rows with no server version and a server stamp are not pushed |
+| A local delete | kept the server's `updated_at`: refused if the row had changed on the server since the last pull | stamped like an edit, and judged like one |
 | A pushed row the server did not write | silent | console, Sentry, a sentence in the end-of-cycle snackbar and a notification |
 | A write committed after a newer one was pulled | lost for that client for good, reload included: the checkpoint is past its `updated_at` | pulled again: the query reaches five minutes before the checkpoint |
 | Token expiry check | valid to its last instant, and a token it could not decode threw: a garbage value left in storage kept the app from starting | ten seconds of margin, so a renewal does not race a request already on its way, and a token it cannot decode simply counts as expired |

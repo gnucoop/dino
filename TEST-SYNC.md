@@ -422,6 +422,29 @@ compaiono nella prima prova. Da segnalare con l'ora di ogni modifica e l'id dei 
 
 ---
 
+## 19. Ricaricare la pagina durante il primo sync
+
+**Prima di iniziare** — Serve un utente che vede molti form data (qualche migliaio) e l'accesso alla
+console di Hasura. In DevTools: Application → Storage → *Clear site data*.
+
+**Cosa fare** — Fare login e, mentre il primo sync sta ancora scaricando (la rotellina gira da qualche
+secondo), premere **F5**. Lasciare finire il sync dopo il ricaricamento. Poi, nella console di Hasura
+(Data → SQL), eseguire per `form_data` e per `"case"`:
+
+```sql
+SELECT updated_at, count(*) FROM form_data GROUP BY updated_at ORDER BY count(*) DESC LIMIT 5;
+```
+
+**Cosa deve succedere** — Nessun gruppo nuovo con l'ora della prova: il ricaricamento non rimanda al
+server i dati appena scaricati. Alla fine del sync nessun messaggio di modifiche non salvate, e nessuna
+notifica nuova.
+
+**È un bug se** — compare un gruppo di migliaia di righe con l'ora della prova (il dispositivo ha
+riscritto la collection), oppure il messaggio dice che alcune modifiche non sono state salvate senza che
+nessuno abbia modificato niente. Da segnalare con l'ora del ricaricamento.
+
+---
+
 ## Se compare "i dati sono corrotti"
 
 Non è una prova da provocare, è una situazione da riconoscere. Se il server rifiuta dei documenti — di

@@ -2418,6 +2418,11 @@ export class DataService implements IDataService {
     // response at hand.
     const graphQLRequest = state.graphQLRequest.bind(state);
     state.graphQLRequest = async queryParams => {
+      // A push left with nothing to send, every row a pulled echo (`isPulledEcho`), succeeds
+      // without a request: an empty query would be an error, and rxdb would retry it for ever.
+      if (queryParams.query === '') {
+        return {data: {[`insert_${collection.name}`]: {affected_rows: 0, returning: []}}};
+      }
       const result = await graphQLRequest(queryParams);
       if (result?.errors == null && /^\s*mutation\b/.test(queryParams.query)) {
         const refused = refusedPushRows(queryParams.variables, result?.data);
