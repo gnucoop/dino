@@ -39,6 +39,31 @@ import {PullQueryExtraParams} from './pull-query-extra-params';
 import {PushQueryExtraParams} from './push-query-extra-params';
 
 const MAX_ITERATIONS = 100;
+
+/**
+ * How many documents share one field of a push mutation, and the `_or` of its conflict guard.
+ */
+export const PUSH_GUARD_CHUNK_SIZE = 100;
+
+/**
+ * How far before the checkpoint a pull reaches back, in milliseconds.
+ *
+ * The server stamps `updated_at` with `NOW()`, which is the time its transaction started, not
+ * the time it committed. A slow write therefore becomes visible with a stamp older than writes
+ * that committed before it: a client that pulled one of those in the meantime holds a
+ * checkpoint past the slow write, and `updated_at >= checkpoint` would never return it. Asking
+ * again for what changed shortly before the checkpoint catches any write whose transaction
+ * lasted less than this. The documents pulled twice are the same server version as the local
+ * one, and rxdb leaves them alone.
+ */
+export const PULL_CHECKPOINT_OVERLAP_MS = 5 * 60 * 1000;
+
+/**
+ * A timestamp as the server writes it, ending with a UTC offset (`+00:00`). The app stamps its
+ * own writes with `toISOString()`, which ends with `Z`.
+ */
+const SERVER_TIMESTAMP = /[+-]\d{2}:\d{2}$/;
+
 const SYNC_IGNORED_PROPERTIES = ['_rev', '_attachments', '_id', '_meta'];
 const UPDATE_IGNORED_PROPERTIES = [...SYNC_IGNORED_PROPERTIES, 'id'];
 
@@ -56,18 +81,31 @@ export function pullQueryBuilder<T extends Model = Model>(
   return (doc: RxDocumentData<T> | null | undefined) => {
     /**
      * If there's no checkpoint document pulled, we start from the beginning.
-     * Otherwise, pull happens for all docs updated during the month before the checkpoint.
+     * Otherwise, pull happens for all docs updated since `PULL_CHECKPOINT_OVERLAP_MS` before
+     * the checkpoint. Only the query reaches back: the checkpoint itself is not moved.
+     * Once the overlap is closed (see {@link isPullOverlapClosed}) the pull resumes right
+     * after the checkpoint document instead, the ties on its `updated_at` broken by id.
      */
-    let docUpdatedAt: string;
-    if (doc == null || doc == undefined) {
-      docUpdatedAt = new Date(0).toUTCString();
+    const checkpoint = doc as unknown as PullCheckpoint | null | undefined;
+    let sinceCheckpoint: {[key: string]: unknown};
+    if (checkpoint == null) {
+      sinceCheckpoint = {updated_at: {_gte: `${new Date(0).toUTCString()}`}};
+    } else if (isPullOverlapClosed(checkpoint)) {
+      // The exact stamp, not a Date: `toUTCString()` drops the milliseconds and Postgres
+      // keeps microseconds, so `_eq` would never match.
+      sinceCheckpoint = {
+        _or: [
+          {updated_at: {_gt: checkpoint.updated_at}},
+          {updated_at: {_eq: checkpoint.updated_at}, id: {_gt: checkpoint.id}},
+        ],
+      };
     } else {
-      const docUpdate: Date = new Date(doc.updated_at);
-      docUpdatedAt = docUpdate.toUTCString();
+      const checkpointTime = new Date(checkpoint.updated_at).getTime();
+      const since = new Date(Math.max(0, checkpointTime - PULL_CHECKPOINT_OVERLAP_MS));
+      sinceCheckpoint = {updated_at: {_gte: `${since.toUTCString()}`}};
     }
     extraParams = extraParams || {};
     const currentChecks = extraParams.where || {};
-    const sinceCheckpoint = {updated_at: {_gte: `${docUpdatedAt}`}};
     // Without a backfill this is what it has always been: the current checks, and
     // everything changed since the checkpoint.
     //
@@ -75,24 +113,25 @@ export function pullQueryBuilder<T extends Model = Model>(
     // documents just granted, and the whole thing stays inside the `_and` of the
     // current checks. A document has to satisfy the permissions either way: the
     // backfill widens what the checkpoint hides, never what the permissions hide.
-    const where =
-      extraParams.backfillWhere != null
-        ? {
-            ...currentChecks,
-            _and: [
-              ...((currentChecks as {_and?: any[]})._and || []),
-              {_or: [sinceCheckpoint, extraParams.backfillWhere]},
-            ],
-          }
-        : {
-            ...currentChecks,
-            ...sinceCheckpoint,
-          };
+    // A closed overlap's `_or` goes inside the `_and` too, where it cannot meet an `_or` of the
+    // current checks.
+    const currentAnd = (currentChecks as {_and?: any[]})._and || [];
+    let where: {[key: string]: unknown};
+    if (extraParams.backfillWhere != null) {
+      where = {
+        ...currentChecks,
+        _and: [...currentAnd, {_or: [sinceCheckpoint, extraParams.backfillWhere]}],
+      };
+    } else if (sinceCheckpoint['_or'] != null) {
+      where = {...currentChecks, _and: [...currentAnd, sinceCheckpoint]};
+    } else {
+      where = {...currentChecks, ...sinceCheckpoint};
+    }
     const fields = extraParams.fields || getCollectionFields(collection);
     const query = `{
         ${collection.name}(
           where: ${JSON.stringify(where)},
-          order_by: [{updated_at: asc}]
+          order_by: [{updated_at: asc}, {id: asc}]
         ) {
           ${fields.join(' ')}
         }
@@ -109,6 +148,34 @@ export function pullQueryBuilder<T extends Model = Model>(
 export interface PullCheckpoint {
   id: string;
   updated_at: string;
+  /**
+   * Server time of a pull made at or after this checkpoint, from the `Date` header of its
+   * response. Absent when unknown, which keeps the overlap open.
+   */
+  pulledAt?: string;
+}
+
+/**
+ * Whether a pull can start right after the checkpoint, without reaching back.
+ *
+ * The overlap is there for writes whose transaction was still open when the checkpoint was
+ * pulled. A write stamped before the checkpoint commits within `PULL_CHECKPOINT_OVERLAP_MS` of
+ * it, the same assumption the overlap makes, so a pull made that long after the checkpoint
+ * saw it, and the overlap of that pull delivered it. From then on the overlap only fetches the
+ * same documents again - all of them, at every cycle, after an import whose rows share one
+ * stamp - and the pull can resume after the checkpoint document.
+ * @param checkpoint The checkpoint the pull starts from
+ */
+export function isPullOverlapClosed(checkpoint: PullCheckpoint): boolean {
+  if (checkpoint.pulledAt == null || !checkpoint.id) {
+    return false;
+  }
+  const pulledAt = new Date(checkpoint.pulledAt).getTime();
+  const checkpointTime = new Date(checkpoint.updated_at).getTime();
+  if (isNaN(pulledAt) || isNaN(checkpointTime)) {
+    return false;
+  }
+  return pulledAt >= checkpointTime + PULL_CHECKPOINT_OVERLAP_MS;
 }
 
 /**
@@ -126,25 +193,42 @@ export function startingPullCheckpoint(): PullCheckpoint {
  * checkpoint is handed back. Returning the starting checkpoint instead would rewind the
  * replication to the epoch, and the next pull would re-download the whole collection - which is
  * the steady state of a synced app, so the waste would repeat on every replication cycle.
+ *
+ * The pull reaches back `PULL_CHECKPOINT_OVERLAP_MS` before the checkpoint, so a response
+ * normally carries documents older than it. rxdb asks again as long as a response holds at
+ * least `pageSize` documents, and the query has no limit: when the documents changed within
+ * the overlap fill a page by themselves, every further request would return the same page.
+ * A full page is therefore handed over without the documents older than the checkpoint -
+ * the pull then behaves as it did before the overlap existed. Leave `pageSize` out while a
+ * backfill is pending: its documents are older than the checkpoint on purpose.
+ *
+ * The checkpoint carries the server time of the pull in `pulledAt`, which closes the overlap
+ * once it is far enough past the checkpoint (see {@link isPullOverlapClosed}). A page that
+ * dropped the overlap did not deliver it, so it does not record its time.
  * @param plainResponse The graphql server response
  * @param requestCheckpoint The checkpoint the pull was requested from, when available
+ * @param pageSize The pull batch size of the replication, when the overlap may be dropped
+ * @param pulledAt The server time of this pull, when known
  * @returns An object with all documents and a checkpoint
  */
 export function pullResponseModifier<T extends Model = Model>(
   plainResponse: RxDocumentData<T>[],
   requestCheckpoint?: PullCheckpoint | null,
+  pageSize?: number,
+  pulledAt?: string,
 ): {
   documents: RxDocumentData<T>[];
   checkpoint: PullCheckpoint;
 } {
-  const docs = plainResponse;
-  const lastDoc = lastOfArray(docs);
+  const docs = withoutOverlapOnFullPage(plainResponse, requestCheckpoint, pageSize);
+  const delivered = docs.length === plainResponse.length;
+  const lastDoc = lastOfArray(plainResponse);
   if (docs.length === 0 || lastDoc == undefined) {
     return {
       documents: docs,
       checkpoint:
         requestCheckpoint != null && requestCheckpoint.updated_at != null
-          ? requestCheckpoint
+          ? withPulledAt(requestCheckpoint, delivered ? pulledAt : undefined)
           : startingPullCheckpoint(),
     };
   }
@@ -159,9 +243,81 @@ export function pullResponseModifier<T extends Model = Model>(
     requestCheckpoint.updated_at != null &&
     new Date(lastCheckpoint.updated_at).getTime() < new Date(requestCheckpoint.updated_at).getTime()
   ) {
-    return {documents: docs, checkpoint: requestCheckpoint};
+    return {
+      documents: docs,
+      checkpoint: withPulledAt(requestCheckpoint, delivered ? pulledAt : undefined),
+    };
+  }
+  if (delivered && pulledAt != null) {
+    lastCheckpoint.pulledAt = pulledAt;
   }
   return {documents: docs, checkpoint: lastCheckpoint};
+}
+
+/**
+ * The same checkpoint with a later pull time, or unchanged when there is none.
+ * @param checkpoint The checkpoint kept
+ * @param pulledAt The server time of the pull that kept it, when known and delivered
+ */
+function withPulledAt(checkpoint: PullCheckpoint, pulledAt: string | undefined): PullCheckpoint {
+  if (pulledAt == null) {
+    return checkpoint;
+  }
+  const previous = checkpoint.pulledAt != null ? new Date(checkpoint.pulledAt).getTime() : NaN;
+  return !isNaN(previous) && previous >= new Date(pulledAt).getTime()
+    ? checkpoint
+    : {...checkpoint, pulledAt};
+}
+
+/**
+ * Drops the documents older than the requested checkpoint from a response that fills a
+ * page, so that the overlap alone cannot keep rxdb asking for the same page.
+ * @param docs The documents of the response, ordered by `updated_at` ascending
+ * @param requestCheckpoint The checkpoint the pull was requested from
+ * @param pageSize The pull batch size, or nothing to keep every document
+ */
+function withoutOverlapOnFullPage<T extends Model>(
+  docs: RxDocumentData<T>[],
+  requestCheckpoint: PullCheckpoint | null | undefined,
+  pageSize: number | undefined,
+): RxDocumentData<T>[] {
+  if (
+    pageSize == null ||
+    docs.length < pageSize ||
+    requestCheckpoint == null ||
+    requestCheckpoint.updated_at == null
+  ) {
+    return docs;
+  }
+  const checkpointTime = new Date(requestCheckpoint.updated_at).getTime();
+  if (isNaN(checkpointTime)) {
+    return docs;
+  }
+  return docs.filter(doc => !(new Date(doc.updated_at).getTime() < checkpointTime));
+}
+
+/**
+ * Whether a row about to be pushed is a pulled document going back unchanged.
+ *
+ * rxdb stores a pulled document and the server version it came with in two separate writes. A
+ * reload between them leaves the document with no server version, and rxdb then pushes it as a
+ * local change: a reload during a first sync sent whole pages back, and the guard let them through,
+ * since they carry the server's own `updated_at`, so the server rewrote every row with a new one.
+ * Such a row is recognised by its stamp: every local write, deletions included, stamps it with
+ * `toISOString()`, so a server stamp means nobody changed it here. The deletion flags tell
+ * nothing: a row deleted on the server is pulled with them.
+ * @param row The row rxdb hands to the push
+ */
+export function isPulledEcho<T extends Model>(
+  row: RxReplicationWriteToMasterRow<RxDocumentData<T>>,
+): boolean {
+  const doc = row.newDocumentState;
+  return (
+    row.assumedMasterState == null &&
+    doc != null &&
+    typeof doc.updated_at === 'string' &&
+    SERVER_TIMESTAMP.test(doc.updated_at)
+  );
 }
 
 /**
@@ -175,8 +331,9 @@ export function pushQueryBuilder<T extends Model = Model>(
 ): RxGraphQLReplicationPushQueryBuilder {
   const ucfCollectionName = ucfirst(collection.name);
   const updateFields = getCollectionUpdateFields(collection);
-  return (docs: RxReplicationWriteToMasterRow<RxDocumentData<T>>[]) => {
-    if (docs == null || docs.length <= 0 || docs[0] == null) {
+  return (rows: RxReplicationWriteToMasterRow<RxDocumentData<T>>[]) => {
+    const docs = (rows ?? []).filter(row => row != null && !isPulledEcho(row));
+    if (docs.length <= 0) {
       return {query: '', variables: {}};
     }
     if (isDevMode()) {
@@ -189,10 +346,6 @@ export function pushQueryBuilder<T extends Model = Model>(
     // let documents: RxReplicationWriteToMasterRow<T>[] = docs;
     // documents.forEach(dc => delete dc['_meta']);
     extraParams = extraParams || {};
-    const where = {
-      ...(extraParams.where || {}),
-      updated_at: {_lte: `${docs[0].newDocumentState.updated_at}`},
-    };
     const newDocs = docs.map(dc => {
       if (extraParams != null && extraParams.docModifier) {
         return extraParams.docModifier(dc.newDocumentState);
@@ -200,24 +353,106 @@ export function pushQueryBuilder<T extends Model = Model>(
       return dc.newDocumentState;
     });
 
-    const query = `
-      mutation Insert${ucfCollectionName}($docs: [${collection.name}_insert_input!]!) {
-        insert_${collection.name}(
-          objects: $docs,
+    // An existing row is overwritten only by a local version at least as recent as it, each
+    // row judged by its own `updated_at`. The guard used to take the first document's for the
+    // whole batch, and rxdb puts the new documents first and the edits in the order they were
+    // made: a backlog of edits was checked against the oldest one - a newer edit was dropped in
+    // silence when the row had changed on the server since - and a backlog that also created a
+    // document against that one, letting old edits overwrite newer server changes.
+    //
+    // Postgres evaluates the `_or` for every conflicting row, so the rows go in chunks, each
+    // its own field of the same mutation: Hasura runs them in one transaction, and the cost
+    // stays linear instead of quadratic in the size of the batch.
+    const fields: string[] = [];
+    const params: string[] = [];
+    const variables: {[name: string]: unknown} = {};
+    for (let start = 0; start < docs.length; start += PUSH_GUARD_CHUNK_SIZE) {
+      const chunk = docs.slice(start, start + PUSH_GUARD_CHUNK_SIZE);
+      const index = start / PUSH_GUARD_CHUNK_SIZE;
+      const variable = index === 0 ? 'docs' : `docs_${index}`;
+      const alias = index === 0 ? '' : `insert_${collection.name}_${index}: `;
+      const rowGuards = {
+        _or: chunk.map(dc => ({
+          id: {_eq: dc.newDocumentState.id},
+          updated_at: {_lte: `${dc.newDocumentState.updated_at}`},
+        })),
+      };
+      const where = extraParams.where != null ? {_and: [extraParams.where, rowGuards]} : rowGuards;
+      params.push(`$${variable}: [${collection.name}_insert_input!]!`);
+      fields.push(`
+        ${alias}insert_${collection.name}(
+          objects: $${variable},
           on_conflict: {
             constraint: ${collection.name}_pkey,
             update_columns: [${updateFields.join(', ')}],
             where: ${JSON.stringify(where)}
         })
         {
+          affected_rows
           returning {id}
-        }
+        }`);
+      variables[variable] = newDocs.slice(start, start + PUSH_GUARD_CHUNK_SIZE);
+    }
+
+    const query = `
+      mutation Insert${ucfCollectionName}(${params.join(', ')}) {${fields.join('')}
       }
     `;
     const unquotedQuery = query.replace(/"([^"]+)":/g, '$1:');
-    const variables = {'docs': newDocs};
     return {query: unquotedQuery, variables};
   };
+}
+
+/**
+ * The rows of a push mutation that the server did not write.
+ *
+ * A row skipped by the conflict guard - its server version is newer, or the role's update
+ * filter excludes it - is not an error for Hasura. `affected_rows` counts what was written,
+ * whatever the role may read; `returning` lists only the rows the role can select, which
+ * leaves out a `form_data` pushed with `create` and no `view`, or a metric whose grant comes
+ * at the commit. So the count is exact, while `ids` - the rows sent and not returned - can
+ * also hold rows that were written but cannot be read.
+ * @param variables The variables of the push mutation, one array of documents per field
+ * @param data The `data` of the response, one `{affected_rows, returning: [{id}]}` per field
+ */
+export function refusedPushRows(
+  variables: {[name: string]: unknown} | null | undefined,
+  data: {[field: string]: unknown} | null | undefined,
+): {count: number; ids: string[]} {
+  const none = {count: 0, ids: []};
+  if (variables == null || data == null) {
+    return none;
+  }
+  let affected = 0;
+  const returned = new Set<string>();
+  for (const field of Object.values(data)) {
+    const result = field as {affected_rows?: unknown; returning?: {id?: unknown}[]} | null;
+    // An unknown shape reports nothing rather than every row.
+    if (typeof result?.affected_rows !== 'number') {
+      return none;
+    }
+    affected += result.affected_rows;
+    (Array.isArray(result.returning) ? result.returning : []).forEach(row => {
+      if (row?.id != null) {
+        returned.add(String(row.id));
+      }
+    });
+  }
+  const sent: string[] = [];
+  for (const docs of Object.values(variables)) {
+    if (Array.isArray(docs)) {
+      (docs as {id?: unknown}[]).forEach(doc => {
+        if (doc?.id != null) {
+          sent.push(String(doc.id));
+        }
+      });
+    }
+  }
+  const count = sent.length - affected;
+  if (count <= 0) {
+    return none;
+  }
+  return {count, ids: sent.filter(id => !returned.has(id))};
 }
 
 /**
@@ -230,7 +465,9 @@ export function pushQueryBuilder<T extends Model = Model>(
  * every successfully pushed document with `{id}` alone, losing all the other fields until
  * the next pull happened to rewrite it. Rows the server refused (skipped by the
  * `updated_at: {_lte: ...}` guard of the upsert) are absent from `returning`, so they were
- * never reported as conflicts either way: an empty list is the correct value here.
+ * never reported as conflicts either way: an empty list is the correct value here. They are
+ * found by {@link refusedPushRows} instead, since this modifier sees only the first field of the
+ * response.
  * @param _plainResponse The graphql server response, not needed to detect conflicts
  * @returns An empty array, meaning this push had no conflicts to resolve
  */

@@ -131,6 +131,37 @@ sequenceDiagram
 asked from is kept; `dev` reset it to the epoch, so a synced app re-downloaded whole collections on
 every cycle.
 
+**The pull reaches back five minutes before the checkpoint** (`PULL_CHECKPOINT_OVERLAP_MS`). The
+trigger `set_current_timestamp_updated_at` stamps `updated_at` with `NOW()`, the time the transaction
+*started*, while the row becomes visible only when it *commits*. A slow write — a large push, a mutation
+waiting on a lock, a heavy trigger — is therefore stamped earlier than a fast write by someone else
+that commits before it. A client that pulls in between gets the fast one, moves its checkpoint past the
+slow one's stamp, and `updated_at >= checkpoint` never returns the slow write: not on the next cycle,
+not after a reload, since the checkpoint is stored. The overlap asks again for what changed shortly
+before the checkpoint, and only the query reaches back: the stored checkpoint does not move, and the
+response modifier never lets it go backwards. The documents pulled twice are the server version the
+client already holds; rxdb finds them equal to the local state and writes nothing — no revision, no
+`received$`, no push — and one with an unpushed local change is left aside as on any pull. The second
+pull of the checkpoint document itself is not new: the checkpoint is truncated to the second, so every
+pull already brought it again.
+
+**The overlap closes once it has done its job.** It is anchored on the checkpoint, not on the clock, so
+in a quiet collection it would bring back the last five minutes of changes at every cycle for as long
+as nothing newer arrives - after an import, thousands of rows each time. And an import, pushed in one
+mutation, is one transaction: all its rows share one `updated_at`, which `_gte` returns again at every
+cycle even without the overlap. So each checkpoint carries `pulledAt`, the server time of the last pull
+that delivered it, read from the `Date` header of the response (Hasura lists it in
+`Access-Control-Expose-Headers`; the replication's `fetch` reads it for pulls only). A write stamped
+before the checkpoint commits within five minutes of it - the assumption of the overlap itself - so a
+pull made five minutes or more after the checkpoint has seen it, and its overlap delivered it. From then
+on (`isPullOverlapClosed`) the pull resumes right after the checkpoint document, on the pair:
+`updated_at > cp`, or `updated_at = cp` and `id > cp.id`, with the checkpoint's own string, microseconds
+included, and `order_by: [{updated_at: asc}, {id: asc}]`. The overlap reopens whenever the checkpoint
+moves. A full page that dropped the overlap does not record its time, and a checkpoint stored by an
+older client has no `pulledAt`: both keep the overlap open, as before. The `Date` header is when the
+response left, a little after the query's snapshot, so the five minutes shrink by the length of the
+query - seconds.
+
 **Push** sends what rxdb considers unpushed. A rejected push is retried three times, then the
 collection is given up on — §4.
 
@@ -288,6 +319,50 @@ session: a logout here would destroy the very data still to be exported, and a l
 since the token is fine and the documents are refused. The three "Resyncing" snackbars per round still
 appear.
 
+**An edit older than the server row is dropped, in silence.** The push is an upsert: a document the
+server does not have is inserted, and an existing row is overwritten only where the server's
+`updated_at` is not later than the local document's — the local stamp, taken from the device clock when
+the document was written. Each row is judged by its own stamp: the batch is split in chunks of
+`PUSH_GUARD_CHUNK_SIZE` (100), each a field of the same mutation with an `_or` of one `id` +
+`updated_at` clause per row, so Hasura runs them in one transaction and Postgres does linear work. On
+`dev` the whole batch shared the stamp of its first document, and rxdb puts the documents the server has
+never seen first and then the edits, oldest first. A backlog of edits was therefore judged by its oldest
+one, and a newer edit of a row changed on the server since was dropped; a backlog that also created a
+document was judged by that one, usually the latest, and old edits overwrote newer server changes. A
+refused row is not an error: Hasura answers normally, `returning` lists only what was written, the
+response modifier hands rxdb no conflicts, and rxdb records the local version as the server's (§8).
+
+**A refused row is reported, not recovered.** The rows sent are in the mutation's variables, and each
+of its fields answers with `affected_rows` and `returning {id}`; rxdb hands the push response modifier
+only the first field, so the comparison is made one level up, in the replication's `graphQLRequest`,
+wrapped in `_setupCollectionSync` (`refusedPushRows` in `sync-utils.ts`). Fewer affected rows than rows
+sent means the server left some alone: their version is newer, or the role's update permission filters
+them out - the client cannot tell which. The count comes from `affected_rows` because `returning` lists
+only what the role may select: a `form_data` pushed with `create` and without `view`, or a metric created
+by a non-admin, whose grant arrives at the commit, is written and still missing from it. So the ids
+reported - sent and not returned - can include rows that were written. It goes to the console and to
+Sentry as a warning (the collection, how many, the first twenty candidate ids, never the content), and through `pushRefusedEvt` to the main nav. There, once per cycle, the end-of-cycle snackbar gets a
+sentence naming the collections and how many rows each lost, and pointing to the notifications - not a
+snackbar of its own, which the end-of-cycle one would replace two seconds later - and the user gets a
+`warning` notification saying the same and why, which stays after the snackbar is gone. Its text is
+translated when it is created, as for the other sync notifications.
+
+**A pulled document is never pushed back unchanged.** rxdb writes a pulled document and the server
+version it came with in two separate writes (the fork, then the meta instance); a reload between the two
+- an F5 during a first sync, which runs for a while - leaves the document with no server version, and
+rxdb pushes it as a local change. It carries the server's own `updated_at`, so the guard let it through
+and the server rewrote it with a new one: whole pages of 20000 rows, every other client then pulling the
+collection again, and a refused-rows report for the second round. `pushQueryBuilder` now leaves out
+every row that has no server version and a server stamp - an offset such as `+00:00`, where every local
+write stamps `toISOString()`, ending with `Z` (`isPulledEcho` in `sync-utils.ts`). rxdb counts it as
+pushed and records it as the server version, which is what it is. The deletion flags cannot tell the
+two apart, since a row deleted on the server is pulled with them, so a delete is now stamped like any
+other local write. That changes how the guard treats it: as an edit, it wins over server changes made
+before it and loses to later ones, where it used to be refused if the row had changed on the server at
+all since the last pull. A push left empty makes no request. The one thing this gives up is using a
+backup to fill a server that lost its rows: restored copies of server rows are no longer pushed - backups
+go to serverless instances, where nothing is pushed anyway.
+
 **A push refused for lack of permission gives up at once.** Hasura answers `permission-error` when the
 row fails the check of the role's insert or update permission — the user is not allowed to write that
 document, whatever the order the replications ran in. Retrying cannot change the answer, so the
@@ -404,6 +479,11 @@ one shared refresh and no logout risk.
 | Interceptor on 401 | replayed the request into the void, returned null to the caller | refreshes, replays, returns the real response |
 | Token renewal cost | full replication restart, whole-collection re-pull, mass push | `setHeaders()` on the running replication |
 | Empty pull response | checkpoint reset to the epoch, endless re-pull | the requested checkpoint is kept |
+| The `updated_at` guard of a push | one stamp for the whole batch, the first document's: newer offline edits dropped, or old ones overwriting newer server changes | each row checked against its own stamp |
+| A reload while a pull is being written | the page was pushed back as local changes and the server rewrote every row's `updated_at` | rows with no server version and a server stamp are not pushed |
+| A local delete | kept the server's `updated_at`: refused if the row had changed on the server since the last pull | stamped like an edit, and judged like one |
+| A pushed row the server did not write | silent | console, Sentry, a sentence in the end-of-cycle snackbar and a notification |
+| A write committed after a newer one was pulled | lost for that client for good, reload included: the checkpoint is past its `updated_at` | pulled again: the query reaches five minutes before the checkpoint |
 | Token expiry check | valid to its last instant, and a token it could not decode threw: a garbage value left in storage kept the app from starting | ten seconds of margin, so a renewal does not race a request already on its way, and a token it cannot decode simply counts as expired |
 | Sync spinner | turned while nothing could replicate, stayed on with no active sync | off when there is nothing to wait for |
 | Sync badge | fed only by push retries and failed registrations | also by a token that cannot be renewed, and it no longer blinks off |
@@ -504,6 +584,33 @@ meantime, which `grant_new_metric_to_creator` does not touch. That group then st
 its permissions, until an admin changes it again or the user logs in without local data. The server
 still does not send the data it granted.
 
+**A write whose transaction outlasts the overlap is still missed.** The pull reaches back five
+minutes before the checkpoint (§2.3): a transaction that commits more than five minutes after it
+started, while another write to the same table commits and is pulled in between, leaves its rows
+behind on that client, as every slow write did before. A Hasura mutation lasts seconds at most; this takes
+a migration or a script holding a transaction open, and those should touch `updated_at` again just
+before committing, or be followed by an `UPDATE … SET updated_at = now()` on the rows they changed. A
+server clock stepped back by more than the overlap has the same effect.
+
+**A refused edit is told, but not kept.** An edit the server refuses because its row is newer (§4)
+is reported at the end of the cycle, and nothing more: no badge, and rxdb records the local version as
+the server's. The device keeps showing it until a pull brings the server row again, which then
+replaces it, and the edit exists nowhere. That happens when the row changes on the server again, and
+also - since the pull reaches back five minutes before the checkpoint (§2.3) - at the next pull when
+the server row is among the last changes of the collection, which a row just edited by someone else
+often is. Within one batch every row is judged by its own stamp, but that stamp still comes from the
+device clock: a device whose clock runs behind the server's loses its edits of rows changed on the
+server within that lag. Keeping a copy of the refused version, and stamping on the server instead, are
+both open.
+
+**A full page drops the overlap.** rxdb asks again as long as a response holds at least
+`batchSizePull` documents, and the query has no limit (§10.1): if the documents changed within the
+five minutes before the checkpoint fill a page by themselves, every request would return the same
+page. A full page is therefore handed over without the documents older than the checkpoint — a slow
+write among them is missed, as it was before the overlap existed. It takes twenty thousand documents
+one client can see, changed within five minutes: an import or a bulk update. While a backfill is
+pending nothing is dropped, since its documents are older than the checkpoint on purpose.
+
 **The token lives in two places.** A running replication carries the token it was created with, while
 the auth checks read `localStorage`. They cannot diverge in normal use, but a second tab can do it: a
 logout there clears the storage while this tab keeps replicating with the token it holds in memory, and
@@ -556,6 +663,12 @@ REFRESH IN …`, `AUTH TOKEN REFRESH FAILED`, `COULD NOT REFRESH THE AUTH TOKEN 
     Offline, or with a sync running, the icon still opens the dialog: *delete* is off with a line saying
     why, *keep the data* works.
 
+12. **A slow write.** On a test database, with the app open on a list of form data: in one `psql`
+    session `BEGIN; UPDATE form_data SET _deleted = true WHERE id = '<A>'; SELECT pg_sleep(20);
+    COMMIT;`, and during the sleep, in another, `UPDATE form_data SET _deleted = true WHERE id =
+    '<B>';`. B disappears from the list at once, A within seconds of the commit (with `live: false`,
+    after a tap on the icon). A still in the list after a reload is the bug the overlap fixes.
+
 Steps 10 and 11 destroy the local database on purpose — they are the proof that the destructive path
 still works when it should. Leave them last.
 
@@ -604,6 +717,10 @@ away with small pages.
    `_or: [{updated_at: {_gt: cp}}, {_and: [{updated_at: {_eq: cp}}, {id: {_gt: cp.id}}]}]` with
    `order_by: [{updated_at: asc}, {id: asc}]`, combined inside the `_and` of the permission checks.
    Combined wrongly it **loses documents** instead of duplicating them: it needs its own tests.
+   The keyset is already used once the overlap is closed (§2.3), on the exact checkpoint string, but
+   it does not replace the overlap, which exists because a row can appear *behind* the checkpoint
+   after the fact. With a limit, the overlap has to be pulled before resuming from the
+   key — or the page loops on it — and a full page must not end inside it.
 2. **The checkpoint loses its fractions.** `new Date(doc.updated_at).toUTCString()` truncates to the
    second. With `_gte` that only re-downloads a few documents; with the keyset an `_eq` on a truncated
    value never matches, and more documents than the limit within one second loop again. The server's

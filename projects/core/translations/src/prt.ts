@@ -926,4 +926,8 @@ export const PRT: Translation = {
   'This report is not available on this device':
     'Este relatório não está disponível neste dispositivo',
   'The file is larger than 20 MB': 'O ficheiro tem mais de 20 MB',
+  'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
+    'Algumas alterações não foram guardadas no servidor, porque os mesmos registos foram alterados mais recentemente ou não tem permissão para os alterar: {{refusedChanges}}.',
+  'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.':
+    'Algumas alterações não foram guardadas no servidor: {{refusedChanges}}. Verifique as suas notificações.',
 };

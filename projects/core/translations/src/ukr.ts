@@ -962,4 +962,8 @@ export const UKR: Translation = {
   'This form is not available on this device': 'Ця форма недоступна на цьому пристрої',
   'This report is not available on this device': 'Цей звіт недоступний на цьому пристрої',
   'The file is larger than 20 MB': 'Файл більший за 20 МБ',
+  'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
+    'Деякі зміни не збережено на сервері, бо ці самі записи було змінено пізніше або у вас немає дозволу їх змінювати: {{refusedChanges}}.',
+  'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.':
+    'Деякі зміни не збережено на сервері: {{refusedChanges}}. Будь ласка, перевірте сповіщення.',
 };

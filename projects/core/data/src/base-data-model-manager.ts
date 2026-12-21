@@ -310,12 +310,17 @@ export abstract class BaseDataModelManager<T extends Model = Model, R extends T 
           if (!this.canDelete(doc, context)) {
             return throwError(() => new Error('Deletion not allowed'));
           } else {
-            return this._dataService
-              .update<T, R>(this._modelName, doc, {_deleted: true, is_deleted: true} as Partial<R>)
-              .pipe(
-                map(_ => doc as R),
-                catchError(err => throwError(() => new Error(err))),
-              );
+            // Stamped like any other local write: the push tells a local change from a pulled
+            // document going back by its stamp (`isPulledEcho`).
+            const deletion = {
+              _deleted: true,
+              is_deleted: true,
+              updated_at: new Date().toISOString(),
+            } as Partial<R>;
+            return this._dataService.update<T, R>(this._modelName, doc, deletion).pipe(
+              map(_ => doc as R),
+              catchError(err => throwError(() => new Error(err))),
+            );
           }
         }
       }),

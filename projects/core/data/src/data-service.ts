@@ -112,6 +112,7 @@ import {
   BulkInsertResult,
   CollectionChangedEvent,
   IDataService,
+  PushRefusedEvent,
   SyncErrorEvent,
 } from './data-service-interface';
 import {DEFAULT_SYNC_OPTIONS, fillConfigDefaultValues} from './data-service-utils';
@@ -127,6 +128,7 @@ import {
   pullResponseModifier,
   pushResponseModifier,
   pushQueryBuilder,
+  refusedPushRows,
   subscriptionQueryBuilder,
 } from './sync-utils';
 import {Client} from 'graphql-ws';
@@ -296,6 +298,11 @@ const TOKEN_RENEWAL_SYNC_PROBLEM = 'authentication';
 const MAX_TOKEN_RENEWAL_FAILURES = 3;
 
 /**
+ * How many ids of the rows a push left unwritten go in the report of that push.
+ */
+const MAX_REPORTED_REFUSED_IDS = 20;
+
+/**
  * The local storage key holding the timestamp of the last completed replication cycle.
  */
 const LAST_SYNC_AT_STORAGE_KEY = 'dino_last_sync_at';
@@ -371,6 +378,11 @@ export class DataService implements IDataService {
    * Emits when a collection could not be synced even after the retry attemps.
    */
   readonly couldNotSyncEvt: EventEmitter<SyncErrorEvent> = new EventEmitter<SyncErrorEvent>();
+
+  /**
+   * Emits when the server did not write some rows of a push, without an error.
+   */
+  readonly pushRefusedEvt: EventEmitter<PushRefusedEvent> = new EventEmitter<PushRefusedEvent>();
 
   private _collectionChanged: EventEmitter<CollectionChangedEvent> =
     new EventEmitter<CollectionChangedEvent>();
@@ -2169,6 +2181,24 @@ export class DataService implements IDataService {
   }
 
   /**
+   * Reports the rows of a push that the server did not write: to Sentry and the console,
+   * and to the user through {@link pushRefusedEvt}. Ids only, never the documents.
+   * @param collection The collection pushed
+   * @param count How many rows were not written
+   * @param ids The rows sent and not returned, a superset when some written rows are not readable
+   */
+  private _reportRefusedPush(collection: string, count: number, ids: string[]): void {
+    const shown = ids.slice(0, MAX_REPORTED_REFUSED_IDS);
+    const more = ids.length > shown.length ? ` and ${ids.length - shown.length} more` : '';
+    const message =
+      `The server did not write ${count} pushed row(s) of "${collection}", ` +
+      `newer on the server or not writable by this user, among: ${shown.join(', ')}${more}`;
+    console.warn(message);
+    this._ehms?.captureErrorMessage(message, 'warning');
+    this.pushRefusedEvt.emit({collection, count, ids});
+  }
+
+  /**
    * Reports a collection that could not be created.
    *
    * A collection that fails to register is never synced again for the whole
@@ -2336,6 +2366,26 @@ export class DataService implements IDataService {
 
     const actSyncs = this._activeSyncs.getValue();
     this._stopCollectionSync(collection.name);
+    const pullBatchSize =
+      this.config.syncOptions.batchSizePull ?? DEFAULT_SYNC_OPTIONS.batchSizePull;
+    // The server time of the pull in flight, read from the `Date` header of its response
+    // (Hasura exposes it to the browser). rxdb calls `fetch` synchronously from inside
+    // `graphQLRequest`, so the wrapper below hands each pull request its own holder before
+    // a push of the same replication can interleave. The pulls of one replication run one
+    // at a time, so the response modifier reads the time of its own pull.
+    let pendingPullTime: {value?: string} | undefined;
+    let lastPullTime: string | undefined;
+    const fetchWithServerTime = (input: RequestInfo | URL, init?: RequestInit) => {
+      const holder = pendingPullTime;
+      pendingPullTime = undefined;
+      return fetch(input, init).then(res => {
+        if (holder != null) {
+          const date = res.headers.get('Date');
+          holder.value = date != null ? new Date(date).toISOString() : undefined;
+        }
+        return res;
+      });
+    };
     const state = replicateGraphQL({
       ...this._dataConfig.value.syncOptions,
       collection,
@@ -2343,6 +2393,7 @@ export class DataService implements IDataService {
       headers: {'Authorization': `Bearer ${token}`},
       deletedField: '_deleted',
       retryTime: 5000,
+      fetch: fetchWithServerTime,
       pull: {
         queryBuilder: pullQueryBuilder(
           collection,
@@ -2355,10 +2406,19 @@ export class DataService implements IDataService {
           requestCheckpoint: any,
         ) {
           // The requested checkpoint is forwarded so that an empty response keeps
-          // it, instead of rewinding the replication to the epoch.
-          return pullResponseModifier(plainResponse, requestCheckpoint);
+          // it, instead of rewinding the replication to the epoch. The page size
+          // lets a full page drop the overlap before the checkpoint; not while a
+          // backfill is pending, whose documents are older than it on purpose.
+          const pulledAt = lastPullTime;
+          lastPullTime = undefined;
+          return pullResponseModifier(
+            plainResponse,
+            requestCheckpoint,
+            params.pullQueryExtraParams?.backfillWhere == null ? pullBatchSize : undefined,
+            pulledAt,
+          );
         } as RxGraphQLPullResponseModifier<any, RxDocumentData<Model>>,
-        batchSize: this.config.syncOptions.batchSizePull ?? DEFAULT_SYNC_OPTIONS.batchSizePull,
+        batchSize: pullBatchSize,
       },
       push: {
         queryBuilder: pushQueryBuilder(collection, params.pushQueryExtraParams),
@@ -2374,6 +2434,32 @@ export class DataService implements IDataService {
         batchSize: this.config.syncOptions.batchSizePush ?? DEFAULT_SYNC_OPTIONS.batchSizePush,
       },
     });
+
+    // A push has one field per chunk, and its response modifier sees only the first one:
+    // the rows the server left unwritten are worked out here, with the whole request and
+    // response at hand. A pull gets here the holder for its server time.
+    const graphQLRequest = state.graphQLRequest.bind(state);
+    state.graphQLRequest = async queryParams => {
+      // A push left with nothing to send, every row a pulled echo (`isPulledEcho`), succeeds
+      // without a request: an empty query would be an error, and rxdb would retry it for ever.
+      if (queryParams.query === '') {
+        return {data: {[`insert_${collection.name}`]: {affected_rows: 0, returning: []}}};
+      }
+      const isPush = /^\s*mutation\b/.test(queryParams.query);
+      const pullTime: {value?: string} | undefined = isPush ? undefined : {};
+      pendingPullTime = pullTime;
+      const result = await graphQLRequest(queryParams);
+      if (!isPush) {
+        lastPullTime = pullTime?.value;
+      }
+      if (result?.errors == null && isPush) {
+        const refused = refusedPushRows(queryParams.variables, result?.data);
+        if (refused.count > 0) {
+          this._reportRefusedPush(collection.name, refused.count, refused.ids);
+        }
+      }
+      return result;
+    };
 
     /*
     ERROR_MESSAGES GraphQL replication

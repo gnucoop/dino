@@ -308,6 +308,20 @@ describe('Data Model Manager - CRUD methods', () => {
     expect(deleteSpy).toHaveBeenCalled();
   });
 
+  it('stamps a deletion like any other local write', async () => {
+    const object = {name: 'stampedDummy', author: 'user@dino.gnu', created_at: currentDate};
+    const inserted = await firstValueFrom(dummyManager!.create(object).pipe(take(1)));
+    const updateSpy = vi.spyOn(dataService, 'update');
+
+    await firstValueFrom(dummyManager!.delete(inserted!.id).pipe(take(1)));
+
+    // A deletion keeping the server's stamp would look, to the push, like a pulled document
+    // going back unchanged (`isPulledEcho`), and would never reach the server.
+    expect(updateSpy.mock.calls[0][2]).toEqual(
+      expect.objectContaining({_deleted: true, updated_at: expect.stringMatching(/Z$/)}),
+    );
+  });
+
   it('should update an existing object from the database', async () => {
     const object = {name: 'newDummy', created_at: currentDate};
     const modifySpy = vi.spyOn(ageAuthPermission, 'canModify');

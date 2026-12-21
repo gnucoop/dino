@@ -928,4 +928,8 @@ export const ESP: Translation = {
   'This report is not available on this device':
     'Este informe no está disponible en este dispositivo',
   'The file is larger than 20 MB': 'El archivo supera los 20 MB',
+  'Some changes were not saved on the server, because the same records were changed more recently or you are not allowed to change them: {{refusedChanges}}.':
+    'Algunos cambios no se han guardado en el servidor, porque los mismos registros se modificaron más recientemente o no tiene permiso para modificarlos: {{refusedChanges}}.',
+  'Some changes were not saved on the server: {{refusedChanges}}. Please check your notifications.':
+    'Algunos cambios no se han guardado en el servidor: {{refusedChanges}}. Compruebe sus notificaciones.',
 };

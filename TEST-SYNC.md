@@ -362,6 +362,87 @@ per l'amministratore i gruppi non cambiano. Il badge di sync resta spento.
 gruppi; un caso creato sparisce dopo la sincronizzazione; oppure un gruppo si ritrova lo stesso caso
 due volte.
 
+## 17. Una modifica lenta non si perde
+
+**Prima di iniziare** — Serve uno sviluppatore con accesso `psql` a un database **di prova** (mai
+quello di produzione), e due form data visibili all'utente di prova: chiamiamoli A e B. Il caso da cui
+nasce la prova: un utente cancella 28 form data su un dispositivo, un secondo dispositivo le riceve
+tutte, un terzo ne riceve una sola, e le altre 27 non arrivano più, nemmeno ricaricando la pagina.
+
+**Cosa fare** — Aprire l'app con l'utente di prova sulla lista che contiene A e B. Lo sviluppatore, in
+una prima sessione `psql`, lancia:
+
+```sql
+BEGIN;
+UPDATE form_data SET _deleted = true WHERE id = '<id di A>';
+SELECT pg_sleep(20);
+COMMIT;
+```
+
+e, durante i 20 secondi di attesa, in una seconda sessione:
+
+```sql
+UPDATE form_data SET _deleted = true WHERE id = '<id di B>';
+```
+
+Su un'istanza con `live: false`, toccare l'icona di sync dopo che B è sparito e di nuovo dopo la fine
+dei 20 secondi. Infine ricaricare la pagina.
+
+**Cosa deve succedere** — B sparisce subito dalla lista; A sparisce pochi secondi dopo la fine
+dell'attesa (o al tocco successivo dell'icona). Dopo il ricaricamento non c'è nessuno dei due.
+
+**È un bug se** — A resta nella lista, anche dopo aver ricaricato la pagina: il dispositivo ha saltato
+una modifica e non la recupererà più da solo. Da segnalare con l'ora esatta e gli id dei due record.
+
+## 18. Modifiche offline e modifiche di un altro utente
+
+**Prima di iniziare** — Servono due dispositivi (o due browser) con lo stesso utente o con due utenti che
+vedono gli stessi form data, e tre form data esistenti: A, B e C. Gli orologi dei dispositivi devono
+essere giusti.
+
+**Cosa fare** — Sul dispositivo 1, **staccare la rete** e modificare, in quest'ordine, C, poi A, poi B,
+lasciando passare un minuto tra una modifica e l'altra. Tra la modifica di A e quella di B, sul
+dispositivo 2 (online) modificare B e sincronizzare. Poi riattaccare la rete del dispositivo 1 e
+sincronizzare. Infine sincronizzare il dispositivo 2.
+
+**Cosa deve succedere** — Sul server, e sul dispositivo 2 dopo la sincronizzazione, A, B e C hanno le
+modifiche del dispositivo 1: per B vale quella del dispositivo 1, che è la più recente.
+
+**Variante** — Ripetere, ma questa volta la modifica di C sul dispositivo 2 si fa **dopo** quella di C
+sul dispositivo 1 (ancora offline), e prima di riattaccare la rete il dispositivo 1 crea anche un form
+data nuovo. Deve vincere la modifica di C del dispositivo 2, la più recente; il form data nuovo arriva
+sul server. Alla fine della sincronizzazione del dispositivo 1 il messaggio in basso dice che alcune
+modifiche non sono state salvate sul server, nomina «form data (1)» e rimanda alle notifiche, dove c'è
+una notifica nuova che dice la stessa cosa e il perché: è la C del dispositivo 1, rifiutata perché più
+vecchia. Nella prima prova né il messaggio né la notifica devono comparire.
+
+**È un bug se** — una modifica più recente sparisce: la B del dispositivo 1 nella prima prova, la C del
+dispositivo 2 nella variante. È un bug anche se nella variante il messaggio o la notifica non compaiono, o se
+compaiono nella prima prova. Da segnalare con l'ora di ogni modifica e l'id dei record.
+
+---
+
+## 19. Ricaricare la pagina durante il primo sync
+
+**Prima di iniziare** — Serve un utente che vede molti form data (qualche migliaio) e l'accesso alla
+console di Hasura. In DevTools: Application → Storage → *Clear site data*.
+
+**Cosa fare** — Fare login e, mentre il primo sync sta ancora scaricando (la rotellina gira da qualche
+secondo), premere **F5**. Lasciare finire il sync dopo il ricaricamento. Poi, nella console di Hasura
+(Data → SQL), eseguire per `form_data` e per `"case"`:
+
+```sql
+SELECT updated_at, count(*) FROM form_data GROUP BY updated_at ORDER BY count(*) DESC LIMIT 5;
+```
+
+**Cosa deve succedere** — Nessun gruppo nuovo con l'ora della prova: il ricaricamento non rimanda al
+server i dati appena scaricati. Alla fine del sync nessun messaggio di modifiche non salvate, e nessuna
+notifica nuova.
+
+**È un bug se** — compare un gruppo di migliaia di righe con l'ora della prova (il dispositivo ha
+riscritto la collection), oppure il messaggio dice che alcune modifiche non sono state salvate senza che
+nessuno abbia modificato niente. Da segnalare con l'ora del ricaricamento.
+
 ---
 
 ## Se compare "i dati sono corrotti"
