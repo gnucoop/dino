@@ -24,16 +24,15 @@ import {AjfReportsModule} from '@ajf/material/reports';
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
-import {MatDividerModule} from '@angular/material/divider';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
-import {MatMenuModule} from '@angular/material/menu';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatSelectModule} from '@angular/material/select';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import {MatStepperModule} from '@angular/material/stepper';
 import {FormMetricSelectorModule} from '@dino/material/form-metric-selector';
 import {LoadingSpinnerModule as DinoLoadingSpinnerModule} from '@dino/material/loading-spinner';
+import {ReportExportMenuModule} from '@dino/material/report-export-menu';
 import {AjfTranslocoModule} from '@ajf/core/transloco';
 
 import {EditReport} from './edit-report';
@@ -50,15 +49,14 @@ import {TourMatMenuModule} from 'ngx-ui-tour-md-menu';
     FormMetricSelectorModule,
     LangsModule,
     MatButtonModule,
-    MatDividerModule,
     MatFormFieldModule,
     MatIconModule,
-    MatMenuModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatSnackBarModule,
     MatStepperModule,
+    ReportExportMenuModule,
     TourMatMenuModule,
   ],
   declarations: [EditReport],

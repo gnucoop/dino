@@ -4,6 +4,7 @@ import {
   AjfReportInstance,
   automaticReport,
   createReportInstance,
+  downloadReportDoc,
   exportReportXlsx,
   openReportPdf,
 } from '@ajf/core/reports';
@@ -23,7 +24,9 @@ import {FormData, FormDataManager, FormInfo, FormSchema, FormSchemaManager} from
 import {FilterItem, FiltersService, NodeVisibility, sectionStorageKey} from '@dino/core/list';
 import {UserDataManager, UserGroupManager} from '@dino/core/users';
 import {ListDataSource} from '@dino/material/list';
+import {ReportExportOrientation} from '@dino/material/report-export-menu';
 import {SearchFiltersBar} from '@dino/material/search-filters-bar';
+import {AlignmentType, HeadingLevel, Paragraph} from 'docx';
 import {combineLatest, Observable, Subject} from 'rxjs';
 import {
   debounceTime,
@@ -255,21 +258,42 @@ export class FormsChartsComponent implements AfterViewInit, OnDestroy {
   }
 
   /** Opens the current report as a PDF. */
-  exportPdf(): void {
+  exportPdf(orientation: ReportExportOrientation): void {
     if (this.instance == null) {
       return;
     }
-    const label = this._formSchema?.label || this._formSchema?.name || '';
     const header: any[] = [
-      {text: label, fontSize: 22, bold: true, alignment: 'center', margin: [0, 0, 0, 10]},
       {
-        text: `${this._translateService.translate('Items found')}: ${this.recordCount}`,
+        text: this._reportLabel(),
+        fontSize: 22,
+        bold: true,
+        alignment: 'center',
+        margin: [0, 0, 0, 10],
+      },
+      {
+        text: this._itemsFoundText(),
         fontSize: 14,
         alignment: 'left',
         margin: [0, 0, 0, 10],
       },
     ];
-    openReportPdf(this.instance, 'portrait', undefined, header);
+    openReportPdf(this.instance, orientation, undefined, header);
+  }
+
+  /** Downloads the current report as a Word document. */
+  exportDocx(orientation: ReportExportOrientation): void {
+    if (this.instance == null) {
+      return;
+    }
+    const header: Paragraph[] = [
+      new Paragraph({
+        heading: HeadingLevel.HEADING_1,
+        alignment: AlignmentType.CENTER,
+        text: this._reportLabel(),
+      }),
+      new Paragraph({text: this._itemsFoundText()}),
+    ];
+    downloadReportDoc(this.instance, header, orientation as any);
   }
 
   /** Downloads the exportable widgets of the current report as an Excel file. */
@@ -314,6 +338,14 @@ export class FormsChartsComponent implements AfterViewInit, OnDestroy {
       );
       this.filtersBar.initFilters();
     }
+  }
+
+  private _reportLabel(): string {
+    return this._formSchema?.label || this._formSchema?.name || '';
+  }
+
+  private _itemsFoundText(): string {
+    return `${this._translateService.translate('Items found')}: ${this.recordCount}`;
   }
 
   private _countFilters(queryString: string): number {
