@@ -1,0 +1,53 @@
+dinoapp-forms-charts {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 73px);
+
+  // Mirror the Map and Table toolbars so the breadcrumb and the view switcher stay in the
+  // same place when switching views.
+  .dino-charts-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-content: center;
+    min-height: 56px;
+  }
+
+  .dino-charts-count {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    flex: 1 0 auto;
+    align-self: center;
+    position: relative;
+    margin: auto;
+    margin-right: 10px;
+
+    @media only screen and (min-width: 660px) {
+      bottom: 8px;
+    }
+
+    .mat-icon {
+      opacity: 30%;
+      margin-right: 4px;
+    }
+  }
+
+  .dino-charts-note,
+  .dino-charts-loading,
+  .dino-charts-empty {
+    margin: 8px 16px;
+    opacity: 0.7;
+  }
+
+  .dino-charts-report {
+    flex: 1 1 auto;
+    padding: 0 16px 16px;
+    overflow-x: auto;
+  }
+
+  @media only screen and (max-width: 599px) {
+    min-height: calc(100vh - 65px);
+  }
+}

@@ -18,6 +18,12 @@ const routes: Routes = [
         data: {breadcrumbs: [{label: ':form_schema_id', parametrical: true}]},
       },
       {
+        path: 'charts',
+        loadChildren: () =>
+          import('../forms-charts/forms-charts.module').then(m => m.FormsChartsModule),
+        data: {breadcrumbs: [{label: ':form_schema_id', parametrical: true}, {label: 'Charts'}]},
+      },
+      {
         path: 'map',
         loadChildren: () =>
           import('../forms-map/forms-map.module').then(m => m.FormsMapModule),

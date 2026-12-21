@@ -32,6 +32,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
 import {MatStepperModule} from '@angular/material/stepper';
 import {FormMetricSelectorModule} from '@dino/material/form-metric-selector';
 import {LoadingSpinnerModule as DinoLoadingSpinnerModule} from '@dino/material/loading-spinner';
+import {ReportExportMenuModule} from '@dino/material/report-export-menu';
 import {AjfTranslocoModule} from '@ajf/core/transloco';
 
 import {EditReport} from './edit-report';
@@ -55,6 +56,7 @@ import {TourMatMenuModule} from 'ngx-ui-tour-md-menu';
     MatSelectModule,
     MatSnackBarModule,
     MatStepperModule,
+    ReportExportMenuModule,
     TourMatMenuModule,
   ],
   declarations: [EditReport],
