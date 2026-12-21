@@ -72,7 +72,7 @@ export class CollectWidgetComponent {
           tiles: shown.map(f => ({
             id: f.id,
             label: f.label ?? f.name,
-            icon: f.icon && !f.icon.includes('icon-') ? f.icon : 'assignment',
+            icon: f.icon && !f.icon.includes('icon-') ? f.icon : 'list_alt',
             svgIcon: f.icon?.includes('icon-') ? f.icon : null,
             tone: tileTone(f.id),
             records: s.byForm[f.id] ?? 0,
