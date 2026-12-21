@@ -34,6 +34,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   EventEmitter,
   Inject,
   Input,
@@ -45,6 +46,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import {MatSnackBar, MatSnackBarRef, TextOnlySnackBar} from '@angular/material/snack-bar';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService, NetworkStatusService, User} from '@dino/core/auth';
 import {AreaManager} from '@dino/core/areas';
@@ -212,6 +214,11 @@ export class EditReport implements AfterViewInit {
   reportMetricsSelectorComponent!: QueryList<FormMetricSelector>;
 
   /**
+   * The stepper, rendered only once the report and its form data are loaded.
+   */
+  @ViewChildren(MatStepper) private _steppers!: QueryList<MatStepper>;
+
+  /**
    * The Report data id
    */
   reportId: Observable<string>;
@@ -349,6 +356,7 @@ export class EditReport implements AfterViewInit {
     readonly snackbar: MatSnackBar,
     private _auth: AuthService,
     private _cdr: ChangeDetectorRef,
+    private _destroyRef: DestroyRef,
     private _translateService: TranslocoService,
     private _route: ActivatedRoute,
     private _router: Router,
@@ -1338,6 +1346,31 @@ export class EditReport implements AfterViewInit {
     return formDataBySchema;
   }
 
+  /**
+   * A report opened in view mode starts on the data step: its first step is always completed,
+   * and the metrics step is shown only when the user goes back to it.
+   */
+  private _openOnDataStep(): void {
+    const stepper$ = this._steppers.changes.pipe(
+      startWith(this._steppers),
+      map((steppers: QueryList<MatStepper>) => steppers.first),
+      filter(stepper => stepper != null),
+    );
+    combineLatest([stepper$, this.isView])
+      .pipe(
+        filter(([_, isView]) => isView),
+        take(1),
+        // The stepper is reported while this view is being checked: move it in a new pass,
+        // once the [completed] binding of the first step has been set.
+        observeOn(asapScheduler),
+        takeUntilDestroyed(this._destroyRef),
+      )
+      .subscribe(([stepper]) => {
+        this._cdr.detectChanges();
+        stepper.next();
+      });
+  }
+
   ngAfterViewInit(): void {
     if (isDevMode()) {
       console.log(format(new Date(), 'HH:mm:ss') + '*** ngAfterViewInit ');
@@ -1423,6 +1456,7 @@ export class EditReport implements AfterViewInit {
           );
         }),
       );
+      this._openOnDataStep();
     } else {
       this.reportMetrics = this.reportData.pipe(
         switchMap(rd => {
