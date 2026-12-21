@@ -47,6 +47,7 @@ import {
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute} from '@angular/router';
 import {ActionTrigger, ActionTriggerData, InsertModel} from '@dino/core/data';
+import {FileUploadService} from '@dino/core/file-upload';
 import {
   FormData,
   FormSchema,
@@ -302,6 +303,7 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
     private frs: AjfFormRendererService,
     ts: TranslocoService,
     private _cdr: ChangeDetectorRef,
+    uploadService: FileUploadService,
   ) {
     // The lang collection must be created before querying it: `list()` waits on
     // the collection-created flag, which is only set by subscribing to `init()`.
@@ -493,6 +495,12 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
             return obsOf(null);
           }
           const data = frs.getFormValue();
+          // Files reach the record as base64, never the storage: an anonymous user cannot
+          // upload them. Flagged as the other forms do, so that once logged in the row shows
+          // its upload icon.
+          if (uploadService.hasFilesToUpload(data)) {
+            data['dino_filestoupload'] = true;
+          }
 
           let defaultFormStatus: string | null =
             formStatuses && formStatuses.length
