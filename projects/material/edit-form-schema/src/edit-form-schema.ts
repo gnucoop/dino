@@ -25,6 +25,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  ElementRef,
   EventEmitter,
   Input,
   OnDestroy,
@@ -221,6 +222,27 @@ export class EditFormSchema implements OnInit, OnDestroy {
    */
   @ViewChild(FormDepsEditor)
   depsEditor?: FormDepsEditor;
+
+  /**
+   * The Import and Save buttons overlaid on the tab-header row. Their width, which follows
+   * the language, is published as `--efs-row-actions-width` so that the header keeps clear
+   * of them and paginates its tabs instead of sliding under the buttons.
+   */
+  @ViewChild('rowActions')
+  set rowActions(ref: ElementRef<HTMLElement> | undefined) {
+    this._rowActionsObserver?.disconnect();
+    this._rowActionsObserver = undefined;
+    const el = ref?.nativeElement;
+    if (el == null || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    this._rowActionsObserver = new ResizeObserver(() =>
+      el.parentElement?.style.setProperty('--efs-row-actions-width', `${el.offsetWidth}px`),
+    );
+    this._rowActionsObserver.observe(el);
+  }
+
+  private _rowActionsObserver?: ResizeObserver;
 
   /**
    * The Form schema id
@@ -1087,6 +1109,7 @@ export class EditFormSchema implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this._rowActionsObserver?.disconnect();
     this._saveEvt.complete();
     this._autoReportSchemaGenerationEvt.complete();
     this._saveSub.unsubscribe();

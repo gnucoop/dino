@@ -47,6 +47,8 @@ export const PRT: Translation = {
     'Qualquer pessoa pode preenchê-los através do link público, sem iniciar sessão.',
   'Ungrouped': 'Sem grupo',
   'Not assigned to any group yet.': 'Ainda não atribuídos a nenhum grupo.',
+  'All in alphabetical order, without groups': 'Todos em ordem alfabética, sem grupos',
+  'All groups': 'Todos os grupos',
   'Anyone with this link can fill in the form, without logging in.':
     'Qualquer pessoa com este link pode preencher o formulário, sem iniciar sessão.',
   'Copy link': 'Copiar link',
@@ -926,4 +928,10 @@ export const PRT: Translation = {
   'This report is not available on this device':
     'Este relatório não está disponível neste dispositivo',
   'The file is larger than 20 MB': 'O ficheiro tem mais de 20 MB',
+  'Attachments': 'Anexos',
+  'There are no attachments in this form': 'Não há anexos neste formulário',
+  'Field': 'Campo',
+  'Size': 'Tamanho',
+  'Upload date': 'Data de carregamento',
+  'Not uploaded yet': 'Ainda não carregado',
 };

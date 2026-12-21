@@ -123,7 +123,7 @@ describe('dino forms collect - groups', {testIsolation: false}, () => {
 
   it('should show the tag bar with the All chip selected', () => {
     cy.get('.dino-collect-tagbar').should('exist');
-    cy.get('.dino-collect-chip-all').should('have.class', 'mat-mdc-chip-selected');
+    cy.get('.dino-collect-chip-all').first().should('have.class', 'mat-mdc-chip-selected');
   });
 
   it('should render one section per group', () => {
@@ -135,11 +135,11 @@ describe('dino forms collect - groups', {testIsolation: false}, () => {
   it('should keep only the section of the selected group', () => {
     cy.get('.dino-collect-chip:not(.dino-collect-chip-all)').first().click();
     cy.get('.dino-collect-section-head').should('have.length', 1);
-    cy.get('.dino-collect-chip-all').should('not.have.class', 'mat-mdc-chip-selected');
+    cy.get('.dino-collect-chip-all').first().should('not.have.class', 'mat-mdc-chip-selected');
   });
 
   it('should show every section again from the All chip', () => {
-    cy.get('.dino-collect-chip-all').click();
+    cy.get('.dino-collect-chip-all').first().click();
     cy.get('.dino-collect-chip:not(.dino-collect-chip-all)').then(chips => {
       cy.get('.dino-collect-section-head').should('have.length', chips.length);
     });

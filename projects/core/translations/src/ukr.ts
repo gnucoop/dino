@@ -47,6 +47,8 @@ export const UKR: Translation = {
     'Будь-хто може заповнити їх за публічним посиланням, без входу.',
   'Ungrouped': 'Без групи',
   'Not assigned to any group yet.': 'Ще не призначені до жодної групи.',
+  'All in alphabetical order, without groups': 'Усі за абеткою, без груп',
+  'All groups': 'Усі групи',
   'Anyone with this link can fill in the form, without logging in.':
     'Будь-хто з цим посиланням може заповнити форму, без входу.',
   'Copy link': 'Копіювати посилання',
@@ -962,4 +964,9 @@ export const UKR: Translation = {
   'This form is not available on this device': 'Ця форма недоступна на цьому пристрої',
   'This report is not available on this device': 'Цей звіт недоступний на цьому пристрої',
   'The file is larger than 20 MB': 'Файл більший за 20 МБ',
+  'Attachments': 'Вкладення',
+  'There are no attachments in this form': 'У цій формі немає вкладень',
+  'Field': 'Поле',
+  'Upload date': 'Дата завантаження',
+  'Not uploaded yet': 'Ще не завантажено',
 };

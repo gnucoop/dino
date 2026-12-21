@@ -47,6 +47,7 @@ import {
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute} from '@angular/router';
 import {ActionTrigger, ActionTriggerData, InsertModel} from '@dino/core/data';
+import {FileUploadService} from '@dino/core/file-upload';
 import {
   FormData,
   FormSchema,
@@ -302,6 +303,7 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
     private frs: AjfFormRendererService,
     ts: TranslocoService,
     private _cdr: ChangeDetectorRef,
+    uploadService: FileUploadService,
   ) {
     // The lang collection must be created before querying it: `list()` waits on
     // the collection-created flag, which is only set by subscribing to `init()`.
@@ -333,21 +335,27 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
     // holds one page per repetition, and a start message takes a page of its
     // own. Rather than keep a second copy of that arithmetic in step with the
     // renderer's, resolve it with the very pipe the renderer uses.
+    // The renderer's slides do not replay their last value, so they are subscribed to once
+    // per renderer and combined with the page: resubscribing on every page change would
+    // wait for the next change of the nodes, and keep the label of the first slide.
     const currentSlide = new AjfCurrentSlidePipe();
-    this.currentSlideLabel$ = combineLatest([this._formRenderer$, this.currentSlide$]).pipe(
-      switchMap(([fr, page]) =>
-        (fr ? fr.slides : obsOf([] as AjfSlideInstance[])).pipe(
-          map(slides => {
-            const cur = currentSlide.transform(
-              slides,
-              page,
-              fr?.hasStartMessage ?? false,
-              fr?.hasEndMessage ?? false,
-            );
-            return cur.slide?.node?.label ?? null;
-          }),
-        ),
+    const slides$ = this._formRenderer$.pipe(
+      switchMap(fr =>
+        fr
+          ? fr.slides.pipe(map(slides => ({fr, slides})))
+          : obsOf({fr: null, slides: [] as AjfSlideInstance[]}),
       ),
+    );
+    this.currentSlideLabel$ = combineLatest([slides$, this.currentSlide$]).pipe(
+      map(([{fr, slides}, page]) => {
+        const cur = currentSlide.transform(
+          slides,
+          page,
+          fr?.hasStartMessage ?? false,
+          fr?.hasEndMessage ?? false,
+        );
+        return cur.slide?.node?.label ?? null;
+      }),
       shareReplay(1),
     );
 
@@ -487,6 +495,12 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
             return obsOf(null);
           }
           const data = frs.getFormValue();
+          // Files reach the record as base64, never the storage: an anonymous user cannot
+          // upload them. Flagged as the other forms do, so that once logged in the row shows
+          // its upload icon.
+          if (uploadService.hasFilesToUpload(data)) {
+            data['dino_filestoupload'] = true;
+          }
 
           let defaultFormStatus: string | null =
             formStatuses && formStatuses.length
