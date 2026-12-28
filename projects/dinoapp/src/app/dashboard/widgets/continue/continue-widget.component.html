@@ -3,7 +3,7 @@
   <h2 id="dino-home-continue-title" class="dino-home-card-title">
     {{'Continue where you left off'|transloco}}
   </h2>
-  @if (list == null) {
+  @if (!list) {
     <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
   } @else if (list.length === 0) {
     <div class="dino-home-empty">

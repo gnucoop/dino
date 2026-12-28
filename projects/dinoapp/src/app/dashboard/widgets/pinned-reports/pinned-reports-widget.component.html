@@ -6,7 +6,7 @@
     </h2>
     <a class="dino-home-link" routerLink="/reports">{{'All reports'|transloco}}</a>
   </div>
-  @if (list == null) {
+  @if (!list) {
     <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
   } @else if (list.length > 0) {
     <ul class="dino-home-report-cards">

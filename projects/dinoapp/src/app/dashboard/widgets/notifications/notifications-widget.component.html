@@ -4,7 +4,7 @@
     <h2 id="dino-home-notif-title" class="dino-home-card-title">{{'Notifications'|transloco}}</h2>
     <a class="dino-home-link" routerLink="/notifications">{{'See all'|transloco}}</a>
   </div>
-  @if (list == null) {
+  @if (!list) {
     <div class="dino-home-skeleton dino-home-skeleton-inline" aria-busy="true"></div>
   } @else if (list.length === 0) {
     <p class="dino-home-empty-text">{{'No notifications'|transloco}}</p>

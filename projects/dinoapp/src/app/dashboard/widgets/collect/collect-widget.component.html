@@ -28,7 +28,7 @@
           </span>
           <span class="dino-home-tile-add" aria-hidden="true"><mat-icon>add</mat-icon></span>
           <span class="dino-home-tile-label">{{tile.label|transloco}}</span>
-          @if (tile.records != null) {
+          @if (tile.records !== null) {
             <span class="dino-home-tile-detail">
               @switch (tile.records) {
                 @case (0) {
