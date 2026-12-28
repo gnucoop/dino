@@ -2,7 +2,7 @@
   <dino-breadcrumbs></dino-breadcrumbs>
   <div class="dino-charts-count">
     <mat-icon color="primary">bar_chart</mat-icon>
-    <span><b>{{instance != null ? recordCount : null}}</b> {{'Items found'|transloco}}</span>
+    <span><b>{{instance !== null ? recordCount : null}}</b> {{'Items found'|transloco}}</span>
   </div>
 </div>
 <dino-search-filters-bar
@@ -12,27 +12,13 @@
   [aggregationFilters]="false"
   [secondaryMetricFieldsDisplayed]="secondaryMetricFieldsDisplayed"
 >
-  <button
+  <dino-report-export-menu
     toolbarActions
-    class="dino-charts-export-button"
-    mat-stroked-button
-    [matMenuTriggerFor]="exportMenu"
-    [disabled]="loading || instance == null"
-    [attr.aria-label]="'Export report'|transloco"
-  >
-    <mat-icon>cloud_download</mat-icon>
-    <span>{{'Export'|transloco}}</span>
-  </button>
-  <mat-menu #exportMenu="matMenu">
-    <button mat-menu-item (click)="exportPdf()">
-      <mat-icon>picture_as_pdf</mat-icon>
-      <span>{{'Export report as PDF'|transloco}}</span>
-    </button>
-    <button mat-menu-item (click)="exportXlsx()">
-      <mat-icon>grid_on</mat-icon>
-      <span>{{'Export report as Excel'|transloco}}</span>
-    </button>
-  </mat-menu>
+    [disabled]="loading || instance === null"
+    (pdf)="exportPdf($event)"
+    (docx)="exportDocx($event)"
+    (xlsx)="exportXlsx()"
+  ></dino-report-export-menu>
 </dino-search-filters-bar>
 
 @if (filtersCount === 0) {
@@ -46,7 +32,7 @@
       {{'Loading the records and building the report...'|transloco}}
     </p>
   }
-  @if (instance != null) {
+  @if (instance !== null) {
     @if (recordCount === 0) {
       <p class="dino-charts-empty">{{'No records match the active filters.'|transloco}}</p>
     } @else {

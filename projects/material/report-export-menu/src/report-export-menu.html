@@ -1,0 +1,41 @@
+<button
+  class="dino-report-export-button"
+  mat-flat-button
+  color="primary"
+  [disabled]="disabled"
+  [matMenuTriggerFor]="exportMenu"
+  #exportTrigger="matMenuTrigger"
+>
+  <mat-icon>download</mat-icon>
+  <span>{{'Export'|transloco}}</span>
+  <mat-icon iconPositionEnd>{{exportTrigger.menuOpen ? 'expand_less' : 'expand_more'}}</mat-icon>
+</button>
+<mat-menu #exportMenu="matMenu" xPosition="before" class="dino-report-export-menu">
+  <div class="dino-export-menu-title">{{'Export the whole report'|transloco}}</div>
+  <div class="dino-export-menu-row">
+    <span class="dino-export-format dino-export-format-pdf">PDF</span>
+    <span class="dino-export-format-label">PDF</span>
+    <button mat-stroked-button (click)="pdf.emit('portrait')">
+      <mat-icon>crop_portrait</mat-icon>{{'Portrait'|transloco}}
+    </button>
+    <button mat-stroked-button (click)="pdf.emit('landscape')">
+      <mat-icon>crop_landscape</mat-icon>{{'Landscape'|transloco}}
+    </button>
+  </div>
+  <div class="dino-export-menu-row">
+    <span class="dino-export-format dino-export-format-docx">DOCX</span>
+    <span class="dino-export-format-label">Word</span>
+    <button mat-stroked-button (click)="docx.emit('portrait')">
+      <mat-icon>crop_portrait</mat-icon>{{'Portrait'|transloco}}
+    </button>
+    <button mat-stroked-button (click)="docx.emit('landscape')">
+      <mat-icon>crop_landscape</mat-icon>{{'Landscape'|transloco}}
+    </button>
+  </div>
+  <mat-divider></mat-divider>
+  <div class="dino-export-menu-row">
+    <span class="dino-export-format dino-export-format-xlsx">XLSX</span>
+    <span class="dino-export-format-label">Excel</span>
+    <button mat-stroked-button (click)="xlsx.emit()">{{'Download'|transloco}}</button>
+  </div>
+</mat-menu>
