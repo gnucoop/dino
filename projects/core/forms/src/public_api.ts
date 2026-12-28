@@ -22,7 +22,7 @@
 
 export {FormData} from './form-data';
 export {schema as formDataJson} from './form-data-json';
-export {FormSchema} from './form-schema';
+export {FormSchema, isArchivedFormSchema} from './form-schema';
 export * from './form-schema-group';
 export {schema as formSchemaJson} from './form-schema-json';
 export {FormStatus} from './form-status';

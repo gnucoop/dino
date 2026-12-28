@@ -21,6 +21,7 @@
  */
 
 import {
+  ARCHIVED_GROUP_ID,
   buildChips,
   buildGroups,
   buildSections,
@@ -114,5 +115,24 @@ describe('collect groups', () => {
   it('should resolve the tags of an item against the groups', () => {
     const tags = tagsOf(items[2], buildGroups(items)).map(t => t.name);
     expect(tags).toEqual(['Public forms', 'Health', 'Education']);
+  });
+
+  describe('archived forms', () => {
+    const archived: CollectItem = {...item('old', ['Health'], true), archived: true};
+
+    it('should put an archived form in the archive group only', () => {
+      expect(groupIdsOf(archived)).toEqual([ARCHIVED_GROUP_ID]);
+    });
+
+    it('should list the archive group last, and only when an item falls in it', () => {
+      expect(buildGroups([...items, archived]).map(g => g.id).pop()).toBe(ARCHIVED_GROUP_ID);
+      expect(buildGroups(items).map(g => g.id)).not.toContain(ARCHIVED_GROUP_ID);
+    });
+
+    it('should not count an archived form in its former groups', () => {
+      const chips = buildChips([...items, archived]);
+      expect(chips.find(c => c.id === 'health')!.count).toBe(2);
+      expect(chips.find(c => c.id === ARCHIVED_GROUP_ID)!.count).toBe(1);
+    });
   });
 });

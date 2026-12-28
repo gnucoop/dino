@@ -102,6 +102,10 @@ export const schema = {
       },
       'description': 'The thematic groups the form schema belongs to.',
     },
+    'archived': {
+      'type': 'boolean',
+      'description': 'True when the form schema is kept with its data but no longer in use.',
+    },
     'visibility': {
       'description': 'The form schema visibility',
       'type': 'number',
@@ -123,5 +127,5 @@ export const schema = {
   'title': 'FormSchema',
   'indexes': ['created_at', 'updated_at'],
   'primaryKey': 'id',
-  'version': 5,
+  'version': 6,
 } as RxJsonSchema<FormSchema>;

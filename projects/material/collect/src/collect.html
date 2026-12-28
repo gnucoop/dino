@@ -83,6 +83,8 @@
           >
             @if (chip.kind === 'public') {
               <mat-icon class="dino-collect-chip-icon">public</mat-icon>
+            } @else if (chip.kind === 'archived') {
+              <mat-icon class="dino-collect-chip-icon">inventory_2</mat-icon>
             } @else {
               <span class="dino-collect-chip-dot"></span>
             }
@@ -120,6 +122,9 @@
               }
               @if (group.kind === 'ungrouped') {
                 —
+              }
+              @if (group.kind === 'archived') {
+                <mat-icon>inventory_2</mat-icon>
               }
               @if (group.kind === 'group') {
                 {{ group.name.charAt(0).toUpperCase() }}

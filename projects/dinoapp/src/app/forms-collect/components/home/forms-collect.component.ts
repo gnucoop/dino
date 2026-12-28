@@ -1,4 +1,6 @@
 import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/core';
+import {UserGroupManager} from '@dino/core/users';
+import {Observable, of as obsOf} from 'rxjs';
 import {environment} from 'src/environments/environment';
 
 @Component({
@@ -18,5 +20,16 @@ export class FormsCollectComponent {
 
   readonly optionalMetrics: boolean = environment.metricsConfig.optionalFormMetrics;
 
-  constructor() {}
+  /**
+   * True if the archived forms are listed: always for admins, for the other users only
+   * when `formsConfig.archivedGroup` is not false.
+   */
+  readonly showArchivedGroup: Observable<boolean>;
+
+  constructor(ugm: UserGroupManager) {
+    this.showArchivedGroup =
+      environment.formsConfig.archivedGroup !== false
+        ? obsOf(true)
+        : ugm.isActiveUserAdmin(environment.usersConfig.adminRoles ?? ['admin']);
+  }
 }

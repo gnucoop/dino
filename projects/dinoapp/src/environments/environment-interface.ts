@@ -174,6 +174,11 @@ export interface FormsConfig {
    * Object with Form Schemas (by name) as key and with the number of maximum forms per user as value (default: no limit)
    */
   formCreationUserLimits?: {[key: string]: number};
+  /**
+   * If true, users who are not admins see the archived Form Schemas, in the Archive group of
+   * the forms collect. Admins always see them. Defaults to true.
+   */
+  archivedGroup?: boolean;
 }
 
 /**

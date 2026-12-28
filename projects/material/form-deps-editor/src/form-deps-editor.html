@@ -172,14 +172,18 @@
             <mat-cell *matCellDef="let row; let idx = index">
               <mat-form-field appearance="outline">
                 <mat-select [(ngModel)]="row.form_schema_ref_id" [required]="true">
+                  <!-- An archived form is no longer offered as a source, but a row that
+                       already reads from it keeps showing it. -->
                   @for (s of (availableSchemas|async); track s.id) {
-                    <mat-option
-                      [value]="s.id"
-                      [matTooltip]="s.name"
-                      [matTooltipPosition]="'right'"
-                    >
-                      {{s.name|transloco}}
-                    </mat-option>
+                    @if (s.archived !== true || row.form_schema_ref_id === s.id) {
+                      <mat-option
+                        [value]="s.id"
+                        [matTooltip]="s.name"
+                        [matTooltipPosition]="'right'"
+                      >
+                        {{s.name|transloco}}
+                      </mat-option>
+                    }
                   }
                 </mat-select>
               </mat-form-field>

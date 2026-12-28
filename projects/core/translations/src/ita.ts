@@ -47,6 +47,13 @@ export const ITA: Translation = {
     'Compilabili da chiunque tramite link pubblico, senza login.',
   'Ungrouped': 'Senza gruppo',
   'Not assigned to any group yet.': 'Non ancora assegnati.',
+  'Archive': 'Archivio',
+  'Forms no longer in use, kept with their data.': 'Form non più in uso, conservati con i loro dati.',
+  'Archived': 'Archiviato',
+  'An archived form keeps its data, which can only be consulted.': 'Un form archiviato conserva i suoi dati, che si possono solo consultare.',
+  'Other forms read from this form: {{forms}}. Remove those relationships before archiving it.': 'Altri form leggono da questo form: {{forms}}. Rimuovi queste relazioni prima di archiviarlo.',
+  'This form is archived: its data can only be consulted.': 'Questo form è archiviato: i suoi dati si possono solo consultare.',
+  'This form is no longer accepting responses.': 'Questo form non accetta più risposte.',
   'All in alphabetical order, without groups': 'Tutti in ordine alfabetico, senza gruppi',
   'All groups': 'Tutti i gruppi',
   'Anyone with this link can fill in the form, without logging in.':

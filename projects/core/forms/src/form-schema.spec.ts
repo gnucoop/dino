@@ -20,7 +20,7 @@
  *
  */
 
-import {migrationStrategies, VERSION} from './form-schema';
+import {isArchivedFormSchema, migrationStrategies, VERSION} from './form-schema';
 import {schema} from './form-schema-json';
 
 describe('FormSchema', () => {
@@ -43,6 +43,23 @@ describe('FormSchema', () => {
       schema: {nodes: []},
     };
     expect(migrationStrategies[5]({...doc} as any, null as any)).toEqual(doc);
+  });
+
+  it('should keep a v5 document unchanged when migrating to v6', () => {
+    const doc = {id: 'fs1', name: 'assessment', visibility: 1, schema: {nodes: []}};
+    expect(migrationStrategies[6]({...doc} as any, null as any)).toEqual(doc);
+  });
+
+  it('should treat only an explicit true as archived', () => {
+    expect(isArchivedFormSchema({archived: true})).toBe(true);
+    expect(isArchivedFormSchema({archived: false})).toBe(false);
+    expect(isArchivedFormSchema({})).toBe(false);
+    expect(isArchivedFormSchema(null)).toBe(false);
+  });
+
+  it('should not require the archived flag, which older documents lack', () => {
+    expect((schema.properties as any)['archived'].type).toBe('boolean');
+    expect(schema.required).not.toContain('archived');
   });
 
   it('should declare the groups as an array of named objects', () => {

@@ -64,6 +64,13 @@ export interface FormSchema extends Model {
   form_schema_groups?: FormSchemaGroup[];
 
   /**
+   * True when the form schema is archived: kept with its data, but no longer in use.
+   * Its form data can only be consulted. Not to be confused with `is_deleted`.
+   * A missing value means not archived.
+   */
+  archived?: boolean;
+
+  /**
    * The form schema visibility
    * @asType number
    */
@@ -83,7 +90,7 @@ export interface FormSchema extends Model {
   form_schema_deps_ref_id?: string | null;
 }
 
-export const VERSION = 5;
+export const VERSION = 6;
 
 export const migrationStrategies: MigrationStrategies = {
   1: (doc: RxDocument) => doc,
@@ -91,4 +98,13 @@ export const migrationStrategies: MigrationStrategies = {
   3: (doc: RxDocument<FormSchema>) => ({...doc, form_status_ref_id: undefined}),
   4: (doc: RxDocument<FormSchema>) => ({...doc, form_schema_metrics: undefined}),
   5: (doc: RxDocument<FormSchema>) => doc,
+  6: (doc: RxDocument<FormSchema>) => doc,
 };
+
+/**
+ * Whether a form schema is archived. Only an explicit `true` counts: documents written
+ * before the field existed do not have it.
+ */
+export function isArchivedFormSchema(fs: Pick<FormSchema, 'archived'> | null | undefined): boolean {
+  return fs?.archived === true;
+}

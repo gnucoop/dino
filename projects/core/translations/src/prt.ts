@@ -47,6 +47,13 @@ export const PRT: Translation = {
     'Qualquer pessoa pode preenchê-los através do link público, sem iniciar sessão.',
   'Ungrouped': 'Sem grupo',
   'Not assigned to any group yet.': 'Ainda não atribuídos a nenhum grupo.',
+  'Archive': 'Arquivo',
+  'Forms no longer in use, kept with their data.': 'Formulários que já não estão em uso, guardados com os seus dados.',
+  'Archived': 'Arquivado',
+  'An archived form keeps its data, which can only be consulted.': 'Um formulário arquivado mantém os seus dados, que só podem ser consultados.',
+  'Other forms read from this form: {{forms}}. Remove those relationships before archiving it.': 'Outros formulários leem deste formulário: {{forms}}. Remova essas relações antes de o arquivar.',
+  'This form is archived: its data can only be consulted.': 'Este formulário está arquivado: os seus dados só podem ser consultados.',
+  'This form is no longer accepting responses.': 'Este formulário já não aceita respostas.',
   'All in alphabetical order, without groups': 'Todos em ordem alfabética, sem grupos',
   'All groups': 'Todos os grupos',
   'Anyone with this link can fill in the form, without logging in.':

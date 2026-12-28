@@ -47,6 +47,13 @@ export const ESP: Translation = {
     'Cualquiera puede completarlos mediante el enlace público, sin iniciar sesión.',
   'Ungrouped': 'Sin grupo',
   'Not assigned to any group yet.': 'Aún no asignados a ningún grupo.',
+  'Archive': 'Archivo',
+  'Forms no longer in use, kept with their data.': 'Formularios que ya no se usan, conservados con sus datos.',
+  'Archived': 'Archivado',
+  'An archived form keeps its data, which can only be consulted.': 'Un formulario archivado conserva sus datos, que solo se pueden consultar.',
+  'Other forms read from this form: {{forms}}. Remove those relationships before archiving it.': 'Otros formularios leen de este formulario: {{forms}}. Elimina esas relaciones antes de archivarlo.',
+  'This form is archived: its data can only be consulted.': 'Este formulario está archivado: sus datos solo se pueden consultar.',
+  'This form is no longer accepting responses.': 'Este formulario ya no acepta respuestas.',
   'All in alphabetical order, without groups': 'Todos en orden alfabético, sin grupos',
   'All groups': 'Todos los grupos',
   'Anyone with this link can fill in the form, without logging in.':

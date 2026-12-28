@@ -364,6 +364,30 @@ due volte.
 
 ---
 
+## 17. Un form archiviato ⚠️
+
+**Prima di iniziare** — Il server deve già avere il campo "archiviato" dei form (stessa regola della
+prova 14: se manca, la sincronizzazione dei form si ferma del tutto). Servono un amministratore, un
+utente non amministratore, un form A con dei dati e un form B che legge da un altro form attraverso le
+**Relazioni**.
+
+**Cosa fare** — Con l'utente non amministratore, **staccare la rete** e compilare un record nuovo del
+form A, senza riattaccarla. Con l'amministratore, su un altro dispositivo, aprire in modifica il form da
+cui legge B, scheda Impostazioni, e provare a mettere **Archiviato** su Sì; poi farlo sul form A e
+salvare. Riattaccare la rete al primo dispositivo e aspettare la sincronizzazione.
+
+**Cosa deve succedere** — Sul form da cui legge B, "Sì" non si può scegliere e il messaggio nomina il
+form B. Il form A sparisce dalle sue sezioni e compare solo sotto il chip **Archivio** (per il non
+amministratore solo se l'istanza lo prevede). Aprendolo, i dati si vedono e si esportano ma non ci sono
+Nuovo, Importa, Modifica, Elimina e Duplica. In **Aggregazione** i suoi dati non compaiono e il totale
+cala. Il record compilato offline arriva comunque al server. Rimettendo Archiviato su No, tutto torna
+come prima.
+
+**È un bug se** — il record compilato offline va perso o non arriva al server; il badge di sync si
+accende sulla collection dei form; oppure il form archiviato accetta un record nuovo dal link pubblico.
+
+---
+
 ## Se compare "i dati sono corrotti"
 
 Non è una prova da provocare, è una situazione da riconoscere. Se il server rifiuta dei documenti — di

@@ -52,6 +52,7 @@ import {
   FormData,
   FormSchema,
   FormStatus,
+  isArchivedFormSchema,
   OnlineFormDataManager,
   OnlineFormSchemaManager,
   OnlineFormStatusManager,
@@ -156,9 +157,10 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
    * template gates on: `requiredMetricsMissing$` alone emits nothing until the
    * schema arrives, so an `async` pipe on it reads as `null` on the first change
    * detection passes, which is not `false` and would flash the "missing
-   * information" message before the check has actually run.
+   * information" message before the check has actually run. `archived` when the
+   * Form Schema is archived: it takes no new data, so the form is not shown.
    */
-  readonly metricsState$: Observable<'checking' | 'ok' | 'missing'>;
+  readonly metricsState$: Observable<'checking' | 'ok' | 'missing' | 'archived'>;
 
   /**
    * True if the form has been submitted.
@@ -474,8 +476,10 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
       shareReplay(1),
     );
 
-    this.metricsState$ = this.requiredMetricsMissing$.pipe(
-      map(missing => (missing ? 'missing' : 'ok') as 'missing' | 'ok'),
+    this.metricsState$ = combineLatest([this.requiredMetricsMissing$, this.formSchema]).pipe(
+      map(([missing, fs]) =>
+        isArchivedFormSchema(fs) ? 'archived' : missing ? 'missing' : ('ok' as const),
+      ),
       startWith('checking' as const),
       shareReplay(1),
     );
@@ -487,6 +491,7 @@ export class EditPublicForm implements AfterViewChecked, OnDestroy {
           this.isSaving = true;
           if (
             fschema == null ||
+            isArchivedFormSchema(fschema) ||
             (fschema &&
               fschema.form_status_ref_id &&
               fschema.form_status_ref_id.length &&

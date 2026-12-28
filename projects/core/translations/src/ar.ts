@@ -46,6 +46,13 @@ export const AR: Translation = {
     'يمكن لأي شخص تعبئتها عبر الرابط العام دون تسجيل الدخول.',
   'Ungrouped': 'بدون مجموعة',
   'Not assigned to any group yet.': 'لم يتم تعيينها لأي مجموعة بعد.',
+  'Archive': 'الأرشيف',
+  'Forms no longer in use, kept with their data.': 'نماذج لم تعد مستخدمة، محفوظة مع بياناتها.',
+  'Archived': 'مؤرشف',
+  'An archived form keeps its data, which can only be consulted.': 'يحتفظ النموذج المؤرشف ببياناته، ويمكن الاطلاع عليها فقط.',
+  'Other forms read from this form: {{forms}}. Remove those relationships before archiving it.': 'نماذج أخرى تقرأ من هذا النموذج: {{forms}}. احذف هذه العلاقات قبل أرشفته.',
+  'This form is archived: its data can only be consulted.': 'هذا النموذج مؤرشف: يمكن الاطلاع على بياناته فقط.',
+  'This form is no longer accepting responses.': 'لم يعد هذا النموذج يقبل الردود.',
   'All in alphabetical order, without groups': 'الكل بالترتيب الأبجدي، بدون مجموعات',
   'All groups': 'كل المجموعات',
   'Anyone with this link can fill in the form, without logging in.':

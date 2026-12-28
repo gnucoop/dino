@@ -11,7 +11,7 @@ import {getRxStorageMemory} from 'rxdb/plugins/storage-memory';
 import {BehaviorSubject, NEVER, of} from 'rxjs';
 import {map} from 'rxjs/operators';
 
-import {ALL_GROUPS_CHIP, Collect, CollectModule} from './public_api';
+import {ALL_GROUPS_CHIP, ARCHIVED_GROUP_ID, Collect, CollectModule} from './public_api';
 import {UI_TOUR_SERVICE_CONFIG} from '@dino/material/ui-tour-service';
 import {provideHttpClient, withInterceptorsFromDi, withXhr} from '@angular/common/http';
 import {provideRouter} from '@angular/router';
@@ -382,6 +382,44 @@ describe('Collect with groups', () => {
       .map(card => texts(card as HTMLElement, '.dino-grid-label')[0]);
     // A public form appears twice: in its own group and in the public forms.
     expect(cardsWithLink).toEqual(['Assessment', 'Assessment']);
+  });
+
+  it('should list an archived form only under its own chip, and only when allowed', async () => {
+    const archivedDoc = {
+      id: 'fs9',
+      name: 'old',
+      label: 'Old',
+      icon: 'star',
+      visibility: 1,
+      archived: true,
+      form_schema_groups: [{name: 'Health', color: '#7fb2f5'}],
+      schema: {},
+      collection: {name: 'form_schema'},
+      created_at: '',
+      updated_at: '',
+    };
+    const list = groupedFormsMock.list;
+    vi.spyOn(groupedFormsMock, 'list').mockImplementation(() =>
+      list().pipe(map(docs => [...docs, archivedDoc] as any)),
+    );
+    const heads = ['Health', 'M&E', 'Ungrouped', 'Public forms'];
+    const chips = (el: HTMLElement) => texts(el, '.dino-collect-chip').join(' ');
+
+    let el = await render();
+    expect(texts(el, '.dino-collect-section-head h2')).toEqual(heads);
+    expect(chips(el)).not.toContain('Archive');
+
+    collect.showArchivedGroup = true;
+    el = await render();
+    expect(texts(el, '.dino-collect-section-head h2')).toEqual(heads);
+    expect(chips(el)).toContain('Archive');
+
+    collect.selectGroups([ARCHIVED_GROUP_ID]);
+    el = await render();
+    expect(texts(el, '.dino-collect-section-head h2')).toEqual(['Archive']);
+    expect(texts(el, '.dino-grid-label')).toEqual(['Old']);
+    // An archived form takes no new data, so its public link is not offered.
+    expect(texts(el, '.dino-collect-card-bar button').some(t => t.endsWith('Link'))).toBe(false);
   });
 
   it('should default to the list on narrow screens and remember the chosen view', async () => {

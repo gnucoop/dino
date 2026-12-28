@@ -40,7 +40,12 @@ export const PUBLIC_GROUP_ID = '__public';
 export const UNGROUPED_GROUP_ID = '__ungrouped';
 
 /**
- * A group as shown by the collect: a thematic group of the form schemas, or one of the two
+ * The id of the automatic group holding the archived forms, and only them.
+ */
+export const ARCHIVED_GROUP_ID = '__archived';
+
+/**
+ * A group as shown by the collect: a thematic group of the form schemas, or one of the
  * automatic ones. The name and description of an automatic group are translation keys.
  */
 export interface CollectGroup {
@@ -48,7 +53,7 @@ export interface CollectGroup {
   name: string;
   description?: string;
   color: string;
-  kind: 'group' | 'public' | 'ungrouped';
+  kind: 'group' | 'public' | 'ungrouped' | 'archived';
 }
 
 /**
@@ -82,11 +87,23 @@ const UNGROUPED_GROUP: CollectGroup = {
   kind: 'ungrouped',
 };
 
+const ARCHIVED_GROUP: CollectGroup = {
+  id: ARCHIVED_GROUP_ID,
+  name: 'Archive',
+  description: 'Forms no longer in use, kept with their data.',
+  color: '#8d8d8d',
+  kind: 'archived',
+};
+
 /**
  * Returns the ids of the groups an item appears in: the public group if the item is public,
- * then its thematic groups, or the ungrouped group when it has none.
+ * then its thematic groups, or the ungrouped group when it has none. An archived item is
+ * only in the archive group.
  */
 export function groupIdsOf(item: CollectItem): string[] {
+  if (item.archived) {
+    return [ARCHIVED_GROUP_ID];
+  }
   const own = (item.groups ?? [])
     .map(group => formSchemaGroupKey(group.name))
     .filter(key => key.length > 0);
@@ -95,8 +112,8 @@ export function groupIdsOf(item: CollectItem): string[] {
 
 /**
  * Returns the groups of the given items, in display order: the thematic groups by name,
- * then the ungrouped forms, then the public ones. An automatic group is listed only when
- * at least one item falls in it.
+ * then the ungrouped forms, then the public ones, then the archived ones. An automatic
+ * group is listed only when at least one item falls in it.
  */
 export function buildGroups(items: CollectItem[]): CollectGroup[] {
   const thematic = formSchemaGroupsCatalogue(
@@ -111,7 +128,7 @@ export function buildGroups(items: CollectItem[]): CollectGroup[] {
     }),
   );
   const ids = items.map(groupIdsOf);
-  const automatic = [UNGROUPED_GROUP, PUBLIC_GROUP].filter(group =>
+  const automatic = [UNGROUPED_GROUP, PUBLIC_GROUP, ARCHIVED_GROUP].filter(group =>
     ids.some(itemIds => itemIds.includes(group.id)),
   );
   return [...thematic, ...automatic];

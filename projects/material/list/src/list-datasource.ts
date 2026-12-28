@@ -55,6 +55,7 @@ import {
 } from 'rxjs';
 import {
   catchError,
+  distinctUntilChanged,
   map,
   shareReplay,
   skipWhile,
@@ -249,6 +250,18 @@ export class ListDataSource<
   }
 
   /**
+   * The ids of the schemas whose data an aggregation list leaves out (the archived forms).
+   */
+  private _excludedSchemaIds = new BehaviorSubject<string[]>([]);
+
+  /**
+   * Sets the schemas whose data an aggregation list leaves out. Ignored by the other lists.
+   */
+  set excludedSchemaIds(ids: string[]) {
+    this._excludedSchemaIds.next(ids ?? []);
+  }
+
+  /**
    * The Ajf Form Nodes Visibility observable.
    * Only passed as an input for Form List.
    */
@@ -359,6 +372,7 @@ export class ListDataSource<
         ),
       ),
       this._dataHeaders,
+      this._excludedSchemaIds.pipe(distinctUntilChanged((a, b) => a.join() === b.join())),
     ])
       .pipe(
         map(
@@ -751,6 +765,11 @@ export class ListDataSource<
         [`${this._isAggregationList}_schema_ref_id`, '$in'],
         [...permissionContext['user_form_schemas']],
       );
+    }
+
+    const excluded = this._excludedSchemaIds.value;
+    if (this._isAggregationList && excluded.length > 0) {
+      addNestedProps(querySelector, [`${this._isAggregationList}_schema_ref_id`, '$nin'], excluded);
     }
 
     addNestedProps(querySelector, ['is_deleted', '$ne'], true);

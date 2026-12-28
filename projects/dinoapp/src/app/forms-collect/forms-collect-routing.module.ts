@@ -1,5 +1,6 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
+import {archivedFormSchemaGuard} from './archived-form-schema.guard';
 import {FormsCollectComponent} from './components/home/forms-collect.component';
 const routes: Routes = [
   {
@@ -39,11 +40,13 @@ const routes: Routes = [
       },
       {
         path: 'edit',
+        canActivate: [archivedFormSchemaGuard],
         loadChildren: () => import('../edit-form/edit-form.module').then(m => m.EditFormModule),
         data: {breadcrumbs: [{label: ':form_schema_id', parametrical: true}, {label: 'Edit'}]},
       },
       {
         path: 'create',
+        canActivate: [archivedFormSchemaGuard],
         loadChildren: () =>
           import('../create-form/create-form.module').then(m => m.CreateFormModule),
         data: {
@@ -52,6 +55,7 @@ const routes: Routes = [
       },
       {
         path: 'import',
+        canActivate: [archivedFormSchemaGuard],
         loadChildren: () =>
           import('../import-form-page/import-form-page.module').then(
             m => m.ImportFormPageModule,

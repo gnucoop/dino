@@ -24,7 +24,7 @@ import {ChangeDetectionStrategy, Component, ViewEncapsulation} from '@angular/co
 import {MatButtonToggleChange} from '@angular/material/button-toggle';
 import {MatDialogRef} from '@angular/material/dialog';
 import {PermissionContextService} from '@dino/core/data';
-import {FormSchema, FormSchemaManager} from '@dino/core/forms';
+import {FormSchema, FormSchemaManager, isArchivedFormSchema} from '@dino/core/forms';
 import {Observable, of as obsOf} from 'rxjs';
 import {map, switchMap, take} from 'rxjs/operators';
 
@@ -67,7 +67,12 @@ export class FormCreatorHub {
         const selector = {id: {$in: schemaIds}};
         return this._fsm.query({selector});
       }),
-      map(res => res.sort((a, b) => (a.label! > b.label! ? 1 : -1))),
+      // An archived form takes no new data.
+      map(res =>
+        res
+          .filter(fs => !isArchivedFormSchema(fs))
+          .sort((a, b) => (a.label! > b.label! ? 1 : -1)),
+      ),
       take(1),
     );
   }

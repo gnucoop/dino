@@ -494,6 +494,19 @@ including `anonymous` and `public`, and its insert and update permission for eve
 `form_schema`, have to be deployed before the client. `report_schema.report_schema_groups` (report
 schema v2, same shape) followed: there only the `user` role reads and writes `report_schema`, and it
 needs all three permissions on the column.
+`form_schema.archived` (form schema v6, `boolean NOT NULL DEFAULT false`, dino-db-config `2efedc0`)
+is the next one, with the same permissions as the groups; a document written before the field
+existed lacks it, and only an explicit `true` counts as archived.
+
+**Archiving a form is a UI rule, not a sync rule.** An archived form schema keeps its data, which can
+only be consulted: the app hides the ways in (new record, import, edit, delete, duplicate, the public
+link) and keeps its data out of the aggregation and of the reports on several forms. Nothing in the
+sync or in the server refuses a write on an archived form: records saved offline before the
+archiving are pushed as usual, and a server-side refusal would leave them refused at every push. For
+the same reason the rule that a form cannot be archived while other forms read from it (their
+relationships in `form_schema_deps`) is checked by the editor only. Two devices offline, one archiving
+the form and the other adding a relationship to it, end up with an archived form that an active one
+reads from; the relationship keeps working on data that no longer grows.
 
 **A group deleted while its user is offline can stay alive locally.** When the user comes back with a
 local group change still queued — a metric created offline — the pull reaches the group first, finds a

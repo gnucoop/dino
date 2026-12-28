@@ -72,6 +72,12 @@ export interface CollectItem {
   isPublic?: boolean;
 
   /**
+   * If true, the item is an archived form: it only appears in the archive group, and its
+   * data can only be consulted
+   */
+  archived?: boolean;
+
+  /**
    * The thematic groups the item belongs to
    */
   groups?: FormSchemaGroup[];

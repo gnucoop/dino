@@ -64,6 +64,7 @@ import {MatDialog, MatDialogConfig, MatDialogRef} from '@angular/material/dialog
 import {DeleteSchema} from '@dino/material/delete-schema';
 import {CollectAction, CollectActionsSheet} from './collect-actions-sheet';
 import {
+  ARCHIVED_GROUP_ID,
   buildChips,
   buildGroups,
   buildSections,
@@ -207,6 +208,16 @@ export class Collect implements OnDestroy {
   @Input() hasOptionalMetrics = false;
 
   /**
+   * True if the archived forms are listed, in their own Archive group. When false they are
+   * not shown at all. Defaults to false.
+   */
+  private _showArchived = new BehaviorSubject<boolean>(false);
+  @Input()
+  set showArchivedGroup(value: BooleanInput) {
+    this._showArchived.next(coerceBooleanProperty(value));
+  }
+
+  /**
    * Secondary metric field to display in the metric selector of the public link dialog
    */
   @Input() secondaryMetricFieldsDisplayed: {[metricName: string]: string | string[]} | null =
@@ -292,8 +303,9 @@ export class Collect implements OnDestroy {
       this._collectType,
       this._menuItems,
       this._pcs.permissionContext,
+      this._showArchived,
     ]).pipe(
-      switchMap(([isCollect, menuItems, permissionContext]) => {
+      switchMap(([isCollect, menuItems, permissionContext, showArchived]) => {
         if (isCollect !== 'custom') {
           let result: Observable<(RxDocument<FormSchema> | RxDocument<ReportSchema>)[]>;
           // `'all'` is passed as the document id on purpose. Creating a schema is not a
@@ -325,6 +337,10 @@ export class Collect implements OnDestroy {
             map(docs => {
               let collectItems: CollectItem[] = [];
               for (let document of docs.filter(dcm => dcm != null)) {
+                const archived = 'archived' in document && document.archived === true;
+                if (archived && !showArchived) {
+                  continue;
+                }
                 const isPublic = 'visibility' in document && document.visibility === 1;
                 let collectItem: CollectItem = {
                   name: document.name,
@@ -338,8 +354,10 @@ export class Collect implements OnDestroy {
                     'edit',
                     permissionContext,
                   ),
+                  // An archived form takes no new data, so its public link is not offered.
                   shareUrl:
                     isPublic &&
+                    !archived &&
                     this._pcs.checkPermission(
                       document.id,
                       'form_schema',
@@ -348,6 +366,7 @@ export class Collect implements OnDestroy {
                       true,
                     ),
                   isPublic,
+                  archived,
                   groups:
                     (isCollect === 'reports'
                       ? (document as RxDocument<ReportSchema>).report_schema_groups
@@ -416,6 +435,11 @@ export class Collect implements OnDestroy {
     ]).pipe(
       map(([all, searched, type, selected, query, viewChoice, narrow]) => {
         const grouped = type !== 'custom';
+        // The archived forms are only listed when their own chip is selected: they stay out
+        // of "All groups", of A–Z and of the totals.
+        if (!selected.includes(ARCHIVED_GROUP_ID)) {
+          searched = searched.filter(item => !item.archived);
+        }
         // A selection can outlive its group, when the last schema of the group leaves it.
         const groups = grouped ? buildGroups(all) : [];
         const flat = grouped && selected.includes(FLAT_LIST_CHIP);
@@ -448,7 +472,7 @@ export class Collect implements OnDestroy {
           ? 'grid'
           : (viewChoice ?? (narrow ? 'list' : 'grid'));
         return {
-          total: all.length,
+          total: all.filter(item => !item.archived).length,
           shown: visible.length,
           grouped,
           chips: grouped ? buildChips(all) : [],

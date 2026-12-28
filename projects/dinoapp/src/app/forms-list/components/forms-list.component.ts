@@ -10,7 +10,14 @@ import {
 } from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ActionTrigger, Metric, MetricsService, PermissionContextService} from '@dino/core/data';
-import {FormData, FormDataManager, FormInfo, FormSchema, FormSchemaManager} from '@dino/core/forms';
+import {
+  FormData,
+  FormDataManager,
+  FormInfo,
+  FormSchema,
+  FormSchemaManager,
+  isArchivedFormSchema,
+} from '@dino/core/forms';
 import {ActionType, FiltersService, ListAction, ListHeader, NodeVisibility} from '@dino/core/list';
 import {LogManager} from '@dino/core/logs';
 import {UserDataManager, UserGroupManager} from '@dino/core/users';
@@ -56,6 +63,11 @@ const attachmentFieldTypes: AjfFieldType[] = [
   AjfFieldType.Signature,
   AjfFieldType.Audio,
 ];
+
+/**
+ * The row actions that write form data: an archived form's data can only be consulted.
+ */
+const ARCHIVED_WRITE_ACTIONS = ['edit', 'delete', 'duplicate'];
 
 @Component({
   selector: 'dinoapp-forms-list',
@@ -278,6 +290,11 @@ export class FormsListComponent {
                 action => action !== 'delete' && action !== 'edit',
               );
             }
+            if (isArchivedFormSchema(schema)) {
+              displayedActions = displayedActions.filter(
+                action => !ARCHIVED_WRITE_ACTIONS.includes(action),
+              );
+            }
 
             if (
               !this.metricService.isActiveMetric('case') ||
@@ -317,8 +334,9 @@ export class FormsListComponent {
     this.listSelectionActions = combineLatest([
       this.formSchemaId,
       this.hasSelectionAllowedStatus,
+      this.additionalDataSchema,
     ]).pipe(
-      map(([schemaId, allowedStatus]) => {
+      map(([schemaId, allowedStatus, schema]) => {
         if (schemaId == null) {
           return [];
         }
@@ -330,6 +348,11 @@ export class FormsListComponent {
             if (!allowedStatus) {
               displayedActions = displayedActions.filter(
                 action => action !== 'delete' && action !== 'edit',
+              );
+            }
+            if (isArchivedFormSchema(schema)) {
+              displayedActions = displayedActions.filter(
+                action => !ARCHIVED_WRITE_ACTIONS.includes(action),
               );
             }
             return displayedActions.map(action => ({
@@ -374,7 +397,8 @@ export class FormsListComponent {
       this.additionalDataSchema,
     ]).pipe(
       switchMap(([context, schema]) => {
-        if (schema == null || schema.id == null) {
+        // An archived form takes no new data.
+        if (schema == null || schema.id == null || isArchivedFormSchema(schema)) {
           return obsOf(false);
         }
 

@@ -42,6 +42,28 @@ export class FormSchemaDepsManager extends DataModelManager<FormSchemaDeps> {
    * Returns true if the Form Schema id is used by any Form Schema Deps (Relationships to other Form Schemas)
    * @param formSchemaId The id of the Form Schema
    */
+  /**
+   * Returns the ids of the Form Schema Deps documents that read from the given Form Schema:
+   * the relationships pointing at it from other Form Schemas.
+   * @param formSchemaId The id of the Form Schema
+   */
+  depsReadingFrom(formSchemaId: string): Observable<string[]> {
+    return this.list().pipe(
+      map(deps =>
+        deps
+          .filter(dep =>
+            (dep.deps_origin ?? []).some(
+              origin =>
+                origin != null &&
+                'form_schema_ref_id' in origin &&
+                origin.form_schema_ref_id === formSchemaId,
+            ),
+          )
+          .map(dep => dep.id),
+      ),
+    );
+  }
+
   isUsedByAnyFormSchemaDeps(formSchemaId: string): Observable<boolean> {
     return this.list().pipe(
       map(deps => {

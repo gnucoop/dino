@@ -133,6 +133,29 @@
                   </mat-select>
                 </mat-form-field>
 
+                <!-- "Yes" is refused while other forms read from this one; the save
+                     checks again, since relationships also arrive through the sync. -->
+                @let blockers = (archiveBlockers|async) ?? [];
+                <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
+                  <mat-label>{{'Archived'|transloco}}</mat-label>
+                  <mat-select formControlName="archived">
+                    <mat-option [value]="false">{{ 'No'|transloco }}</mat-option>
+                    <mat-option
+                      [value]="true"
+                      [disabled]="blockers.length > 0 && !fgroup.get('archived')?.value"
+                    >
+                      {{ 'Yes'|transloco }}
+                    </mat-option>
+                  </mat-select>
+                  @if (blockers.length > 0 && !fgroup.get('archived')?.value) {
+                    <mat-hint>{{archiveBlockedMessage(blockers)}}</mat-hint>
+                  } @else {
+                    <mat-hint>
+                      {{'An archived form keeps its data, which can only be consulted.'|transloco}}
+                    </mat-hint>
+                  }
+                </mat-form-field>
+
                 <!-- Always visible. Once an automatic report exists the control is
                      locked on "Yes" (disabled from the form group, see the
                      generateAutoReport lock in edit-form-schema.ts) because there is

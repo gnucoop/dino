@@ -24,7 +24,7 @@ import {
   Subject,
   throwError,
 } from 'rxjs';
-import {catchError, filter, map, switchMap, take, takeUntil} from 'rxjs/operators';
+import {catchError, filter, map, startWith, switchMap, take, takeUntil} from 'rxjs/operators';
 
 import * as conf from '../conf';
 
@@ -128,6 +128,15 @@ export class AggregationListComponent implements OnDestroy, OnInit {
       null,
       'form',
     );
+    // The data of the archived forms stays out of the aggregation.
+    this.formSchemaManager.collectionChanged
+      .pipe(
+        startWith(null),
+        switchMap(() => this.formSchemaManager.query({selector: {archived: {$eq: true}}})),
+        map(docs => docs.map(doc => doc.id)),
+        takeUntil(this._mainUnsubscribe),
+      )
+      .subscribe(ids => (this.dataSource.excludedSchemaIds = ids));
   }
 
   /**

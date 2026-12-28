@@ -50,12 +50,14 @@ import {ActiveMetric, InsertModel, MetricsService, PermissionContextService} fro
 import {
   FORM_SCHEMA_GROUP_COLORS,
   FormSchema,
+  FormSchemaDepsManager,
   FormSchemaGroup,
   formSchemaGroupKey,
   formSchemaGroupsCatalogue,
   FormSchemaManager,
   FormSchemaVisibility,
   FormStatus,
+  isArchivedFormSchema,
   FormStatusManager,
 } from '@dino/core/forms';
 import {Lang, LangManager} from '@dino/core/langs';
@@ -159,6 +161,13 @@ export class EditFormSchema implements OnInit, OnDestroy {
    * The Auto Report associated with the Form Schema (if it exists)
    */
   autoReport: Observable<RxDocument<ReportSchema> | null>;
+
+  /**
+   * The active Form Schemas that read from this one through their relationships.
+   * While there is any, this Form Schema cannot be archived: they would go on reading
+   * data that no longer grows.
+   */
+  archiveBlockers: Observable<FormSchema[]>;
 
   /**
    * Form group for editing the Form Schema attributes
@@ -359,6 +368,7 @@ export class EditFormSchema implements OnInit, OnDestroy {
     private _ts: TranslocoService,
     private _lm: LangManager,
     private _pcs: PermissionContextService,
+    private _fsdm: FormSchemaDepsManager,
   ) {
     this._formSchemaId = this._route.params.pipe(
       map(params => params['form_schema_id']),
@@ -453,6 +463,7 @@ export class EditFormSchema implements OnInit, OnDestroy {
             Validators.required,
           ],
           generateAutoReport: [false, Validators.required],
+          archived: [fs?.archived === true],
           groups: this._formBuilder.array(
             (fs?.form_schema_groups ?? []).map(group => this._groupControl(group)),
             {validators: uniqueGroupNames},
@@ -541,6 +552,11 @@ export class EditFormSchema implements OnInit, OnDestroy {
       shareReplay(1),
     );
 
+    this.archiveBlockers = this._formSchemaId.pipe(
+      switchMap(id => (id == null ? obsOf([]) : this._activeDependents(id))),
+      shareReplay(1),
+    );
+
     this._saveSub = this._saveEvt
       .pipe(
         withLatestFrom(
@@ -548,10 +564,22 @@ export class EditFormSchema implements OnInit, OnDestroy {
           this._formBuilderService.getCurrentForm(),
           this.formGroup,
           this.autoReport,
+          this.archiveBlockers,
         ),
-        switchMap(([_evt, fs, schema, formGroup, autoReport]) => {
+        switchMap(([_evt, fs, schema, formGroup, autoReport, blockers]) => {
           if (schema == null) {
             return obsOf({fs: null, autoReportConfirmation: false, autoReport, depsFailed: false});
+          }
+          // Only a schema that is being archived now is checked: one already archived
+          // stays so even if a relationship to it arrived later through the sync.
+          const archiving = formGroup.get('archived')?.value === true && fs?.archived !== true;
+          if (archiving && blockers.length > 0) {
+            this._snackbar.open(
+              this.archiveBlockedMessage(blockers),
+              'ERROR',
+              {duration: 10000},
+            );
+            return obsOf(null);
           }
           this.isSaving = true;
           const autoReportConfirmation: boolean = formGroup.get('generateAutoReport')?.value;
@@ -631,7 +659,11 @@ export class EditFormSchema implements OnInit, OnDestroy {
           );
         }),
       )
-      .subscribe(({fs, autoReportConfirmation, autoReport, depsFailed}) => {
+      .subscribe(result => {
+        if (result == null) {
+          return;
+        }
+        const {fs, autoReportConfirmation, autoReport, depsFailed} = result;
         if (fs == null) {
           // Nothing was saved. Naming the relationships when they are the cause
           // keeps the message from blaming the wrong thing.
@@ -877,6 +909,36 @@ export class EditFormSchema implements OnInit, OnDestroy {
    * @param formGroup The editor's form group, holding the schema's attributes
    * @param depsRefId The id of a just-created relationships document
    */
+  /**
+   * The message explaining why the Form Schema cannot be archived.
+   * @param blockers The active Form Schemas that read from this one
+   */
+  archiveBlockedMessage(blockers: FormSchema[]): string {
+    return this._ts.translate(
+      'Other forms read from this form: {{forms}}. Remove those relationships before archiving it.',
+      {forms: blockers.map(b => b.label || b.name).join(', ')},
+    );
+  }
+
+  /**
+   * The Form Schemas, neither archived nor deleted, whose relationships read from the given one.
+   * @param formSchemaId The id of the Form Schema they read from
+   */
+  private _activeDependents(formSchemaId: string): Observable<FormSchema[]> {
+    return this._fsdm.depsReadingFrom(formSchemaId).pipe(
+      switchMap(depsIds =>
+        depsIds.length === 0
+          ? obsOf([])
+          : this._formSchemaManager.query({
+              selector: {form_schema_deps_ref_id: {$in: depsIds}, id: {$ne: formSchemaId}},
+            }),
+      ),
+      map(docs =>
+        docs.map(doc => doc.toJSON() as FormSchema).filter(fs => !isArchivedFormSchema(fs)),
+      ),
+    );
+  }
+
   private _writeFormSchema(
     fs: FormSchema | null,
     schema: {[key: string]: any},
@@ -893,6 +955,7 @@ export class EditFormSchema implements OnInit, OnDestroy {
       visibility: formGroup.get('visibility')?.value,
       form_status_ref_id: formGroup.get('status')?.value ?? undefined,
       form_schema_groups: this._groupsValue(formGroup),
+      archived: formGroup.get('archived')?.value === true,
     };
     if (depsRefId != null) {
       formPatch.form_schema_deps_ref_id = depsRefId;

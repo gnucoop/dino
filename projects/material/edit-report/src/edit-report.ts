@@ -69,6 +69,7 @@ import {
   FormSchemaManager,
   FormStatus,
   FormStatusManager,
+  isArchivedFormSchema,
   Origin,
 } from '@dino/core/forms';
 import {LocationManager} from '@dino/core/locations';
@@ -527,8 +528,15 @@ export class EditReport implements AfterViewInit {
         ) {
           return obsOf([]);
         }
+        // A report on several forms leaves out the data of the archived ones; a report on
+        // a single archived form still shows its data, which can be consulted.
+        const archivedIds = fmSchemas.filter(fs => isArchivedFormSchema(fs)).map(fs => fs.id);
+        const sourceIds =
+          rSchema.form_schema_ids.length > 1
+            ? rSchema.form_schema_ids.filter(id => !archivedIds.includes(id))
+            : rSchema.form_schema_ids;
         const querySelector: DataQuerySelector = {
-          form_schema_ref_id: {$in: rSchema.form_schema_ids},
+          form_schema_ref_id: {$in: sourceIds},
         };
         if (rData.date_start != null) {
           querySelector['created_at'] = {$gte: rData.date_start};

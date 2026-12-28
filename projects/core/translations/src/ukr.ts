@@ -47,6 +47,13 @@ export const UKR: Translation = {
     'Будь-хто може заповнити їх за публічним посиланням, без входу.',
   'Ungrouped': 'Без групи',
   'Not assigned to any group yet.': 'Ще не призначені до жодної групи.',
+  'Archive': 'Архів',
+  'Forms no longer in use, kept with their data.': 'Форми, які більше не використовуються, збережені разом із даними.',
+  'Archived': 'Архівована',
+  'An archived form keeps its data, which can only be consulted.': 'Архівована форма зберігає свої дані, які можна лише переглядати.',
+  'Other forms read from this form: {{forms}}. Remove those relationships before archiving it.': 'Інші форми читають дані з цієї форми: {{forms}}. Видаліть ці зв’язки, перш ніж архівувати її.',
+  'This form is archived: its data can only be consulted.': 'Ця форма архівована: її дані можна лише переглядати.',
+  'This form is no longer accepting responses.': 'Ця форма більше не приймає відповіді.',
   'All in alphabetical order, without groups': 'Усі за абеткою, без груп',
   'All groups': 'Усі групи',
   'Anyone with this link can fill in the form, without logging in.':

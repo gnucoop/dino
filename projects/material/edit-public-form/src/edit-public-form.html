@@ -106,3 +106,14 @@
     </div>
   </div>
 }
+
+@if ((metricsState$|async) === 'archived') {
+  <div class="dino-edit-form-error-container">
+    <div class="dino-survey-error-box">
+      <mat-icon class="dino-survey-error-icon">inventory_2</mat-icon>
+      <h2 class="dino-survey-error-title">
+        {{ 'This form is no longer accepting responses.'|transloco }}
+      </h2>
+    </div>
+  </div>
+}
