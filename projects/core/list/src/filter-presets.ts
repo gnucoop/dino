@@ -19,7 +19,6 @@
  * If not, see http://www.gnu.org/licenses/.
  *
  */
-import {ActivatedRouteSnapshot} from '@angular/router';
 
 /**
  * The prefix of the filter presets the filters bar saves in localStorage. The
