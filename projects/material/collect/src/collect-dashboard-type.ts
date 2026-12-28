@@ -21,6 +21,7 @@
  */
 
 /**
- * Represents the type of dashboard component to be displayed in the app (Menu or Report dashboard)
+ * Represents the type of dashboard component to be displayed in the app:
+ * the favourite report, the menu of tiles, or the home page of widgets.
  */
-export type DashboardType = 'report' | 'menu';
+export type DashboardType = 'report' | 'menu' | 'home';

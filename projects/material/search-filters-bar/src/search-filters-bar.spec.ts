@@ -57,6 +57,15 @@ describe('Search filters Bar', () => {
     expect(fts).toBeTruthy();
   });
 
+  it('should switch to the Charts view', () => {
+    const spyCharts = vi.spyOn(bar, 'viewCharts');
+    const spyList = vi.spyOn(bar, 'viewList');
+    bar.switchView('charts');
+
+    expect(spyCharts).toHaveBeenCalled();
+    expect(spyList).not.toHaveBeenCalled();
+  });
+
   it('should initialize the filters onInit', () => {
     const spyInitFilters = vi.spyOn(bar, 'initFilters');
     const spyFtsInit = vi.spyOn(fts, 'initializeFilters');

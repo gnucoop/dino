@@ -35,23 +35,15 @@
               @if (reportSchema|async; as repschema) {
                 @if (reportData|async; as repData) {
                   <div class="dino-edit-report-print">
-                    {{'Export as:'|transloco}}
-                    <button color="primary" mat-raised-button (click)="printReport('portrait')">
-                      pdf portrait
-                    </button>
-                    <button color="primary" mat-raised-button (click)="printReport('landscape')">
-                      pdf landscape
-                    </button>
-                    <button color="primary" mat-raised-button (click)="exportDocx('portrait')">
-                      docx portrait
-                    </button>
-                    <button color="primary" mat-raised-button (click)="exportDocx('landscape')">
-                      docx landscape
-                    </button>
-                    <button color="primary" mat-raised-button (click)="exportXlsx()">xlsx</button>
+                    <h1>{{repschema.label}}</h1>
+                    <dino-report-export-menu
+                      class="dino-edit-report-export-button"
+                      (pdf)="printReport($event)"
+                      (docx)="exportDocx($event)"
+                      (xlsx)="exportXlsx()"
+                    ></dino-report-export-menu>
                   </div>
                   <div class="dino-edit-report-info">
-                    <h1>{{repschema.label}}</h1>
                     <h2>
                       {{repData.date_start ? ('Collected Since'|transloco) + ' ' +
                       (repData.date_start|dinoDateValue): null}}<br />

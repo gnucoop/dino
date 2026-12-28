@@ -69,6 +69,7 @@ import {LangsModule} from '@dino/material/langs';
 import {ColumnResize} from './column-resize';
 import {ListCellComponent} from './list-cell-component';
 import {ActionsModal} from './actions-modal';
+import {AttachmentsViewer} from './attachments-viewer';
 import {TourMatMenuModule} from 'ngx-ui-tour-md-menu';
 
 @NgModule({
@@ -108,6 +109,7 @@ import {TourMatMenuModule} from 'ngx-ui-tour-md-menu';
   declarations: [
     AsListCellActionsPipe,
     ActionsModal,
+    AttachmentsViewer,
     ColumnResize,
     ColumnsSelector,
     ImagePreview,

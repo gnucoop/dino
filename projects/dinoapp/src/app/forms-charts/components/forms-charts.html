@@ -1,0 +1,42 @@
+<div class="dino-charts-toolbar">
+  <dino-breadcrumbs></dino-breadcrumbs>
+  <div class="dino-charts-count">
+    <mat-icon color="primary">bar_chart</mat-icon>
+    <span><b>{{instance !== null ? recordCount : null}}</b> {{'Items found'|transloco}}</span>
+  </div>
+</div>
+<dino-search-filters-bar
+  [presetManager]="true"
+  [keywordSearch]="false"
+  [exportable]="false"
+  [aggregationFilters]="false"
+  [secondaryMetricFieldsDisplayed]="secondaryMetricFieldsDisplayed"
+>
+  <dino-report-export-menu
+    toolbarActions
+    [disabled]="loading || instance === null"
+    (pdf)="exportPdf($event)"
+    (docx)="exportDocx($event)"
+    (xlsx)="exportXlsx()"
+  ></dino-report-export-menu>
+</dino-search-filters-bar>
+
+@if (filtersCount === 0) {
+<p class="dino-charts-note">{{'No filters: the report uses all records.'|transloco}}</p>
+}
+
+<div class="dino-charts-report">
+  @if (loading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p class="dino-charts-loading" role="status">
+      {{'Loading the records and building the report...'|transloco}}
+    </p>
+  }
+  @if (instance !== null) {
+    @if (recordCount === 0) {
+      <p class="dino-charts-empty">{{'No records match the active filters.'|transloco}}</p>
+    } @else {
+      <ajf-report [instance]="instance"></ajf-report>
+    }
+  }
+</div>

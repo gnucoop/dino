@@ -4,21 +4,24 @@ dino-edit-report {
   canvas {
     min-height: 300px;
   }
+  // Plain defaults only: no !important and no header background, so the styles a report
+  // sets on its own cells (inline) win, e.g. the tinted columns of the auto-report table.
   ajf-table {
     table {
-      width: -webkit-fill-available;
-      border-spacing: 1px;
-      border-collapse: separate;
+      width: 100%;
+      border-collapse: collapse;
       margin-bottom: 15px;
     }
+    th,
     td {
-      padding: 25px;
+      padding: 10px 12px;
     }
-    tr {
-      th {
-        background-color: mat-css-vars.mat-css-color-primary(500) !important;
-        border-bottom: none !important;
-      }
+    th {
+      font-weight: 600;
+      border-bottom: 1px solid var(--ajf-border-strong, rgb(128 128 128 / 45%));
+    }
+    td {
+      border-bottom: 1px solid var(--ajf-border, rgb(128 128 128 / 30%));
     }
   }
 
@@ -77,21 +80,22 @@ dino-edit-report {
       padding-bottom: 30vh;
     }
   }
+  // The report name (H1) on the left, the Export menu on the right.
   .dino-edit-report-print {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: 8px 16px;
     padding: 8px 0;
-    gap: 8px;
     margin-bottom: 10px;
-    span {
-      flex-grow: 1;
+    h1 {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
     }
-    button {
-      min-width: 50px;
-      padding: 0 5px;
-      height: 30px !important;
+    .dino-edit-report-export-button {
+      margin-left: auto;
     }
   }
   .dino-edit-report-info {
@@ -100,6 +104,18 @@ dino-edit-report {
     h2 {
       flex: 1 0 auto;
     }
+    h1 {
+      text-align: left;
+      margin: 8px 0 12px;
+    }
+  }
+  // The report name: the page-level heading of the report (30/38, bold).
+  .dino-edit-report-print h1,
+  .dino-edit-report-info h1 {
+    font-size: 30px;
+    line-height: 38px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
   }
   .dino-no-items-message {
     display: flex;
@@ -149,35 +165,12 @@ dino-edit-report {
   }
 
   ajf-table {
-    tr:nth-child(even) {
-      td {
-        background-color: var(--mat-sidenav-container-background-color) !important;
-        color: white !important;
-      }
-    }
-    tr:nth-child(odd) {
-      td {
-        background-color: #616161 !important;
-        color: white !important;
-      }
-    }
+    color: rgba(var(--mat-sidenav-content-text-color));
   }
 }
 .isLightTheme {
   ajf-text {
     color: rgba(var(--mat-sidenav-content-text-color));
   }
-
-  ajf-table {
-    tr:nth-child(even) {
-      td {
-        background-color: white !important;
-      }
-    }
-    tr:nth-child(odd) {
-      td {
-        background-color: rgb(221, 221, 221) !important;
-      }
-    }
-  }
 }
+

@@ -35,6 +35,10 @@ export type listCellFile = {
   deleteUrl?: boolean;
   deleted?: boolean;
   isDeleted?: boolean;
+  /**
+   * When the storage received the file (ISO string), missing on files uploaded before it was recorded
+   */
+  uploadedAt?: string;
 };
 
 export interface ListCellFileView {

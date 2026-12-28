@@ -10,6 +10,10 @@
           <mat-icon>table_chart</mat-icon>
           <span>{{'Data'|transloco}}</span>
         </mat-button-toggle>
+        <mat-button-toggle value="charts">
+          <mat-icon>bar_chart</mat-icon>
+          <span>{{'Charts'|transloco}}</span>
+        </mat-button-toggle>
         <mat-button-toggle value="map" [disabled]="(displayFormMapButton|async) === false">
           <mat-icon>place</mat-icon>
           <span>{{'Map'|transloco}}</span>

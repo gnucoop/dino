@@ -87,12 +87,17 @@ dino-edit-form-schema {
   // are reachable from every tab.
   .dino-efs-row-actions {
     position: absolute;
-    top: 6px;
-    right: 12px;
+    top: 0;
+    right: 0;
     z-index: 2;
+    box-sizing: border-box;
+    height: 48px;
+    padding: 0 12px 0 10px;
     display: flex;
     align-items: center;
     gap: 8px;
+    background: var(--efs-surface);
+    border-bottom: 1px solid var(--efs-border);
   }
 
   .dino-efs-import,
@@ -122,6 +127,7 @@ dino-edit-form-schema {
       flex: none;
       background: var(--efs-surface);
       border-bottom: 1px solid var(--efs-border);
+      margin-right: var(--efs-row-actions-width, 0px);
       padding: 0 10px;
     }
 
@@ -383,6 +389,13 @@ dino-edit-form-schema {
   // The layout and the neutral chrome ship with @ajf/material/form-builder
   // (see [fillHeight]): only what the library cannot express is set here.
   ajf-form-builder {
+    mat-toolbar.ajf-formbuilder-toolbar {
+      height: auto;
+      row-gap: 4px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+
     // Palette items: accent-tinted hover, the library uses a neutral one.
     ajf-fb-node-type-entry:hover {
       background: efs-primary(500, 0.08);

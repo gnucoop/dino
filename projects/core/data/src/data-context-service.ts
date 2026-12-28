@@ -25,6 +25,7 @@ import {AuthService, DinoUserInfo, User} from '@dino/core/auth';
 import {BehaviorSubject, combineLatest, Observable, of as obsOf} from 'rxjs';
 import {catchError, distinctUntilKeyChanged, filter, map} from 'rxjs/operators';
 import {boundedRetry} from './bounded-retry';
+import {legacyFavoriteReportKey, readDashboardPrefs} from './dashboard-prefs';
 import {PermissionContext, PermissionContextDataUpdate} from './data-permission-interface';
 import {MetricsService} from './metrics.service';
 
@@ -247,11 +248,14 @@ export class PermissionContextService {
           ];
         }
         if (collectionName === 'report_schema' && isData === true && favorites) {
-          uniqueActions.push(
-            localStorage.getItem(`dino_favorite_report_${instanceName}`) != rowId
-              ? 'addFavorite'
-              : 'removeFavorite',
-          );
+          // A report counts as a favourite when it is the device's legacy one, shown
+          // by the 'report' dashboard, or when the user pinned it to the home one.
+          const userDataId = this.fullContext.value?.user_data?.id ?? null;
+          const isFavorite =
+            rowId != null &&
+            (localStorage.getItem(legacyFavoriteReportKey(instanceName ?? '')) == rowId ||
+              readDashboardPrefs(instanceName, userDataId).pinnedReports.includes(rowId));
+          uniqueActions.push(isFavorite ? 'removeFavorite' : 'addFavorite');
         }
         return uniqueActions;
       }),

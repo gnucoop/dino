@@ -28,8 +28,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import {UntypedFormControl} from '@angular/forms';
-import {ActivatedRoute} from '@angular/router';
-import {FiltersService} from '@dino/core/list';
+import {ActivatedRoute, Router} from '@angular/router';
+import {FiltersService, recordPresetRoute} from '@dino/core/list';
 import {BehaviorSubject, Observable, of as obsOf, throwError} from 'rxjs';
 import {catchError, map, shareReplay, startWith, take, withLatestFrom} from 'rxjs/operators';
 
@@ -55,7 +55,11 @@ export class SearchFiltersPresetManager implements OnDestroy, OnInit {
   private _presets = new BehaviorSubject<string[]>([]);
   private _presetSaveData: Observable<any> = obsOf({});
 
-  constructor(private _route: ActivatedRoute, private _fs: FiltersService) {}
+  constructor(
+    private _route: ActivatedRoute,
+    private _fs: FiltersService,
+    private _router: Router,
+  ) {}
 
   /**
    * Saves a filterPreset into the localstorage
@@ -66,6 +70,8 @@ export class SearchFiltersPresetManager implements OnDestroy, OnInit {
       .subscribe(([pName, pData]) => {
         if (pName != '' && pData != null) {
           localStorage.setItem('filters_preset_' + pName, pData);
+          // Which list the preset belongs to, so the home dashboard can open it.
+          recordPresetRoute(pName, this._listPath());
           this._presets.next(Object.keys(localStorage));
         }
       });
@@ -122,6 +128,22 @@ export class SearchFiltersPresetManager implements OnDestroy, OnInit {
         return this._filter(value, options);
       }),
     );
+  }
+
+  /**
+   * The path of the list the filters bar is on, without its query.
+   */
+  private _listPath(): string | null {
+    // The address the user is on, as the browser shows it...
+    const url = (this._router.url ?? '').split(/[?#]/)[0];
+    if (url !== '' && url !== '/') {
+      return url;
+    }
+    // ...or, before the first navigation ends, the route the filters bar is in.
+    const segments = (this._route.snapshot?.pathFromRoot ?? []).flatMap(r =>
+      (r.url ?? []).map(s => s.path),
+    );
+    return segments.length > 0 ? `/${segments.join('/')}` : null;
   }
 
   private _filter(value: string, options: string[]): string[] {

@@ -27,6 +27,7 @@ export * from './bounded-retry';
 export * from './local-data-owner';
 export * from './check-metric-permission';
 export * from './clone';
+export * from './dashboard-prefs';
 export * from './data-context-service';
 export * from './data-bulk-insert-request';
 export * from './data-create-collection-request';

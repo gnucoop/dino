@@ -85,31 +85,8 @@ import {
 import {TokensService} from '@dino/material/stripe-payment';
 import {UserAreaPanelType} from '@dino/material/user-area';
 import {UITourService} from '@dino/material/ui-tour-service';
-
-/**
- * Maps the Dino language codes to the BCP 47 locales understood by Intl, used to
- * localize the relative "last synchronized" time.
- */
-const APP_LANG_TO_LOCALE: {[appLang: string]: string} = {
-  AR: 'ar',
-  ENG: 'en',
-  ESP: 'es',
-  FRA: 'fr',
-  ITA: 'it',
-  PRT: 'pt',
-  UKR: 'uk',
-};
-
-const DEFAULT_RELATIVE_TIME_LOCALE = 'en';
-
-/**
- * The units used to render a relative time, from the coarsest to the finest.
- */
-const RELATIVE_TIME_UNITS: {unit: Intl.RelativeTimeFormatUnit; secondsInUnit: number}[] = [
-  {unit: 'day', secondsInUnit: 86400},
-  {unit: 'hour', secondsInUnit: 3600},
-  {unit: 'minute', secondsInUnit: 60},
-];
+import {formatRelativeTime} from './relative-time';
+import {SyncStatusService} from './sync-status.service';
 
 /**
  * Dino Main component, containing the toolbar and the sidebar navigation.
@@ -450,15 +427,16 @@ export class MainNav implements AfterViewInit, OnDestroy {
   unreadNotificationsNumber: Observable<number>;
 
   /**
-   * When true, the "Unsynced data" badge is displayed on the sync icon
+   * When true, the "Unsynced data" badge is displayed on the sync icon.
+   * Read from `SyncStatusService`, which the dashboard reads too: until a cycle
+   * has completed the state is unknown, and the badge shows, as it always did.
    */
-  isThereUnsyncedData: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(true);
+  isThereUnsyncedData: Observable<boolean>;
 
   /**
-   * Subscribes to any collection change event and sync event, to determine if there
-   * is any unsynced data and show/hide the "unsynced" badge on the sync icon.
+   * Runs the sync action when another part of the app asks for a sync.
    */
-  private _isThereUnsyncedDataSub: Subscription = Subscription.EMPTY;
+  private _syncRequestsSub: Subscription = Subscription.EMPTY;
 
   /**
    * Subscribes to the Available Tokens
@@ -637,6 +615,7 @@ export class MainNav implements AfterViewInit, OnDestroy {
     readonly tourService: UITourService,
     private _shellContext: ShellContextService,
     private _langService: LangService,
+    private _syncStatus: SyncStatusService,
   ) {
     this._compactSub = this.breakpointObserver.wide.subscribe(wide => {
       this.compact = !wide;
@@ -650,9 +629,8 @@ export class MainNav implements AfterViewInit, OnDestroy {
       this._cdr.detectChanges();
     });
 
-    this._isThereUnsyncedDataSub = this.dataService.collectionChanged
-      .pipe(filter(cc => cc.action !== 'replication cycle complete'))
-      .subscribe(() => this.isThereUnsyncedData.next(true));
+    this.isThereUnsyncedData = this._syncStatus.unsent.pipe(map(unsent => unsent !== 'none'));
+    this._syncRequestsSub = this._syncStatus.syncRequests.subscribe(() => this.runSync());
 
     this._currentSectionSub = combineLatest([
       this._router.events.pipe(
@@ -690,7 +668,6 @@ export class MainNav implements AfterViewInit, OnDestroy {
     this._replicationCycleCompleteSub = this.dataService.replicationCycleComplete
       .pipe(withLatestFrom(this.dataService.problemSyncing), throttleTime(2000))
       .subscribe(([_, collectionsWithProblems]) => {
-        this.isThereUnsyncedData.next(false);
         const formattedCollectionsWithProblems = collectionsWithProblems
           .map(coll => coll.replace('_', ' '))
           .join(', ');
@@ -794,7 +771,7 @@ export class MainNav implements AfterViewInit, OnDestroy {
       this.activeLang,
     ]).pipe(
       map(([lastSyncAt, _tick, lang]) =>
-        lastSyncAt == null ? null : this._formatRelativeTime(lastSyncAt, lang),
+        lastSyncAt == null ? null : formatRelativeTime(lastSyncAt, lang),
       ),
       distinctUntilChanged(),
     );
@@ -1382,35 +1359,6 @@ export class MainNav implements AfterViewInit, OnDestroy {
     this._router.navigate([this.authService.authConfig.failedAuthRedirect]);
   }
 
-  /**
-   * Formats a timestamp as a localized "time ago" string, eg. '2 minutes ago'.
-   * @param timestamp The timestamp, in epoch milliseconds
-   * @param lang The active Dino language code, eg. 'ITA'
-   */
-  private _formatRelativeTime(timestamp: number, lang: string): string {
-    const locale = APP_LANG_TO_LOCALE[lang] ?? DEFAULT_RELATIVE_TIME_LOCALE;
-    const elapsedSeconds = Math.round((timestamp - new Date().getTime()) / 1000);
-    const unit = RELATIVE_TIME_UNITS.find(
-      ({secondsInUnit}) => Math.abs(elapsedSeconds) >= secondsInUnit,
-    );
-    try {
-      const formatter = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'});
-      if (unit == null) {
-        // Less than a minute: 'now' rather than 'in 0 seconds'.
-        return formatter.format(0, 'minute');
-      }
-      return formatter.format(Math.round(elapsedSeconds / unit.secondsInUnit), unit.unit);
-    } catch {
-      // Intl.RelativeTimeFormat rejects unknown locales; fall back to the default one.
-      const formatter = new Intl.RelativeTimeFormat(DEFAULT_RELATIVE_TIME_LOCALE, {
-        numeric: 'auto',
-      });
-      return unit == null
-        ? formatter.format(0, 'minute')
-        : formatter.format(Math.round(elapsedSeconds / unit.secondsInUnit), unit.unit);
-    }
-  }
-
   ngOnDestroy() {
     this._menuClickSub.unsubscribe();
     this._menuToggleSub.unsubscribe();
@@ -1421,7 +1369,7 @@ export class MainNav implements AfterViewInit, OnDestroy {
     this._replicationCycleCompleteSub.unsubscribe();
     this._retrySyncSub.unsubscribe();
     this._couldNotSyncSub.unsubscribe();
-    this._isThereUnsyncedDataSub.unsubscribe();
+    this._syncRequestsSub.unsubscribe();
     this._newVersionCheckSub.unsubscribe();
     this._availableTokensSub.unsubscribe();
     this._compactSub.unsubscribe();

@@ -364,6 +364,46 @@ due volte.
 
 ---
 
+## 17. La scheda "I tuoi dati su questo dispositivo"
+
+**Prima di iniziare** — Serve un ambiente con la nuova pagina iniziale (`dashboardType: 'home'`). In
+questa prova "la scheda" è solo il primo riquadro in alto della pagina *Pannello di controllo*, quello
+con il titolo *I tuoi dati…*, il pulsante *Sincronizza ora* e la casella *Bozze*; gli altri riquadri non
+c'entrano. Mentre il sync lavora gli altri riquadri restano grigi: si riempiono quando ha finito.
+
+**Cosa fare** — Ripetere le prove 4, 7 e 8 guardando la scheda invece dell'icona di sync: offline
+creare un record e tornare al pannello; poi bloccare `token` e toccare il pulsante della scheda; poi
+sbloccare e sincronizzare.
+
+**Cosa deve succedere**
+
+| Situazione | Titolo della scheda | Pulsante |
+| --- | --- | --- |
+| Offline, con un record appena creato | *I tuoi dati sono su questo dispositivo* | spento |
+| Online, modifiche non ancora inviate | *I tuoi dati sono su questo dispositivo* | *Sincronizza ora* |
+| Sessione scaduta (`token` bloccato) | *Accedi di nuovo per inviare i tuoi dati*, con "Non è andato perso nulla" | *Accedi di nuovo*: apre la stessa finestra dell'icona di sync |
+| Sincronizzazione terminata senza errori | *I tuoi dati sono al sicuro* | *Sincronizza ora* |
+| Appena aperta l'app, prima di un sync | *Verifica dei tuoi dati* | *Sincronizza ora* |
+
+Le bozze dell'utente si contano nella casella *Bozze*; *Completale* porta alla lista del form (o
+all'elenco dei form, se le bozze sono di più form).
+
+**È un bug se** — la scheda dice *al sicuro* mentre l'icona di sync mostra dati non sincronizzati;
+scheda e icona dicono cose diverse sullo stesso stato; la scheda offre in qualunque caso di uscire o di
+cancellare i dati; oppure il suo pulsante funziona offline.
+
+**L'orologio del dispositivo** — Serve che il server renda leggibile l'intestazione `Date`
+(`Access-Control-Expose-Headers: Date` in nginx). Online, spostare l'orologio del computer avanti di
+tre ore, togliere l'impostazione automatica dell'ora, e ricaricare il pannello. Entro pochi secondi
+la scheda mostra una riga arancione: *L'orologio del tuo dispositivo è avanti di 3 ore rispetto al
+server*, con l'invito a correggere data e ora. Rimettere l'ora giusta e ricaricare: la riga sparisce.
+Con meno di due minuti di differenza la riga non compare.
+
+**È un bug se** — la riga sull'orologio blocca il sync, porta all'uscita o cancella qualcosa; compare
+con l'orologio giusto; oppure, con `Date` non esposta dal server, compare comunque o dà errori.
+
+---
+
 ## Se compare "i dati sono corrotti"
 
 Non è una prova da provocare, è una situazione da riconoscere. Se il server rifiuta dei documenti — di
@@ -403,6 +443,7 @@ non confondere con i casi della prova 7, dove il badge deve accendersi.
 6. Un sync che riparte da solo su tutte le collection, senza che nessuno l'abbia chiesto.
 7. Un dato salvato subito dopo l'accesso che non arriva nel database locale.
 8. Il totale degli elementi che non corrisponde a quello che la lista sta mostrando.
+9. La scheda del pannello che dice "al sicuro" mentre ci sono dati non ancora inviati.
 
 ## Come segnalare un problema
 

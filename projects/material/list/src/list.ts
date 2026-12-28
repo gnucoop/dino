@@ -52,7 +52,14 @@ import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatTabGroup} from '@angular/material/tabs';
 import {ActivatedRoute, Router} from '@angular/router';
-import {ActionTrigger, ActionTriggerData, Model, TriggerType} from '@dino/core/data';
+import {
+  ActionTrigger,
+  ActionTriggerData,
+  Model,
+  pinReport,
+  TriggerType,
+  unpinReport,
+} from '@dino/core/data';
 import {
   FormData,
   FormDataManager,
@@ -111,6 +118,7 @@ import {FileUploadService, StorageUploadResponse} from '@dino/core/file-upload';
 import {NetworkStatusService} from '@dino/core/auth';
 import {UserDataManager, UserGroupManager} from '@dino/core/users';
 import {LogViewer} from './log-viewer';
+import {AttachmentsViewer, collectAttachments} from './attachments-viewer';
 import {ImagePreview} from './image-preview';
 import {FormMetricSelectorDialog} from '@dino/material/form-metric-selector';
 import {ActionsModal} from './actions-modal';
@@ -1755,6 +1763,22 @@ export class SelectionList<T extends Model = Model, U extends Model = Model>
   }
 
   /**
+   * Opens a dialog that lists the files attached to the item, labelled by the
+   * columns of the list.
+   * @param item The form data whose attachments are listed
+   */
+  attachmentsAction(item: T): void {
+    const genItem = item as {[key: string]: any};
+    if (item == null || genItem['form_schema_ref_id'] == null) {
+      return;
+    }
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.panelClass = 'attachments-viewer-dialog';
+    dialogConfig.data = {attachments: collectAttachments(genItem['data'], this.headers)};
+    this.dialog.open(AttachmentsViewer, dialogConfig);
+  }
+
+  /**
    * Adds the row Item to the corresponding localStorage "favorites" slot.
    * @param item The item to be added to favorites
    * @param isDetails If true, the form is a sub-form displayed in a sub list. Defaults to false
@@ -1778,6 +1802,9 @@ export class SelectionList<T extends Model = Model, U extends Model = Model>
 
     if (favoriteKey) {
       localStorage.setItem(favoriteKey, item.id);
+      if (itemObj['report_schema_ref_id']) {
+        this._updateReportPin(item.id, true);
+      }
       this._snackbar.open(
         this._ts.translate(
           'Item successfully added to your favorites. Favorite Reports will be displayed in your Dashboard.',
@@ -1813,7 +1840,14 @@ export class SelectionList<T extends Model = Model, U extends Model = Model>
     }
 
     if (favoriteKey) {
-      localStorage.removeItem(favoriteKey);
+      // The action can now be offered for a pinned report that is not the legacy
+      // favourite: clear the legacy slot only when it holds this very item.
+      if (localStorage.getItem(favoriteKey) === item.id) {
+        localStorage.removeItem(favoriteKey);
+      }
+      if (itemObj['report_schema_ref_id']) {
+        this._updateReportPin(item.id, false);
+      }
       this._snackbar.open(
         this._ts.translate('Item successfully removed from your favorites.'),
         this._ts.translate('REMOVED FROM FAVORITES'),
@@ -1822,6 +1856,24 @@ export class SelectionList<T extends Model = Model, U extends Model = Model>
         },
       );
     }
+  }
+
+  /**
+   * Pins a report to, or unpins it from, the active user's home dashboard.
+   * @param reportDataId The report_data id
+   * @param pinned True to pin, false to unpin
+   */
+  private _updateReportPin(reportDataId: string, pinned: boolean): void {
+    this._udm
+      .getActiveUserData()
+      .pipe(take(1))
+      .subscribe(ud => {
+        if (pinned) {
+          pinReport(this.baseInstanceName, ud?.id, reportDataId);
+        } else {
+          unpinReport(this.baseInstanceName, ud?.id, reportDataId);
+        }
+      });
   }
 
   onRowMouseEnter(evt: MouseEvent, row: any): void {

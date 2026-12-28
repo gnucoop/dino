@@ -1,0 +1,856 @@
+/**
+ * Home dashboard.
+ *
+ * The page is drawn inside dino-main-nav, so the neutrals come from the shell's
+ * --dino-shell-* tokens and follow its dark theme. The status tones are the only
+ * colours of their own, declared here for both themes.
+ */
+
+dinoapp-dashboard-home {
+  --dino-home-surface: var(--dino-shell-surface, #ffffff);
+  --dino-home-fg: var(--dino-shell-fg, #1f2733);
+  --dino-home-muted-fg: var(--dino-shell-muted-fg, #6b7280);
+  --dino-home-border: var(--dino-shell-border, rgba(31, 39, 51, 0.1));
+  --dino-home-subtle-bg: var(--dino-shell-hover-bg, rgba(31, 39, 51, 0.05));
+  --dino-home-accent-fg: var(--dino-shell-accent-fg, #0b4a6b);
+  --dino-home-accent-bg: var(--dino-shell-accent-bg, rgba(11, 74, 107, 0.1));
+  --dino-home-radius: 16px;
+  --dino-home-gap: 20px;
+
+  --dino-home-ok-bg: #e3f2ea;
+  --dino-home-ok-fg: #1e6b45;
+  --dino-home-pending-bg: #fdf0dc;
+  --dino-home-pending-fg: #8a5300;
+  --dino-home-problem-bg: #fde8e4;
+  --dino-home-problem-fg: #a33a1f;
+  --dino-home-neutral-bg: var(--dino-home-subtle-bg);
+  --dino-home-neutral-fg: var(--dino-home-muted-fg);
+
+  display: block;
+  color: var(--dino-home-fg);
+}
+
+.isDarkTheme dinoapp-dashboard-home {
+  --dino-home-ok-bg: rgba(76, 175, 124, 0.18);
+  --dino-home-ok-fg: #8fd9b1;
+  --dino-home-pending-bg: rgba(255, 179, 71, 0.16);
+  --dino-home-pending-fg: #ffc978;
+  --dino-home-problem-bg: rgba(255, 112, 82, 0.16);
+  --dino-home-problem-fg: #ffab96;
+}
+
+.dino-home {
+  padding: 0 16px 32px;
+}
+
+.dino-home-header {
+  margin-bottom: var(--dino-home-gap);
+
+  .dino-home-greeting {
+    margin: 4px 0 0;
+    color: var(--dino-home-muted-fg);
+  }
+}
+
+.dino-home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--dino-home-gap);
+  align-items: start;
+
+  > .dino-home-span-full {
+    grid-column: 1 / -1;
+  }
+  > .dino-home-span-2 {
+    grid-column: span 2;
+  }
+  // The row of three: the cards take the height of the tallest.
+  > .dino-home-third {
+    align-self: stretch;
+    min-width: 0;
+
+    > .dino-home-card {
+      height: 100%;
+    }
+  }
+
+  // A block with nothing to say (the checklist once closed, the forms for a
+  // user who can create none) must not leave an empty grid row behind.
+  > :empty,
+  > .dino-home-side > :empty {
+    display: none;
+  }
+
+  > .dino-home-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--dino-home-gap);
+    min-width: 0;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    > .dino-home-span-2 {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// ---- Shared building blocks ----
+
+.dino-home-card {
+  display: block;
+  box-sizing: border-box;
+  background: var(--dino-home-surface);
+  border: 1px solid var(--dino-home-border);
+  border-radius: var(--dino-home-radius);
+  padding: 24px;
+}
+
+.dino-home-card-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.dino-home-overline {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dino-home-muted-fg);
+}
+
+.dino-home-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--dino-home-accent-fg);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+}
+
+.dino-home-skeleton {
+  min-height: 120px;
+  background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--dino-home-subtle-bg) 50%,
+      transparent 100%
+    )
+    var(--dino-home-surface);
+  background-size: 200% 100%;
+  animation: dino-home-shimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes dino-home-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+// ---- Status card ----
+
+.dino-home-status {
+  --dino-home-tone-bg: var(--dino-home-neutral-bg);
+  --dino-home-tone-fg: var(--dino-home-neutral-fg);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px 24px;
+
+  &[data-tone='ok'] {
+    --dino-home-tone-bg: var(--dino-home-ok-bg);
+    --dino-home-tone-fg: var(--dino-home-ok-fg);
+  }
+  &[data-tone='pending'] {
+    --dino-home-tone-bg: var(--dino-home-pending-bg);
+    --dino-home-tone-fg: var(--dino-home-pending-fg);
+  }
+  &[data-tone='problem'] {
+    --dino-home-tone-bg: var(--dino-home-problem-bg);
+    --dino-home-tone-fg: var(--dino-home-problem-fg);
+  }
+  &[data-tone='checking'] {
+    --dino-home-tone-bg: var(--dino-home-accent-bg);
+    --dino-home-tone-fg: var(--dino-home-accent-fg);
+  }
+
+  // Placed after the sync button in the markup, it takes a row of its own
+  // across the card.
+  .dino-home-status-clock {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--dino-home-pending-bg);
+    color: var(--dino-home-pending-fg);
+    font-size: 0.875rem;
+
+    mat-icon {
+      flex: 0 0 auto;
+    }
+  }
+
+  .dino-home-status-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--dino-home-tone-bg);
+    color: var(--dino-home-tone-fg);
+    align-self: start;
+  }
+
+  .dino-home-status-headline {
+    margin: 4px 0;
+    font-size: 1.375rem;
+    font-weight: 600;
+  }
+
+  .dino-home-status-subtitle {
+    margin: 0;
+    color: var(--dino-home-muted-fg);
+  }
+
+  .dino-home-status-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dino-home-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 136px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--dino-home-subtle-bg);
+    font-size: 0.8125rem;
+
+    .dino-home-fact-label,
+    .dino-home-fact-detail {
+      color: var(--dino-home-muted-fg);
+    }
+
+    .dino-home-fact-value {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+
+      mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+        color: var(--dino-home-tone-fg);
+      }
+    }
+
+    .dino-home-link {
+      align-self: flex-start;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    grid-template-columns: auto minmax(0, 1fr);
+
+    .dino-home-status-facts,
+    .dino-home-status-action {
+      grid-column: 1 / -1;
+    }
+    .dino-home-status-action {
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 600px) {
+    padding: 16px;
+
+    .dino-home-fact {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+// ---- Section heads, empty states, inline skeletons ----
+
+.dino-home-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+
+  .dino-home-section-hint {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.875rem;
+  }
+}
+
+.dino-home-skeleton-inline {
+  min-height: 96px;
+  margin-top: 16px;
+  border-radius: 10px;
+}
+
+.dino-home-empty {
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--dino-home-border);
+  margin-top: 16px;
+
+  mat-icon {
+    color: var(--dino-home-muted-fg);
+  }
+  .dino-home-empty-title {
+    margin: 8px 0 4px;
+    font-weight: 600;
+  }
+}
+
+.dino-home-updating {
+  font-size: 0.875rem;
+  color: var(--dino-home-muted-fg);
+}
+
+.dino-home-empty-text {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--dino-home-muted-fg);
+}
+
+// ---- Start collecting ----
+
+dinoapp-collect-widget {
+  // Six colour families for the tile icons, told apart by hue only in the icon
+  // chip: the label carries the meaning, the colour only helps to find a form again.
+  --dino-home-tone-0-bg: #e4ecfb;
+  --dino-home-tone-0-fg: #2f5bb7;
+  --dino-home-tone-1-bg: #fbe4ea;
+  --dino-home-tone-1-fg: #b23a5b;
+  --dino-home-tone-2-bg: #fcebdb;
+  --dino-home-tone-2-fg: #a35314;
+  --dino-home-tone-3-bg: #e1f3ea;
+  --dino-home-tone-3-fg: #23774c;
+  --dino-home-tone-4-bg: #ece6fa;
+  --dino-home-tone-4-fg: #6141b3;
+  --dino-home-tone-5-bg: #ddf1f3;
+  --dino-home-tone-5-fg: #1d6f7a;
+}
+
+.isDarkTheme dinoapp-collect-widget {
+  --dino-home-tone-0-bg: rgba(110, 155, 245, 0.2);
+  --dino-home-tone-0-fg: #a9c3fa;
+  --dino-home-tone-1-bg: rgba(240, 120, 150, 0.2);
+  --dino-home-tone-1-fg: #f5abbe;
+  --dino-home-tone-2-bg: rgba(245, 160, 90, 0.2);
+  --dino-home-tone-2-fg: #f8c290;
+  --dino-home-tone-3-bg: rgba(90, 200, 140, 0.18);
+  --dino-home-tone-3-fg: #93dcb3;
+  --dino-home-tone-4-bg: rgba(160, 130, 240, 0.2);
+  --dino-home-tone-4-fg: #c6b5f6;
+  --dino-home-tone-5-bg: rgba(80, 190, 205, 0.2);
+  --dino-home-tone-5-fg: #8fd6df;
+}
+
+.dino-home-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px;
+}
+
+.dino-home-tile {
+  --dino-home-tile-bg: var(--dino-home-tone-0-bg);
+  --dino-home-tile-fg: var(--dino-home-tone-0-fg);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 150px;
+  padding: 16px;
+  box-sizing: border-box;
+  border: 1px solid var(--dino-home-border);
+  border-radius: 14px;
+  background: var(--dino-home-surface);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  @for $i from 0 through 5 {
+    &[data-tone='#{$i}'] {
+      --dino-home-tile-bg: var(--dino-home-tone-#{$i}-bg);
+      --dino-home-tile-fg: var(--dino-home-tone-#{$i}-fg);
+    }
+  }
+
+  &:hover {
+    border-color: var(--dino-home-tile-fg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+
+  .dino-home-tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: var(--dino-home-tile-bg);
+    color: var(--dino-home-tile-fg);
+  }
+
+  .dino-home-tile-add {
+    position: absolute;
+    top: 16px;
+    inset-inline-end: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--dino-home-subtle-bg);
+
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+    }
+  }
+
+  .dino-home-tile-label {
+    font-weight: 600;
+  }
+
+  .dino-home-tile-detail {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+.dino-home-see-all {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+// ---- Continue where you left off ----
+
+.dino-home-rows {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--dino-home-border);
+}
+
+.dino-home-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--dino-home-border);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--dino-home-subtle-bg);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: -2px;
+  }
+
+  .dino-home-row-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .dino-home-row-title {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dino-home-row-detail {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+.dino-home-row-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.dino-home-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--dino-home-subtle-bg);
+  color: var(--dino-home-fg);
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  mat-icon {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+    color: var(--dino-home-muted-fg);
+  }
+
+  // The status keeps the colour the form's workflow gives it, as a dot, so its
+  // label stays readable in both themes whatever that colour is.
+  &.dino-home-chip-status::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dino-home-chip-color, var(--dino-home-muted-fg));
+  }
+}
+
+.dino-home-badge {
+  flex: 0 0 auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--dino-home-ok-bg);
+  color: var(--dino-home-ok-fg);
+
+  &[data-state='draft'] {
+    background: var(--dino-home-subtle-bg);
+    color: var(--dino-home-fg);
+  }
+  &[data-state='unsent'] {
+    background: var(--dino-home-pending-bg);
+    color: var(--dino-home-pending-fg);
+  }
+}
+
+// ---- Notifications ----
+
+.dino-home-notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dino-home-notification {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+
+  .dino-home-notification-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    margin-top: 7px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  &.dino-home-notification-unread .dino-home-notification-dot {
+    background: var(--dino-home-accent-fg);
+  }
+
+  .dino-home-notification-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dino-home-notification-meta {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+// ---- Pinned reports ----
+
+.dino-home-plain-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--dino-home-accent-fg);
+    outline-offset: 2px;
+  }
+}
+
+.dino-home-report-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.dino-home-report-card {
+  position: relative;
+  border: 1px solid var(--dino-home-border);
+  border-radius: 12px;
+  background: var(--dino-home-surface);
+
+  &:hover {
+    background: var(--dino-home-subtle-bg);
+  }
+
+  .dino-home-report-open {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 100%;
+    padding: 16px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--dino-home-accent-fg);
+      outline-offset: -2px;
+    }
+
+    mat-icon {
+      color: var(--dino-home-accent-fg);
+    }
+  }
+  .dino-home-report-title {
+    font-weight: 600;
+  }
+  .dino-home-report-detail {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+}
+
+.dino-home-subtitle {
+  margin: 24px 0 0;
+  color: var(--dino-home-muted-fg);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dino-home-row .dino-home-report-detail {
+  color: var(--dino-home-muted-fg);
+  font-size: 0.8125rem;
+}
+
+// ---- Administration ----
+
+.dino-home-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.dino-home-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--dino-home-subtle-bg);
+
+  .dino-home-kpi-label {
+    color: var(--dino-home-muted-fg);
+    font-size: 0.8125rem;
+  }
+  .dino-home-kpi-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .dino-home-kpi-of {
+    color: var(--dino-home-muted-fg);
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  &.dino-home-kpi-attention {
+    background: var(--dino-home-pending-bg);
+
+    .dino-home-kpi-value {
+      color: var(--dino-home-pending-fg);
+    }
+  }
+}
+
+.dino-home-admin-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--dino-home-gap);
+
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dino-home-bars {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.dino-home-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  font-size: 0.875rem;
+
+  .dino-home-bar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dino-home-bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--dino-home-subtle-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: inherit;
+      background: var(--dino-home-accent-fg);
+    }
+  }
+  .dino-home-bar-value {
+    min-width: 3ch;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    color: var(--dino-home-muted-fg);
+  }
+}
+
+.dino-home-week-bars {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dino-home-week-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--dino-home-muted-fg);
+
+  .dino-home-week-value {
+    font-variant-numeric: tabular-nums;
+  }
+  .dino-home-week-track {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 28px;
+    height: 72px;
+    border-radius: 6px;
+    background: var(--dino-home-subtle-bg);
+    overflow: hidden;
+
+    span {
+      display: block;
+      width: 100%;
+      border-radius: inherit;
+      background: var(--dino-home-accent-fg);
+      opacity: 0.55;
+    }
+  }
+  &.dino-home-week-today {
+    color: var(--dino-home-fg);
+    font-weight: 600;
+
+    .dino-home-week-track span {
+      opacity: 1;
+    }
+  }
+}
+
+.dino-home-admin-links {
+  ul {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+
+  .dino-home-admin-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--dino-home-subtle-bg);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--dino-home-accent-fg);
+      outline-offset: 2px;
+    }
+
+    mat-icon {
+      color: var(--dino-home-accent-fg);
+    }
+  }
+}

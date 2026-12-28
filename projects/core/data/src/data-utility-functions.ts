@@ -105,3 +105,21 @@ export function addNestedProps(
 
   return baseObj;
 }
+
+/**
+ * Counts documents by the value of one of their fields, leaving out the ones
+ * with no value for it.
+ * @param docs The documents
+ * @param field The field to group by
+ */
+export function tally<T>(docs: readonly T[], field: keyof T): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const doc of docs) {
+    const value = doc[field];
+    if (value != null) {
+      const key = String(value);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
+}

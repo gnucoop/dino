@@ -28,6 +28,7 @@ import {ErrorHandlerMessageService} from '@dino/core/error-handler';
 import {
   addRxPlugin,
   createRxDatabase,
+  getChangedDocumentsSince,
   removeRxDatabase,
   RxCollection,
   RxDatabase,
@@ -116,8 +117,18 @@ import {
 } from './data-service-interface';
 import {DEFAULT_SYNC_OPTIONS, fillConfigDefaultValues} from './data-service-utils';
 import {DataUpsertRequest} from './data-upsert-request';
+import {tally} from './data-utility-functions';
 import {InsertModel} from './insert-model';
 import {Model} from './model';
+
+/**
+ * Where a read of a collection's writes stopped: the local write time and id of
+ * the last document read.
+ */
+export interface StorageCheckpoint {
+  id: string;
+  lwt: number;
+}
 import {PullQueryExtraParams} from './pull-query-extra-params';
 import {PushQueryExtraParams} from './push-query-extra-params';
 import {
@@ -1011,6 +1022,87 @@ export class DataService implements IDataService {
     return this._collection<T>(collectionName).pipe(
       switchMap(collection => from(collection.find(query).exec())),
     ) as Observable<T[]> as Observable<R[]>;
+  }
+
+  /**
+   * Counts the documents selected by a mango-style query.
+   *
+   * The storage is asked directly. A selector the indexes cannot fully serve (a
+   * field inside `data`, say) makes the storage read the matching range anyway;
+   * `RxQuery.count()` would then throw that result away (QU14, since the
+   * database has no `allowSlowCount`), and a `find` fallback would read it all a
+   * second time and build an RxDocument per row. On a device holding thousands
+   * of records that is minutes, during which the reads hold up the replication's
+   * writes on the same store.
+   * Throws an error if the collection never becomes available.
+   * @param params The find request parameters; sort, limit and skip are ignored.
+   */
+  count<T extends Model = Model>(params: DataFindRequest<T>): Observable<number> {
+    const {collectionName, query} = params;
+    const selector = query?.selector ?? {};
+    return this._collection<T>(collectionName).pipe(
+      switchMap(collection => {
+        // The prepared query carries the `_deleted: false` RxDB adds to every query.
+        const prepared = collection.count({selector}).getPreparedQuery();
+        return from(collection.storageInstance.count(prepared)).pipe(map(r => r.count));
+      }),
+    );
+  }
+
+  /**
+   * Counts the documents selected by a mango-style query, grouped by the value of
+   * one of their top-level fields. Documents with no value for it are left out.
+   *
+   * One read of the storage, like `count`, however many groups there are: a count
+   * per group would read the whole range once per group when the field has no index.
+   * Throws an error if the collection never becomes available.
+   * @param params The find request parameters; sort, limit and skip are ignored.
+   * @param field The field to group by
+   */
+  countBy<T extends Model = Model>(
+    params: DataFindRequest<T>,
+    field: keyof T & string,
+  ): Observable<Map<string, number>> {
+    const {collectionName, query} = params;
+    const selector = query?.selector ?? {};
+    return this._collection<T>(collectionName).pipe(
+      switchMap(collection => {
+        // The prepared query carries the `_deleted: false` RxDB adds to every query.
+        const prepared = collection.find({selector}).getPreparedQuery();
+        return from(collection.storageInstance.query(prepared)).pipe(
+          map(({documents}) => tally(documents, field)),
+        );
+      }),
+    );
+  }
+
+  /**
+   * Reads the documents of a collection written on this device since a checkpoint,
+   * oldest write first, deleted ones included. Pulled documents count as writes too.
+   *
+   * It walks the storage's index on the local write time, so asking for a single
+   * document is a cheap way to know whether anything changed since the checkpoint,
+   * whatever the size of the collection; with no checkpoint and no real limit it
+   * reads the whole collection once.
+   * Throws an error if the collection never becomes available.
+   * @param collectionName The collection name
+   * @param checkpoint Where the previous read stopped; null to read from the start
+   * @param limit The most documents to read
+   */
+  changedSince<T extends Model = Model>(
+    collectionName: string,
+    checkpoint: StorageCheckpoint | null,
+    limit: number,
+  ): Observable<{documents: RxDocumentData<T>[]; checkpoint: StorageCheckpoint}> {
+    return this._collection<T>(collectionName).pipe(
+      switchMap(collection =>
+        from(getChangedDocumentsSince(collection.storageInstance, limit, checkpoint ?? undefined)),
+      ),
+      map(({documents, checkpoint: next}) => ({
+        documents,
+        checkpoint: next as StorageCheckpoint,
+      })),
+    );
   }
 
   /**

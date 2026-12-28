@@ -1,0 +1,45 @@
+<div class="dino-home">
+  <header class="dino-home-header">
+    <dino-breadcrumbs></dino-breadcrumbs>
+    @if (greeting|async; as g) {
+      <p class="dino-home-greeting">
+        @if (g.name) {
+          {{'Welcome to Dino, {{name}}'|transloco: {name: g.name} }}
+        } @else {
+          {{'Welcome to Dino'|transloco}}
+        }
+        <span aria-hidden="true"> · </span>{{g.date}}
+      </p>
+    }
+  </header>
+
+  <div class="dino-home-grid">
+    @for (slot of layout; track $index) {
+      @if (slot === 'status') {
+        <dinoapp-status-card class="dino-home-span-full"></dinoapp-status-card>
+      } @else if (slot === 'collect') {
+        <dinoapp-collect-widget class="dino-home-span-full"></dinoapp-collect-widget>
+      } @else if (slot === 'continue') {
+        <dinoapp-continue-widget class="dino-home-span-2"></dinoapp-continue-widget>
+      } @else if (slot === 'my-week') {
+        <dinoapp-my-week-widget class="dino-home-third"></dinoapp-my-week-widget>
+      } @else if (slot === 'pinned-reports') {
+        <dinoapp-pinned-reports-widget class="dino-home-third"></dinoapp-pinned-reports-widget>
+      } @else if (slot === 'saved-views') {
+        <dinoapp-saved-views-widget class="dino-home-third"></dinoapp-saved-views-widget>
+      } @else if (slot === 'admin') {
+        <dinoapp-admin-widget class="dino-home-span-full"></dinoapp-admin-widget>
+      } @else if (typeof slot === 'object') {
+        <div class="dino-home-side">
+          @for (widget of slot.side; track widget) {
+            @switch (widget) {
+              @case ('notifications') {
+                <dinoapp-notifications-widget></dinoapp-notifications-widget>
+              }
+            }
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

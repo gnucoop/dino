@@ -35,6 +35,7 @@ import {DataListOptions, DataQueryOptions, DataQuerySort} from './data-options-i
 import {Permission} from './data-permission';
 import {PermissionContext, PermissionContextDataUpdate} from './data-permission-interface';
 import {CollectionChangedEvent, IDataService} from './data-service-interface';
+import {tally} from './data-utility-functions';
 import {InsertModel} from './insert-model';
 import {Model} from './model';
 
@@ -287,6 +288,70 @@ export abstract class BaseDataModelManager<T extends Model = Model, R extends T 
       switchMap(_context => {
         return this._dataService.find<T, R>(params).pipe(take(1));
       }),
+    );
+  }
+
+  /**
+   * Counts the objects of the model collection matching a selector, leaving out
+   * the ones marked as deleted.
+   *
+   * Unlike `query`, the deleted ones are excluded even when a selector is given:
+   * a count that includes them is never what a caller means.
+   * @param selector The mango query selector; all the objects when omitted.
+   * @returns The number of matching objects, once.
+   */
+  count(selector?: MangoQuerySelector<T>): Observable<number> {
+    const notDeleted = {is_deleted: {$ne: true}} as MangoQuerySelector<T>;
+    const params = {
+      collectionName: this._modelName,
+      query: {
+        selector: (selector != null
+          ? {$and: [selector, notDeleted]}
+          : notDeleted) as MangoQuerySelector<T>,
+      },
+    };
+    const ds = this._dataService;
+    return this._getPermissionContext().pipe(
+      switchMap(_context =>
+        ds.count != null
+          ? ds.count<T>(params)
+          : ds.find<T, R>(params).pipe(map(docs => docs.length)),
+      ),
+      take(1),
+    );
+  }
+
+  /**
+   * Counts the objects of the model collection matching a selector, grouped by the
+   * value of one of their top-level fields, leaving out the ones marked as deleted
+   * and the ones with no value for the field.
+   *
+   * One read for all the groups: prefer it to a `count` per value.
+   * @param field The field to group by
+   * @param selector The mango query selector; all the objects when omitted.
+   * @returns The number of objects per value of the field, once.
+   */
+  countBy(
+    field: keyof T & string,
+    selector?: MangoQuerySelector<T>,
+  ): Observable<Map<string, number>> {
+    const notDeleted = {is_deleted: {$ne: true}} as MangoQuerySelector<T>;
+    const params = {
+      collectionName: this._modelName,
+      query: {
+        selector: (selector != null
+          ? {$and: [selector, notDeleted]}
+          : notDeleted) as MangoQuerySelector<T>,
+      },
+    };
+    const ds = this._dataService;
+    return this._getPermissionContext().pipe(
+      switchMap(_context =>
+        ds.countBy != null
+          ? ds.countBy<T>(params, field)
+          : ds.find<T, R>(params).pipe(map(docs => tally(docs, field))),
+      ),
+      take(1),
     );
   }
 

@@ -295,6 +295,38 @@ describe('Data Model Manager - CRUD methods', () => {
     }
   });
 
+  it('should count the objects matching a selector, leaving out the deleted ones', async () => {
+    const objects = [
+      {name: 'A', age: 20, created_at: currentDate},
+      {name: 'B', age: 30, created_at: currentDate},
+      {name: 'C', age: 40, created_at: currentDate, is_deleted: true},
+      {name: 'D', age: 18, created_at: currentDate},
+    ];
+    await firstValueFrom(dummyManager!.bulkCreate(objects).pipe(take(1)));
+    // No index serves 'age' nor 'is_deleted': a slow count, which RxQuery.count() would refuse.
+    expect(await firstValueFrom(dummyManager!.count({age: {$gte: 20}}))).toBe(2);
+    expect(await firstValueFrom(dummyManager!.count({name: {$in: ['A', 'C']}}))).toBe(1);
+    expect(await firstValueFrom(dummyManager!.count())).toBe(3);
+  });
+
+  it('should count the objects by the value of a field, leaving out the deleted ones', async () => {
+    const objects = [
+      {name: 'A', age: 20, created_at: currentDate},
+      {name: 'B', age: 20, created_at: currentDate},
+      {name: 'C', age: 20, created_at: currentDate, is_deleted: true},
+      {name: 'D', age: 18, created_at: currentDate},
+      {name: 'E', created_at: currentDate},
+    ];
+    await firstValueFrom(dummyManager!.bulkCreate(objects).pipe(take(1)));
+    const byAge = await firstValueFrom(dummyManager!.countBy('age'));
+    expect([...byAge.entries()].sort()).toEqual([
+      ['18', 1],
+      ['20', 2],
+    ]);
+    const adults = await firstValueFrom(dummyManager!.countBy('age', {age: {$gte: 20}}));
+    expect([...adults.entries()]).toEqual([['20', 2]]);
+  });
+
   it('should remove an existing object from the database', async () => {
     const object = {name: 'testDummy', author: 'user@dino.gnu', created_at: currentDate};
     const deleteSpy = vi.spyOn(ageAuthPermission, 'canDelete');

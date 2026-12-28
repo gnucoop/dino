@@ -166,6 +166,25 @@ export interface IDataService {
   find<T extends Model = Model, R extends T = T>(params: DataFindRequest<T>): Observable<R[]>;
 
   /**
+   * Counts the documents selected by a mango-style query.
+   * Optional: a service without it is counted through `find`.
+   * @param params The find request parameters; sort, limit and skip are ignored.
+   */
+  count?<T extends Model = Model>(params: DataFindRequest<T>): Observable<number>;
+
+  /**
+   * Counts the documents selected by a mango-style query, grouped by the value of
+   * one of their top-level fields. Documents with no value for it are left out.
+   * Optional: a service without it is counted through `find`.
+   * @param params The find request parameters; sort, limit and skip are ignored.
+   * @param field The field to group by
+   */
+  countBy?<T extends Model = Model>(
+    params: DataFindRequest<T>,
+    field: keyof T & string,
+  ): Observable<Map<string, number>>;
+
+  /**
    * Create a collection in the local database from a JSON schema
    * and sets up the GraphQL sync.
    * @param params The create collection request parameters.

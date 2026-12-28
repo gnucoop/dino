@@ -79,10 +79,10 @@ import {
 } from 'rxjs/operators';
 
 /**
- * The available views of a form-data section: the list (Dati), the map (Mappa)
- * and the DataChat (AI).
+ * The available views of a form-data section: the list (Dati), the automatic
+ * report of the filtered records (Grafici), the map (Mappa) and the DataChat (AI).
  */
-export type FormDataView = 'table' | 'map' | 'ai';
+export type FormDataView = 'table' | 'charts' | 'map' | 'ai';
 
 /**
  * Opt-in component that handles all SelectionList filters.
@@ -406,6 +406,9 @@ export class SearchFiltersBar extends SearchFiltersComponent implements OnInit, 
         if (path.endsWith('/map')) {
           return 'map';
         }
+        if (path.endsWith('/charts')) {
+          return 'charts';
+        }
         if (path.endsWith('/datachat')) {
           return 'ai';
         }
@@ -657,12 +660,14 @@ export class SearchFiltersBar extends SearchFiltersComponent implements OnInit, 
   }
 
   /**
-   * Switches between the Data, Map and AI views of the current form schema,
+   * Switches between the Data, Charts, Map and AI views of the current form schema,
    * preserving the active filters (carried in the `?filters=` query param).
    */
   switchView(view: FormDataView): void {
     if (view === 'map') {
       this.viewMap();
+    } else if (view === 'charts') {
+      this.viewCharts();
     } else if (view === 'ai') {
       this.viewDataChat();
     } else {
@@ -678,6 +683,20 @@ export class SearchFiltersBar extends SearchFiltersComponent implements OnInit, 
     this._route.params.pipe(take(1)).subscribe(params => {
       if (params['form_schema_id']) {
         this._router.navigate(['forms', params['form_schema_id'], 'map'], {
+          queryParamsHandling: 'preserve',
+        });
+      }
+    });
+  }
+
+  /**
+   * Redirects to the forms' Charts component (automatic report of the filtered records).
+   * Preserves the `?filters=` query param so the current filter transfers.
+   */
+  viewCharts(): void {
+    this._route.params.pipe(take(1)).subscribe(params => {
+      if (params['form_schema_id']) {
+        this._router.navigate(['forms', params['form_schema_id'], 'charts'], {
           queryParamsHandling: 'preserve',
         });
       }

@@ -6,7 +6,17 @@ import {EditReportModule as DinoEditReportModule} from '@dino/material/edit-repo
 import {CollectModule as DinoCollectModule} from '@dino/material/collect';
 import {DashboardMenuComponent} from './components/dashboard/dashboard-menu.component';
 import {DashboardReportComponent} from './components/dashboard/dashboard-report.component';
+import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
+import {DashboardHomeComponent} from './components/home/dashboard-home.component';
+import {AdminWidgetComponent} from './widgets/admin/admin-widget.component';
+import {CollectWidgetComponent} from './widgets/collect/collect-widget.component';
+import {ContinueWidgetComponent} from './widgets/continue/continue-widget.component';
+import {NotificationsWidgetComponent} from './widgets/notifications/notifications-widget.component';
+import {MyWeekWidgetComponent} from './widgets/my-week/my-week-widget.component';
+import {PinnedReportsWidgetComponent} from './widgets/pinned-reports/pinned-reports-widget.component';
+import {SavedViewsWidgetComponent} from './widgets/saved-views/saved-views-widget.component';
+import {StatusCardComponent} from './widgets/status-card/status-card.component';
 
 import {DashboardRoutingModule} from './dashboard-routing.module';
 import {TranslocoModule} from '@jsverse/transloco';
@@ -14,7 +24,19 @@ import {TourMatMenuModule} from 'ngx-ui-tour-md-menu';
 import {environment} from 'src/environments/environment';
 
 @NgModule({
-  declarations: [DashboardMenuComponent, DashboardReportComponent],
+  declarations: [
+    AdminWidgetComponent,
+    CollectWidgetComponent,
+    ContinueWidgetComponent,
+    DashboardHomeComponent,
+    DashboardMenuComponent,
+    DashboardReportComponent,
+    MyWeekWidgetComponent,
+    NotificationsWidgetComponent,
+    PinnedReportsWidgetComponent,
+    SavedViewsWidgetComponent,
+    StatusCardComponent,
+  ],
   imports: [
     BreakpointObserverModule,
     CommonModule,
@@ -22,6 +44,7 @@ import {environment} from 'src/environments/environment';
     DinoBreadcrumbsModule,
     DinoCollectModule,
     DinoEditReportModule,
+    MatButtonModule,
     MatIconModule,
     TranslocoModule,
     environment.layoutConfig.uiTourConfig ? TourMatMenuModule : [],
