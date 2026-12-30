@@ -1,4 +1,11 @@
-import {ListCellIsDeletedFile, ListCellIsFile, isDeletedFile, isFileColumn} from './list-cell-file';
+import {
+  ListCellIsDeletedFile,
+  ListCellIsFile,
+  ListCellIsStorageImageUrl,
+  isDeletedFile,
+  isFileColumn,
+} from './list-cell-file';
+import {isAttachment} from './public_api';
 
 /**
  * A signature cleared by the user, as it comes back from the db: `content` and `size`
@@ -62,5 +69,33 @@ describe('list cell file', () => {
     expect(isDeletedPipe.transform({...deletedSignature, size: 1234, deleteUrl: false})).toBe(
       false,
     );
+  });
+
+  describe('storage file urls', () => {
+    const isStorageImageUrlPipe = new ListCellIsStorageImageUrl();
+    const fileId = '127e0e82-79c6-40d6-a10d-a1b104cb59d8';
+
+    it('should recognize a storage url whatever its domain', () => {
+      [
+        `https://project.storage.coophost.run/v1/files/${fileId}`,
+        `https://slug-storage.saas.dinoapp.cloud/v1/files/${fileId}`,
+      ].forEach(url => {
+        expect(isStorageImageUrlPipe.transform(url)).toBe(true);
+        expect(isAttachment(url)).toBe(true);
+      });
+    });
+
+    it('should not recognize a text or the url of another site', () => {
+      [
+        'a text value',
+        '',
+        'https://www.example.com/photo.png',
+        'https://www.example.com/v1/files/report',
+      ].forEach(value => {
+        expect(isStorageImageUrlPipe.transform(value)).toBe(false);
+        expect(isAttachment(value)).toBe(false);
+      });
+      expect(isStorageImageUrlPipe.transform(null)).toBe(false);
+    });
   });
 });

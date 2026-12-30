@@ -38,7 +38,7 @@ import {ListHeader} from '@dino/core/list';
 import {parseISO} from 'date-fns';
 
 import {ImagePreview} from './image-preview';
-import {isDeletedFile, listCellFile} from './list-cell-file';
+import {isDeletedFile, isStorageFileUrl, listCellFile} from './list-cell-file';
 import {PaginatorIntl} from './paginator-intl';
 
 /**
@@ -68,7 +68,7 @@ export interface FormDataAttachment {
  */
 export function isAttachment(value: unknown): boolean {
   if (typeof value === 'string') {
-    return value.includes('run/v1/files/');
+    return isStorageFileUrl(value);
   }
   if (value == null || typeof value !== 'object' || Array.isArray(value)) {
     return false;
