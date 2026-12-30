@@ -47,6 +47,8 @@ export const FRA: Translation = {
     'N\'importe qui peut les remplir via le lien public, sans se connecter.',
   'Ungrouped': 'Sans groupe',
   'Not assigned to any group yet.': 'Pas encore assignés à un groupe.',
+  'All in alphabetical order, without groups': 'Tous par ordre alphabétique, sans groupes',
+  'All groups': 'Tous les groupes',
   'Anyone with this link can fill in the form, without logging in.':
     'Toute personne disposant de ce lien peut remplir le formulaire, sans se connecter.',
   'Copy link': 'Copier le lien',
@@ -936,4 +938,10 @@ export const FRA: Translation = {
     "Ce formulaire n'est pas disponible sur cet appareil",
   'This report is not available on this device': "Ce rapport n'est pas disponible sur cet appareil",
   'The file is larger than 20 MB': 'Le fichier dépasse 20 Mo',
+  'Attachments': 'Pièces jointes',
+  'There are no attachments in this form': "Il n'y a pas de pièces jointes dans ce formulaire",
+  'Field': 'Champ',
+  'Size': 'Taille',
+  'Upload date': 'Date de chargement',
+  'Not uploaded yet': 'Pas encore chargé',
 };

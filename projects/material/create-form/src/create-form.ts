@@ -627,10 +627,8 @@ export class CreateForm<T extends Model = Model> implements AfterViewInit, OnIni
                     choices: this._fs.getChoicesFromDocs(depsOrigin, formDataForChoices),
                   });
                 } else {
-                  const extFormData =
-                    changes && changes[extDocsIdx] !== null && changes[extDocsIdx].length
-                      ? changes[extDocsIdx][0].toJSON().data
-                      : null;
+                  const docs = changes?.[extDocsIdx];
+                  const extFormData = docs?.length ? docs[0].toJSON().data : null;
 
                   depsOrigin.fields_to_update.forEach(field => {
                     extCtx[field] = null;

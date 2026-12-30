@@ -3,11 +3,26 @@ import {EventEmitter} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {Router} from '@angular/router';
 import {AUTH_SERVICE_CONFIG, AuthService, AuthServiceConfig} from '@dino/core/auth';
-import {DATA_SERVICE_CONFIG, DataServiceConfig} from '@dino/core/data';
+import {
+  DATA_SERVICE_CONFIG,
+  DataQueryOptions,
+  DataServiceConfig,
+  Metric,
+  MetricsService,
+} from '@dino/core/data';
 import {getRxStorageMemory} from 'rxdb/plugins/storage-memory';
-import {BehaviorSubject, of as obsOf} from 'rxjs';
+import {RxDocument} from 'rxdb';
+import {BehaviorSubject, firstValueFrom, of as obsOf} from 'rxjs';
 
-import {FormSchema, FormSchemaManager, FormSchemaVisibility} from './public_api';
+import {
+  DepsOrigin,
+  FormData,
+  FormDataManager,
+  FormSchema,
+  FormSchemaDeps,
+  FormSchemaManager,
+  FormSchemaVisibility,
+} from './public_api';
 import {UserData, UserGroup} from '@dino/core/users';
 import {FormInfo} from './form-info';
 import {NodeVisibility} from '@dino/core/list';
@@ -266,5 +281,289 @@ describe('FormSchemaManager', () => {
 
     expect(nodesVisibility).not.toBeNull();
     expect(nodesVisibility).toEqual(expectedNodeVisibility);
+  });
+
+  describe('getExternalFormData', () => {
+    let metricsService: MetricsService;
+    let fdm: FormDataManager;
+    let querySpy: ReturnType<typeof vi.spyOn>;
+
+    const activeMetrics = (metricNames: string[]): void => {
+      metricsService.activeMetrics.next(
+        metricNames.map(metricName => ({
+          label: metricName,
+          icon: 'icon',
+          metricName,
+        })),
+      );
+    };
+
+    const metricDoc = (id: string): Metric =>
+      ({id, name: id, created_at: '', updated_at: ''} as Metric);
+
+    const formDataDoc = (id: string, schemaRefId: string): RxDocument<FormData> =>
+      ({
+        id,
+        form_schema_ref_id: schemaRefId,
+        created_at: '',
+        updated_at: '',
+        data: {},
+      } as unknown as RxDocument<FormData>);
+
+    const depsOrigin = (deps: Partial<DepsOrigin>): DepsOrigin =>
+      ({
+        form_schema_ref_id: 'schema_ref',
+        fields_to_update: ['field'],
+        ...deps,
+      } as DepsOrigin);
+
+    const formSchemaDeps = (depsOriginList: DepsOrigin[]): FormSchemaDeps =>
+      ({deps_origin: depsOriginList} as FormSchemaDeps);
+
+    const queryOptionsAt = (callIdx: number): DataQueryOptions =>
+      querySpy.mock.calls[callIdx][0] as DataQueryOptions;
+
+    const executedSchemaRefs = (): unknown[] => {
+      const calls = querySpy.mock.calls as [DataQueryOptions][];
+      return calls.map(call => call[0].selector['form_schema_ref_id']);
+    };
+
+    beforeEach(() => {
+      metricsService = TestBed.inject(MetricsService);
+      fdm = TestBed.inject(FormDataManager);
+      querySpy = vi.spyOn(fdm, 'query');
+    });
+
+    it('single form: unfiltered dependencies all execute, non-choice queries use limit=1', async () => {
+      activeMetrics([]);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      const docB = formDataDoc('doc-b', 'schema_b');
+      querySpy.mockImplementation((options: DataQueryOptions) => {
+        const schemaRefId = (options.selector['form_schema_ref_id'] as {$eq: string}).$eq;
+        return obsOf(schemaRefId === 'schema_a' ? [docA] : [docB]);
+      });
+
+      const deps = formSchemaDeps([
+        depsOrigin({form_schema_ref_id: 'schema_a', is_choice: true}),
+        depsOrigin({form_schema_ref_id: 'schema_b'}),
+      ]);
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, false, null));
+
+      expect(result).toHaveLength(2);
+      expect(result![0]).toEqual([docA]);
+      expect(result![1]).toEqual([docB]);
+      expect(querySpy).toHaveBeenCalledTimes(2);
+
+      const choiceOptions = queryOptionsAt(0);
+      const nonChoiceOptions = queryOptionsAt(1);
+      expect(choiceOptions.limit).toBeUndefined();
+      expect(choiceOptions.selector).toEqual({
+        form_schema_ref_id: {$eq: 'schema_a'},
+        is_deleted: {$ne: true},
+      });
+      expect(nonChoiceOptions.limit).toBe(1);
+      expect(nonChoiceOptions.selector).toEqual({
+        form_schema_ref_id: {$eq: 'schema_b'},
+        is_deleted: {$ne: true},
+      });
+    });
+
+    it('single form: unselected metric-filtered dependency last keeps its slot as []', async () => {
+      activeMetrics(['project']);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      querySpy.mockReturnValue(obsOf([docA]));
+
+      const deps = formSchemaDeps([
+        depsOrigin({form_schema_ref_id: 'schema_a', is_choice: true}),
+        depsOrigin({
+          form_schema_ref_id: 'schema_b',
+          filter_by_metric: ['project'],
+        }),
+      ]);
+      // metricSel does not contain the 'project' metric: the query is skipped.
+      const metricSel = {};
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, false, metricSel));
+
+      expect(result).toHaveLength(2);
+      expect(result![0]).toEqual([docA]);
+      expect(result![1]).toEqual([]);
+      expect(querySpy).toHaveBeenCalledTimes(1);
+      expect(queryOptionsAt(0).selector['form_schema_ref_id']).toEqual({
+        $eq: 'schema_a',
+      });
+    });
+
+    it('single form: unselected metric-filtered dependency in the middle preserves later slots', async () => {
+      activeMetrics(['project']);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      const docC = formDataDoc('doc-c', 'schema_c');
+      querySpy.mockImplementation((options: DataQueryOptions) => {
+        const schemaRefId = (options.selector['form_schema_ref_id'] as {$eq: string}).$eq;
+        return obsOf(schemaRefId === 'schema_a' ? [docA] : [docC]);
+      });
+
+      const deps = formSchemaDeps([
+        depsOrigin({form_schema_ref_id: 'schema_a', is_choice: true}),
+        depsOrigin({
+          form_schema_ref_id: 'schema_b',
+          filter_by_metric: ['project'],
+        }),
+        depsOrigin({form_schema_ref_id: 'schema_c'}),
+      ]);
+      // metricSel does not contain the 'project' metric: the middle query is skipped.
+      const metricSel = {};
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, false, metricSel));
+
+      expect(result).toHaveLength(3);
+      expect(result![0]).toEqual([docA]);
+      expect(result![1]).toEqual([]);
+      expect(result![2]).toEqual([docC]);
+      expect(querySpy).toHaveBeenCalledTimes(2);
+      expect(executedSchemaRefs()).toEqual([{$eq: 'schema_a'}, {$eq: 'schema_c'}]);
+    });
+
+    it('single form: active metric with no matching selection skips the query with a placeholder', async () => {
+      activeMetrics(['project']);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      querySpy.mockReturnValue(obsOf([docA]));
+
+      const deps = formSchemaDeps([
+        depsOrigin({form_schema_ref_id: 'schema_a', is_choice: true}),
+        depsOrigin({
+          form_schema_ref_id: 'schema_b',
+          filter_by_metric: ['project'],
+        }),
+      ]);
+      // metricSel is null: the active metric cannot be resolved to a selected doc.
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, false, null));
+
+      expect(result).toHaveLength(2);
+      expect(result![0]).toEqual([docA]);
+      expect(result![1]).toEqual([]);
+      expect(querySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('single form: inactive metric dependency is skipped with a placeholder and no query', async () => {
+      activeMetrics([]);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      querySpy.mockReturnValue(obsOf([docA]));
+
+      const deps = formSchemaDeps([
+        depsOrigin({form_schema_ref_id: 'schema_a', is_choice: true}),
+        depsOrigin({
+          form_schema_ref_id: 'schema_b',
+          filter_by_metric: ['project'],
+        }),
+      ]);
+      // Even with a metricSel entry, an inactive metric cannot be used as a filter.
+      const metricSel = {project: metricDoc('project-1')};
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, false, metricSel));
+
+      expect(result).toHaveLength(2);
+      expect(result![0]).toEqual([docA]);
+      expect(result![1]).toEqual([]);
+      expect(querySpy).toHaveBeenCalledTimes(1);
+      expect(queryOptionsAt(0).selector['project_ref_id']).toBeUndefined();
+    });
+
+    it('single form: selected active metric adds the metric ref to the selector', async () => {
+      activeMetrics(['project']);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      querySpy.mockReturnValue(obsOf([docA]));
+
+      const deps = formSchemaDeps([
+        depsOrigin({
+          form_schema_ref_id: 'schema_a',
+          is_choice: true,
+          filter_by_metric: ['project'],
+        }),
+      ]);
+      const metricSel = {project: metricDoc('project-1')};
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, false, metricSel));
+
+      expect(result).toEqual([[docA]]);
+      expect(querySpy).toHaveBeenCalledTimes(1);
+      const options = queryOptionsAt(0);
+      expect(options.selector['project_ref_id']).toEqual({$eq: 'project-1'});
+      // Choice relationships do not get a limit.
+      expect(options.limit).toBeUndefined();
+    });
+
+    it('list mode: non-choice queries are omitted without placeholders, choices execute', async () => {
+      activeMetrics(['project']);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      const docB = formDataDoc('doc-b', 'schema_b');
+      const docC = formDataDoc('doc-c', 'schema_c');
+      querySpy.mockImplementation((options: DataQueryOptions) => {
+        const schemaRefId = (options.selector['form_schema_ref_id'] as {$eq: string}).$eq;
+        if (schemaRefId === 'schema_a') return obsOf([docA]);
+        if (schemaRefId === 'schema_b') return obsOf([docB]);
+        return obsOf([docC]);
+      });
+
+      const deps = formSchemaDeps([
+        depsOrigin({form_schema_ref_id: 'schema_a', is_choice: true}),
+        depsOrigin({
+          form_schema_ref_id: 'schema_b',
+          is_choice: true,
+          filter_by_metric: ['project'],
+        }),
+        depsOrigin({form_schema_ref_id: 'schema_c', is_choice: true}),
+        depsOrigin({form_schema_ref_id: 'schema_d'}),
+      ]);
+      const metricSel = {project: metricDoc('project-1')};
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, true, metricSel));
+
+      // In list mode, only choices execute (metric filters are ignored).
+      // The non-choice schema_d is skipped without a placeholder.
+      // All three choices (schema_a, schema_b, schema_c) execute.
+      expect(result).toHaveLength(3);
+      expect(result![0]).toEqual([docA]);
+      expect(result![1]).toEqual([docB]);
+      expect(result![2]).toEqual([docC]);
+      expect(querySpy).toHaveBeenCalledTimes(3);
+      expect(executedSchemaRefs()).toEqual([
+        {$eq: 'schema_a'},
+        {$eq: 'schema_b'},
+        {$eq: 'schema_c'},
+      ]);
+      // List mode never applies limit=1.
+      const calls = querySpy.mock.calls as [DataQueryOptions][];
+      calls.forEach(call => {
+        expect(call[0].limit).toBeUndefined();
+      });
+    });
+
+    it('list mode: metric-filtered choice queries execute normally (filters not applied in list mode)', async () => {
+      activeMetrics(['project']);
+      const docA = formDataDoc('doc-a', 'schema_a');
+      querySpy.mockReturnValue(obsOf([docA]));
+
+      const deps = formSchemaDeps([
+        depsOrigin({
+          form_schema_ref_id: 'schema_a',
+          is_choice: true,
+          filter_by_metric: ['project'],
+        }),
+      ]);
+      const metricSel = {project: metricDoc('project-1')};
+
+      const result = await firstValueFrom(fsm.getExternalFormData(deps, true, metricSel));
+
+      expect(result).toEqual([[docA]]);
+      expect(querySpy).toHaveBeenCalledTimes(1);
+      const options = queryOptionsAt(0);
+      // In list mode, metric filters are NOT applied to the selector.
+      expect(options.selector['project_ref_id']).toBeUndefined();
+      expect(options.selector['form_schema_ref_id']).toEqual({$eq: 'schema_a'});
+      expect(options.limit).toBeUndefined();
+    });
   });
 });

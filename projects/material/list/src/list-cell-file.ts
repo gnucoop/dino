@@ -35,6 +35,10 @@ export type listCellFile = {
   deleteUrl?: boolean;
   deleted?: boolean;
   isDeleted?: boolean;
+  /**
+   * When the storage received the file (ISO string), missing on files uploaded before it was recorded
+   */
+  uploadedAt?: string;
 };
 
 export interface ListCellFileView {
@@ -114,8 +118,7 @@ export class ListCellIsStorageImageUrl implements PipeTransform {
   constructor() {}
 
   transform<T extends Model = Model>(element: T | {[key: string]: any} | string | null): boolean {
-    if (element == null || element === undefined || typeof element !== 'string') return false;
-    return element.includes('run/v1/files/');
+    return isStorageFileUrl(element);
   }
 }
 
@@ -154,6 +157,22 @@ export class ListCellGetFileIcon implements PipeTransform {
     if (fileType.includes('pdf')) return 'picture_as_pdf';
     return 'insert_drive_file';
   }
+}
+
+/**
+ * The url of a file in the storage: `/v1/files/<uuid>` on any host, as the storage domain
+ * changes from one deployment to another.
+ */
+const storageFileUrlRegex =
+  /^https?:\/\/[^\/\s]+\/v1\/files\/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i;
+
+/**
+ * Function that determines if a value is the url of a file uploaded to the storage
+ * @param value The value to check
+ * @returns True if the value is a storage file url
+ */
+export function isStorageFileUrl(value: unknown): value is string {
+  return typeof value === 'string' && storageFileUrlRegex.test(value);
 }
 
 /**

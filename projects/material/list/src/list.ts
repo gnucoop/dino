@@ -111,6 +111,7 @@ import {FileUploadService, StorageUploadResponse} from '@dino/core/file-upload';
 import {NetworkStatusService} from '@dino/core/auth';
 import {UserDataManager, UserGroupManager} from '@dino/core/users';
 import {LogViewer} from './log-viewer';
+import {AttachmentsViewer, collectAttachments} from './attachments-viewer';
 import {ImagePreview} from './image-preview';
 import {FormMetricSelectorDialog} from '@dino/material/form-metric-selector';
 import {ActionsModal} from './actions-modal';
@@ -1752,6 +1753,22 @@ export class SelectionList<T extends Model = Model, U extends Model = Model>
       docId: item.id,
     };
     this.dialog.open(LogViewer, dialogConfig);
+  }
+
+  /**
+   * Opens a dialog that lists the files attached to the item, labelled by the
+   * columns of the list.
+   * @param item The form data whose attachments are listed
+   */
+  attachmentsAction(item: T): void {
+    const genItem = item as {[key: string]: any};
+    if (item == null || genItem['form_schema_ref_id'] == null) {
+      return;
+    }
+    const dialogConfig = new MatDialogConfig();
+    dialogConfig.panelClass = 'attachments-viewer-dialog';
+    dialogConfig.data = {attachments: collectAttachments(genItem['data'], this.headers)};
+    this.dialog.open(AttachmentsViewer, dialogConfig);
   }
 
   /**

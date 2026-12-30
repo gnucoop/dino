@@ -20,6 +20,7 @@
  *
  */
 
+export * from './attachments-viewer';
 export * from './column-resize';
 export * from './list';
 export * from './list-cell-component';

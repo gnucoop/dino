@@ -392,6 +392,10 @@ export class FormSchemaManager extends DataModelManager<FormSchema> {
               catchError(err => throwError(() => err) as Observable<RxDocument<FormData>[]>),
             );
             extFormDataObs.push(query);
+          } else if (!isList) {
+            // Keep one result slot per eligible relationship so skipped metric-filtered
+            // dependencies cannot shift the documents assigned to later dependencies.
+            extFormDataObs.push(obsOf([]));
           }
         });
     }
